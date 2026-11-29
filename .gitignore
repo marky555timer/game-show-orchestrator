@@ -36,6 +36,11 @@ cue_previews/
 # and the Pi's login state (password hash from triviacade.com, admin sessions)
 web_previews/
 web_auth.json
+# question master copy sync (drivers/question_sync.py): per-machine state + safety backups
+question_sync_state.json
+question_sync_allow_deletes
+track_cache.json.before-take-*
+track_cache.before-*.json
 admin_sessions.json
 
 # Generated analysis caches (300+ MB of .npy) and scratch logs from tools/add_tracks

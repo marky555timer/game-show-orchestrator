@@ -133,7 +133,24 @@
   .est b { display: block; font-size: 1.25rem; }
   .est span { font-size: .75rem; color: var(--dim); }
   .modal .fine { font-size: .75rem; color: var(--dim); margin-bottom: 14px; line-height: 1.4; }
-  @media (min-width: 700px) { .pair { grid-template-columns: 1fr 1fr; } body { max-width: 900px; margin: 0 auto; } }
+  /* online master copy (2026-11-28) */
+  body.web .ai { display: none !important; }
+  .syncline { font-size: .82rem; color: #ccc; line-height: 1.5; }
+  .syncline b { color: var(--text); }
+  .syncline .bad { color: #ff8a80; } .syncline .warn { color: #ffd166; }
+  .syncline a { color: #7cc7ff; }
+  #conflicts { display: none; border: 1px solid var(--amber); }
+  #conflicts.show { display: block; }
+  .cf { background: var(--raised); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .cf-why { font-size: .85rem; margin-bottom: 8px; }
+  .cf-pair { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+  .cf-side { background: var(--panel); border-radius: 8px; padding: 10px; font-size: .82rem; line-height: 1.45; border-left: 6px solid var(--line); }
+  .cf-side h4 { margin: 0 0 4px; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); }
+  .cf-side.red { border-left-color: var(--red); } .cf-side.amber { border-left-color: var(--amber); }
+  .cf-side.lime { border-left-color: var(--lime); } .cf-side.green { border-left-color: var(--green); }
+  .cf-side .ok { color: #8be3a4; font-weight: 700; }
+  .cf-side .diff { background: #4a3a00; border-radius: 3px; }
+  @media (min-width: 700px) { .pair, .cf-pair { grid-template-columns: 1fr 1fr; } body { max-width: 900px; margin: 0 auto; } }
 </style>
 </head>
 <body>
@@ -149,7 +166,15 @@
       <a href="#" onclick="fetch('/auth/logout',{method:'POST'}).then(()=>location.reload());return false">Log out</a>
     </div>
   </div>
-  <h1>Question Audit</h1>
+  <h1 id="page-title">Question Audit</h1>
+
+  <section><div class="syncline" id="syncline">Checking the online master copy&hellip;</div></section>
+
+  <section id="conflicts">
+    <h2 id="cf-title">Conflicts</h2>
+    <div class="syncline" style="margin-bottom:10px">A machine sent a change the master copy couldn't take on its own (it was changed in two places, or it arrived marked as checked with no record of the check). Every machine uses the online version until you pick.</div>
+    <div id="cf-list"></div>
+  </section>
 
   <section>
     <h2>Songs by status <span style="text-transform:none;letter-spacing:0">(tap one to filter)</span></h2>
@@ -168,7 +193,7 @@
 
     <div class="bars" id="bars"></div>
 
-    <div class="row" id="actions">
+    <div class="row ai" id="actions">
       <button class="btn primary" id="btn-gen" onclick="startGenerate()">Generate questions</button>
       <button class="btn primary" id="btn-audit" onclick="startAudit('unaudited')">Start AI audit</button>
       <button class="btn deep" id="btn-deep" onclick="startAudit('amber')">Deep-check amber</button>
@@ -239,11 +264,98 @@ function toast(msg) {
   const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200);
 }
+// One page, two homes (2026-11-28): each show machine serves it at /questions
+// (its working copy), and triviacade.com/play/questions/ serves a copy
+// (tools/publish_web_designer.py) that edits the master copy itself.
+// The web copy has no AI tools -- those need a show machine.
+const WEB = location.pathname.startsWith('/play/questions');
+if (WEB) {
+  document.body.classList.add('web');
+  document.title = 'Triviacade — Questions (master copy)';
+  document.getElementById('page-title').textContent = 'Questions — master copy';
+  document.getElementById('nav-menu').innerHTML =
+    `<a href="/play/designer/">Show Designer</a><a href="/play/questions/" class="active">Questions</a>
+     <a href="#" onclick="fetch('api.php?a=logout',{method:'POST'}).then(()=>location.reload());return false">Log out</a>`;
+}
+function ep(path) {
+  if (!WEB) return path;
+  const [p, qs] = path.split('?');
+  return 'api.php?a=' + p.replace('/api/questions/', '') + (qs ? '&' + qs : '');
+}
 async function api(path, body) {
   try {
-    const r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const r = await fetch(ep(path), body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    if (r.status === 401) { location.href = '/play/designer/?next=questions'; return {ok: false, reason: 'Log in again'}; }
     return await r.json();
-  } catch (e) { return {ok: false, reason: 'Could not reach the Pi: ' + e}; }
+  } catch (e) { return {ok: false, reason: (WEB ? 'Could not reach triviacade.com: ' : 'Could not reach the Pi: ') + e}; }
+}
+function ago(ts) {
+  if (!ts) return 'never';
+  const s = Math.max(0, Date.now() / 1000 - ts);
+  return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago';
+}
+function renderSync(s) {
+  const el = document.getElementById('syncline');
+  if (!s) { el.textContent = ''; return; }
+  if (WEB) {
+    const ms = Object.entries(s.machines || {}).sort((a, b) => b[1].seen - a[1].seen)
+      .map(([n, m]) => `<b>${esc(n)}</b> ${esc(ago(m.seen))}`).join(' &middot; ');
+    el.innerHTML = `This is the <b>master copy</b> every machine syncs with (revision ${s.rev}). A change here reaches each machine on its next sync (about once a minute while it is on).<br>` +
+      `Machines: ${ms || 'none yet'}` + (s.conflicts ? ` &middot; <span class="warn">${s.conflicts} conflict(s) to settle below</span>` : '');
+    return;
+  }
+  let t = `<b>${esc(s.machine)}</b> &middot; working copy of the <a href="${esc(s.url)}" target="_blank">online master copy</a>. `;
+  if (!s.joined && !s.last_ok) t += s.last_error ? `<span class="bad">Not synced yet: ${esc(s.last_error)}</span>` : 'First sync not done yet.';
+  else {
+    t += `Last sync ${esc(ago(s.last_ok))} (revision ${s.rev})`;
+    if (s.pending) t += ` &middot; <span class="warn">${s.pending} change(s) here not sent yet</span>`;
+    if (s.last_error) t += `<br><span class="bad">Last try failed: ${esc(s.last_error)}</span> &mdash; changes wait here and go up when it's back.`;
+  }
+  if (s.held_deletes) t += `<br><span class="bad">${s.held_deletes} deletes held back</span> (too many at once &mdash; looks like a damaged file). If they are real, run <code>python tools/question_sync.py allow-deletes</code> on this machine.`;
+  if (s.conflicts) t += `<br><span class="warn">${s.conflicts} conflict(s) waiting</span> &mdash; settle them on the <a href="${esc(s.url)}" target="_blank">online page</a>.`;
+  el.innerHTML = t;
+}
+
+/* ---------------- conflicts (web only) ---------------- */
+async function loadConflicts() {
+  if (!WEB) return;
+  const d = await api('/api/questions/conflicts');
+  const box = document.getElementById('conflicts');
+  if (!d.ok || !d.conflicts.length) { box.classList.remove('show'); return; }
+  box.classList.add('show');
+  document.getElementById('cf-title').textContent = `Conflicts (${d.conflicts.length})`;
+  document.getElementById('cf-list').innerHTML = d.conflicts.map(c => {
+    const other = c.incoming;
+    const kindTxt = {edit: 'Changed in two places', delete: 'Deleted on one machine, changed online', duplicate: 'Same question, two versions'}[c.kind] || c.kind;
+    return `<div class="cf"><div class="cf-why"><b>${esc(songName(c.key))}</b> &middot; ${esc(kindTxt)}<br><span style="color:var(--dim)">${esc(c.why)} (${esc(when(c.ts))})</span></div>
+      <div class="cf-pair">${cfSide('Online now (every machine uses this)', c.server, other)}${cfSide('From ' + c.machine, other, c.server, c.kind === 'delete')}</div>
+      <div class="row">
+        <button class="btn small" onclick="resolveConflict('${c.id}','keep')">Keep online</button>
+        <button class="btn small primary" onclick="resolveConflict('${c.id}','take')">${c.kind === 'delete' ? 'Delete it' : 'Use ' + esc(c.machine) + "'s"}</button>
+        ${other ? `<button class="btn small" onclick="resolveConflict('${c.id}','both')">Keep both</button>` : ''}
+      </div></div>`;
+  }).join('');
+}
+function songName(key) {
+  const s = OV && OV.songs.find(x => x.key === key);
+  return s ? `${s.title} — ${s.artist}` : key;
+}
+function cfSide(title, q, vs, deleted) {
+  if (!q) return `<div class="cf-side"><h4>${esc(title)}</h4>${deleted ? '<b>Deleted</b> there.' : '(none)'}</div>`;
+  const mark = (v, w) => (vs && JSON.stringify(v) !== JSON.stringify(w)) ? ' class="diff"' : '';
+  const ch = (q.choices || []).map((c, i) => `<span${i === q.correct_index ? ' class="ok"' : ''}>${esc(c)}</span>`).join(' | ');
+  return `<div class="cf-side ${q.audit.color}"><h4>${esc(title)}</h4>
+    <div${mark(q.question, vs && vs.question)}><b>LED:</b> ${esc(q.question)}</div>
+    ${q.question_long ? `<div${mark(q.question_long, vs && vs.question_long)}><b>Phone:</b> ${esc(q.question_long)}</div>` : ''}
+    <div${mark([q.choices, q.correct_index], vs && [vs.choices, vs.correct_index])}>${ch}</div>
+    ${q.full ? `<div${mark(q.full, vs && vs.full)} style="color:var(--dim)">${esc(q.full)}</div>` : ''}
+    <div style="margin-top:4px"><span class="dot ${q.audit.color}" style="display:inline-block;width:10px;height:10px;border-radius:50%"></span> ${esc(q.audit.label)}${q.audit.by ? ' &middot; ' + esc(q.audit.by) : ''}${q.audit.ts ? ' &middot; ' + esc(when(q.audit.ts)) : ''}</div></div>`;
+}
+async function resolveConflict(id, pick) {
+  const d = await api('/api/questions/conflict-resolve', {id, pick});
+  if (!d.ok) { toast(d.reason || 'Could not settle it'); }
+  else toast(d.left ? `Settled - ${d.left} left` : 'All conflicts settled');
+  loadOverview();
 }
 function when(ts) { return ts ? new Date(ts * 1000).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : ''; }
 
@@ -251,7 +363,7 @@ function when(ts) { return ts ? new Date(ts * 1000).toLocaleString([], {month: '
 async function loadOverview() {
   const d = await api('/api/questions/overview');
   if (!d.ok) { toast(d.reason || 'Could not load'); return; }
-  OV = d; renderSummary(); renderList(); renderJob(d.job);
+  OV = d; renderSummary(); renderList(); renderJob(d.job); renderSync(d.sync); loadConflicts();
   if (d.job && d.job.state === 'running') startPolling();
 }
 function pct(a, b) { return b > 0 ? Math.min(100, Math.round(100 * a / b)) : 0; }
@@ -406,7 +518,7 @@ function renderAddBar() {
   bar.innerHTML = n >= song.target ? '' :
     `<button class="btn" onclick="addBlank('mc')">+ Write a multiple-choice question</button>
      <button class="btn" onclick="addBlank('tf')">+ Write a true/false question</button>
-     <button class="btn primary" id="btn-ai-add" onclick="aiAdd()">AI: write one for me</button>`;
+     <button class="btn primary ai" id="btn-ai-add" onclick="aiAdd()">AI: write one for me</button>`;
 }
 function addBlank(type) {
   const q = {qid: null, type, question: '', question_long: '', choices: type === 'tf' ? ['True', 'False'] : ['', '', '', ''],
@@ -466,7 +578,7 @@ function buildCard(q, isNew) {
         ${field('Question - phones (long)', id + '-ql', `<textarea data-role="ql" rows="3">${esc(q.question_long || '')}</textarea>`, false)}
         ${field('Question - LED sign (short, max 100)', id + '-qs', `<textarea data-role="qs" rows="3" maxlength="140">${esc(q.question || '')}</textarea>`, true)}
       </div>
-      <div class="qbtns">
+      <div class="qbtns ai">
         <button class="btn small" data-act="mkshort">&darr; Generate short (LED) from long</button>
         <button class="btn small" data-act="mklong">&uarr; Generate long (phone) from short</button>
       </div>
@@ -479,8 +591,8 @@ function buildCard(q, isNew) {
       <div class="qbtns">
         <button class="btn primary small" data-act="save">Save</button>
         <button class="btn good small" data-act="saveverify">&#10003; Save &amp; mark verified</button>
-        ${q.qid ? `<button class="btn small" data-act="audit">AI audit (${OV.models.audit})</button>
-                   <button class="btn deep small" data-act="deep">Deep verify (${OV.models.deep})</button>
+        ${q.qid ? `<button class="btn small ai" data-act="audit">AI audit (${OV.models.audit})</button>
+                   <button class="btn deep small ai" data-act="deep">Deep verify (${OV.models.deep})</button>
                    ${a.stage === 'verified' ? '<button class="btn small" data-act="unverify">Clear verification</button>' : ''}
                    <button class="btn danger small" data-act="del">Delete</button>` : `<button class="btn small" data-act="cancel">Cancel</button>`}
       </div>
@@ -560,7 +672,8 @@ function buildCard(q, isNew) {
     }
     if (act === 'unverify') { const d = await api('/api/questions/verify', {key: song.key, qid: q.qid, flag: false}); if (d.ok) replaceWith(d.question); else msg(d.reason, true); return; }
     if (act === 'del') {
-      if (!confirm('Delete this question? (A copy is kept in track_cache_deleted.jsonl on the Pi.)')) return;
+      if (!confirm(WEB ? 'Delete this question from every machine? (The master copy keeps it in its change log.)'
+                       : 'Delete this question? It goes from every machine at the next sync. (A copy is kept in track_cache_deleted.jsonl here and in the master copy\'s log.)')) return;
       const d = await api('/api/questions/delete', {key: song.key, qid: q.qid});
       if (d.ok) { c.remove(); renderAddBar(); toast('Deleted'); } else msg(d.reason || 'Could not delete', true);
     }

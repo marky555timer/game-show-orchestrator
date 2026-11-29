@@ -555,6 +555,14 @@ def advance_to_next_queued_question():
     return True
 
 
+_on_saved = []   # callables run after every successful track_cache.json save
+
+
+def on_cache_saved(cb):
+    """drivers/question_sync.py: hear about every question change, whoever made it."""
+    _on_saved.append(cb)
+
+
 class TrackQuestionEngine:
     """Background-prefetches up to TRACK_QUESTIONS_PER_TRACK distinct quiz
     questions (Haiku-generated) per confidently-identified track, caching
@@ -636,6 +644,12 @@ class TrackQuestionEngine:
                 os.replace(tmp, config.TRACK_CACHE_PATH)
         except Exception as e:
             print(f"[TRACK CACHE] save failed: {e}")
+            return
+        for cb in list(_on_saved):
+            try:
+                cb()
+            except Exception as e:
+                print(f"[TRACK CACHE] change listener failed: {e}")
 
     def peek(self, key):
         """Deep copy of one song's question list (empty if none)."""
@@ -657,6 +671,18 @@ class TrackQuestionEngine:
             result = fn(lst)
             if not lst:
                 self._cache.pop(key, None)
+        self._save_cache()
+        return result
+
+    def edit_all(self, fn):
+        """Runs fn(whole_cache_dict) under the cache lock (mutate in place;
+        songs left with no questions are dropped), then saves. Returns fn's
+        result. drivers/question_sync.py applies the online master copy's
+        changes through this, all at once."""
+        with self._cache_lock:
+            result = fn(self._cache)
+            for k in [k for k, v in self._cache.items() if not v]:
+                del self._cache[k]
         self._save_cache()
         return result
 

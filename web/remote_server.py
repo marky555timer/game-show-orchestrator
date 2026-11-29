@@ -2037,7 +2037,9 @@ if app is not None:
     # (generate/audit one) don't stall the server.
     @app.get("/api/questions/overview")
     def questions_overview():
-        return {"ok": True, **question_audit.overview(), "job": question_audit.job_status()}
+        from drivers import question_sync
+        return {"ok": True, **question_audit.overview(), "job": question_audit.job_status(),
+                "sync": question_sync.status()}
 
     @app.get("/api/questions/song")
     def questions_song(key: str):

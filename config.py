@@ -2510,6 +2510,24 @@ WEB_PREVIEW_BITRATE = "24k"          # browser preview copies: Opus, mono
 WEB_PREVIEW_PER_PASS = 3             # previews the Pi encodes + uploads per sync pass
 ADMIN_SESSION_DAYS = 400             # an admin login lasts until logout or the rig's public IP changes
 
+# Question master copy (2026-11-28): https://triviacade.com/play/questions/ holds
+# THE copy of every question; each machine's track_cache.json is a working copy
+# that drivers/question_sync.py keeps in step (every machine, not just the Pi).
+QUESTION_SYNC_URL = "https://triviacade.com/play/questions/"
+QUESTION_SYNC_API_URL = "https://triviacade.com/play/questions/api.php"
+QUESTION_SYNC_FIRST_DELAY_SECONDS = 15.0
+QUESTION_SYNC_INTERVAL_SECONDS = 60.0
+QUESTION_SYNC_EDIT_SETTLE_SECONDS = 3.0
+# A machine joining for the first time (no question_sync_state.json yet):
+#   "merge" -- send everything it has; the server keeps what is new, takes
+#              straight continuations, and lists real disagreements as conflicts
+#   "take"  -- replace this machine's questions with the online copy (a backup
+#              of the old file is kept). Default on Windows: the PC's copy is old.
+QUESTION_SYNC_JOIN = "take" if os.name == "nt" else "merge"
+# Deletes held back if one sync would remove more than this many questions
+# (a damaged or emptied track_cache.json must never empty the master copy).
+QUESTION_SYNC_MAX_DELETES = 25
+
 # How long tunnel_engine.py waits before respawning cloudflared after it
 # exits (e.g. launched before the network was up on a cold boot). Short
 # enough to come back quickly once the network's actually ready, long
