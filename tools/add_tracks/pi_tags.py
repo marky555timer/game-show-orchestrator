@@ -21,7 +21,7 @@ for name, t in tags.items():
     key = sanitize_track_key(lib["title"], lib["artist"])
     if key != t["key"]:
         print("KEY MISMATCH", key, "!=", t["key"])
-    mme.save(key, explicit=False, slow_dance=t["slow_dance"], never_charted=t["never_charted"],
+    mme.save(key, explicit=bool(t.get("explicit")), slow_dance=t["slow_dance"], never_charted=t["never_charted"],
              decade=t["decade"], genre=t["genre"], energy_rank=t["energy_rank"])
     lpe.save_energy(key, t["energy"])
     done += 1

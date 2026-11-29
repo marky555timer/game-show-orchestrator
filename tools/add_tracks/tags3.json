@@ -1,0 +1,522 @@
+{
+ "Patsy Cline - Crazy.mp3": {
+  "key": "patsy cline - crazy",
+  "decade": "1960s",
+  "genre": "Country",
+  "energy_rank": 1,
+  "slow_dance": true,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Dolly Parton - Here You Come Again.mp3": {
+  "key": "dolly parton - here you come again",
+  "decade": "1970s",
+  "genre": "Country",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Lonestar - Amazed.mp3": {
+  "key": "lonestar - amazed",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 2,
+  "slow_dance": true,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Lonestar - I'm Already There.mp3": {
+  "key": "lonestar - i'm already there",
+  "decade": "2000s",
+  "genre": "Country",
+  "energy_rank": 2,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Toby Keith - Courtesy of the Red, White and Blue (The Angry American).mp3": {
+  "key": "toby keith - courtesy of the red, white and blue (the angry american)",
+  "decade": "2000s",
+  "genre": "Country",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Toby Keith & Willie Nelson - Beer for My Horses.mp3": {
+  "key": "toby keith & willie nelson - beer for my horses",
+  "decade": "2000s",
+  "genre": "Country",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "dark",
+  "explicit": false
+ },
+ "Toby Keith - I Wanna Talk About Me.mp3": {
+  "key": "toby keith - i wanna talk about me",
+  "decade": "2000s",
+  "genre": "Country",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Kenny Chesney - She Thinks My Tractor's Sexy.mp3": {
+  "key": "kenny chesney - she thinks my tractor's sexy",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Garth Brooks - The Thunder Rolls.mp3": {
+  "key": "garth brooks - the thunder rolls",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "dark",
+  "explicit": false
+ },
+ "Garth Brooks - Callin' Baton Rouge.mp3": {
+  "key": "garth brooks - callin' baton rouge",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "George Strait - Ocean Front Property.mp3": {
+  "key": "george strait - ocean front property",
+  "decade": "1980s",
+  "genre": "Country",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Reba McEntire - Fancy.mp3": {
+  "key": "reba mcentire - fancy",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "dark",
+  "explicit": false
+ },
+ "Rascal Flatts - Bless the Broken Road.mp3": {
+  "key": "rascal flatts - bless the broken road",
+  "decade": "2000s",
+  "genre": "Country",
+  "energy_rank": 2,
+  "slow_dance": true,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Dixie Chicks - Wide Open Spaces.mp3": {
+  "key": "dixie chicks - wide open spaces",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Dixie Chicks - Cowboy Take Me Away.mp3": {
+  "key": "dixie chicks - cowboy take me away",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 2,
+  "slow_dance": true,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Shania Twain - Come On Over.mp3": {
+  "key": "shania twain - come on over",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Shania Twain - Ka-Ching!.mp3": {
+  "key": "shania twain - ka-ching!",
+  "decade": "2000s",
+  "genre": "Country",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Joe Diffie - John Deere Green.mp3": {
+  "key": "joe diffie - john deere green",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Joe Diffie - Pickup Man.mp3": {
+  "key": "joe diffie - pickup man",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Brooks & Dunn - Brand New Man.mp3": {
+  "key": "brooks & dunn - brand new man",
+  "decade": "1990s",
+  "genre": "Country",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "The Charlie Daniels Band - Long Haired Country Boy.mp3": {
+  "key": "the charlie daniels band - long haired country boy",
+  "decade": "1970s",
+  "genre": "Country",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Billy Currington - Don't.mp3": {
+  "key": "billy currington - don't",
+  "decade": "2000s",
+  "genre": "Country",
+  "energy_rank": 2,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Nelly - Hot in Herre.mp3": {
+  "key": "nelly - hot in herre",
+  "decade": "2000s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": true
+ },
+ "Nelly - Ride wit Me.mp3": {
+  "key": "nelly - ride wit me",
+  "decade": "2000s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": true
+ },
+ "Eminem - Stan.mp3": {
+  "key": "eminem - stan",
+  "decade": "2000s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 2,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "dark",
+  "explicit": true
+ },
+ "Eminem - My Name Is.mp3": {
+  "key": "eminem - my name is",
+  "decade": "1990s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": true
+ },
+ "Eminem - The Way I Am.mp3": {
+  "key": "eminem - the way i am",
+  "decade": "2000s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "dark",
+  "explicit": true
+ },
+ "Eminem - Just Lose It.mp3": {
+  "key": "eminem - just lose it",
+  "decade": "2000s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": true
+ },
+ "OutKast - The Way You Move.mp3": {
+  "key": "outkast - the way you move",
+  "decade": "2000s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "OutKast - So Fresh, So Clean.mp3": {
+  "key": "outkast - so fresh, so clean",
+  "decade": "2000s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Snoop Doggy Dogg - Gin and Juice.mp3": {
+  "key": "snoop doggy dogg - gin and juice",
+  "decade": "1990s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "dark",
+  "explicit": true
+ },
+ "Quad City DJ's - C'mon N' Ride It (The Train).mp3": {
+  "key": "quad city dj's - c'mon n' ride it (the train)",
+  "decade": "1990s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Coolio - Fantastic Voyage.mp3": {
+  "key": "coolio - fantastic voyage",
+  "decade": "1990s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Vanilla Ice - Play That Funky Music.mp3": {
+  "key": "vanilla ice - play that funky music",
+  "decade": "1990s",
+  "genre": "Hip-Hop/Rap",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Michael Jackson - Man in the Mirror.mp3": {
+  "key": "michael jackson - man in the mirror",
+  "decade": "1980s",
+  "genre": "R&B/Soul",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Michael Jackson - Human Nature.mp3": {
+  "key": "michael jackson - human nature",
+  "decade": "1980s",
+  "genre": "R&B/Soul",
+  "energy_rank": 2,
+  "slow_dance": true,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Michael Jackson - P.Y.T. (Pretty Young Thing).mp3": {
+  "key": "michael jackson - p.y.t. (pretty young thing)",
+  "decade": "1980s",
+  "genre": "R&B/Soul",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Michael Jackson - You Rock My World.mp3": {
+  "key": "michael jackson - you rock my world",
+  "decade": "2000s",
+  "genre": "R&B/Soul",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "The Jacksons - Blame It on the Boogie.mp3": {
+  "key": "the jacksons - blame it on the boogie",
+  "decade": "1970s",
+  "genre": "Dance/Electronic",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "The Jacksons - Shake Your Body (Down to the Ground).mp3": {
+  "key": "the jacksons - shake your body (down to the ground)",
+  "decade": "1970s",
+  "genre": "Dance/Electronic",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Stevie Wonder - Part-Time Lover.mp3": {
+  "key": "stevie wonder - part-time lover",
+  "decade": "1980s",
+  "genre": "R&B/Soul",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Stevie Wonder - My Cherie Amour.mp3": {
+  "key": "stevie wonder - my cherie amour",
+  "decade": "1960s",
+  "genre": "R&B/Soul",
+  "energy_rank": 2,
+  "slow_dance": true,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Stevie Wonder - Master Blaster (Jammin').mp3": {
+  "key": "stevie wonder - master blaster (jammin')",
+  "decade": "1980s",
+  "genre": "R&B/Soul",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Mariah Carey & Boyz II Men - One Sweet Day.mp3": {
+  "key": "mariah carey & boyz ii men - one sweet day",
+  "decade": "1990s",
+  "genre": "R&B/Soul",
+  "energy_rank": 1,
+  "slow_dance": true,
+  "never_charted": false,
+  "energy": "slow",
+  "explicit": false
+ },
+ "Mary J. Blige - Family Affair.mp3": {
+  "key": "mary j. blige - family affair",
+  "decade": "2000s",
+  "genre": "R&B/Soul",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Rihanna - SOS.mp3": {
+  "key": "rihanna - sos",
+  "decade": "2000s",
+  "genre": "Dance/Electronic",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Earth, Wind & Fire - Fantasy.mp3": {
+  "key": "earth, wind & fire - fantasy",
+  "decade": "1970s",
+  "genre": "R&B/Soul",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "The Staple Singers - Respect Yourself.mp3": {
+  "key": "the staple singers - respect yourself",
+  "decade": "1970s",
+  "genre": "R&B/Soul",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Fontella Bass - Rescue Me.mp3": {
+  "key": "fontella bass - rescue me",
+  "decade": "1960s",
+  "genre": "Oldies/Classic",
+  "energy_rank": 4,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Ray Charles - What'd I Say.mp3": {
+  "key": "ray charles - what'd i say",
+  "decade": "1950s",
+  "genre": "Oldies/Classic",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "C+C Music Factory - Gonna Make You Sweat (Everybody Dance Now).mp3": {
+  "key": "c+c music factory - gonna make you sweat (everybody dance now)",
+  "decade": "1990s",
+  "genre": "Dance/Electronic",
+  "energy_rank": 5,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ },
+ "Natasha Bedingfield - Unwritten.mp3": {
+  "key": "natasha bedingfield - unwritten",
+  "decade": "2000s",
+  "genre": "Adult Top 40",
+  "energy_rank": 3,
+  "slow_dance": false,
+  "never_charted": false,
+  "energy": "fast",
+  "explicit": false
+ }
+}

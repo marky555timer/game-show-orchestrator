@@ -5159,6 +5159,16 @@
   "sig": "8204657:1791923069",
   "slope": -6.3
  },
+ "Billy Currington - Don't.mp3": {
+  "body_db": -13.7,
+  "cue": 220.9,
+  "duration": 234.56,
+  "fade_start": 212.6,
+  "kind": "fade",
+  "last_audible": 232.1,
+  "sig": "7516844:1795917787",
+  "slope": -0.6
+ },
  "Blondie - Heart of Glass.mp3": {
   "body_db": -14.6,
   "cue": 197.75,
@@ -5218,6 +5228,16 @@
   "last_audible": 196.1,
   "sig": "6346518:1792779413",
   "slope": -3.74
+ },
+ "Brooks & Dunn - Brand New Man.mp3": {
+  "body_db": -14.6,
+  "cue": 171.3,
+  "duration": 176.68,
+  "fade_start": 168.3,
+  "kind": "fade",
+  "last_audible": 175.95,
+  "sig": "5712251:1795917780",
+  "slope": -3.97
  },
  "Bruce Springsteen - Born in the U.S.A..mp3": {
   "body_db": -16.0,
@@ -5288,6 +5308,16 @@
   "last_audible": 246.05,
   "sig": "8036681:1792779436",
   "slope": -3.47
+ },
+ "C+C Music Factory - Gonna Make You Sweat (Everybody Dance Now).mp3": {
+  "body_db": -13.6,
+  "cue": 238.9,
+  "duration": 243.24,
+  "fade_start": 237.0,
+  "kind": "fade",
+  "last_audible": 243.1,
+  "sig": "7794684:1795917896",
+  "slope": -2.41
  },
  "CHIQUITITA _ ABBA (DANCE TECHNO COVER).mp3": {
   "body_db": -11.5,
@@ -5398,6 +5428,16 @@
   "last_audible": 207.9,
   "sig": "6712723:1791922965",
   "slope": -1.43
+ },
+ "Coolio - Fantastic Voyage.mp3": {
+  "body_db": -12.6,
+  "cue": 331.4,
+  "duration": 332.04,
+  "fade_start": 330.65,
+  "kind": "hard",
+  "last_audible": 331.85,
+  "sig": "10638776:1795917841",
+  "slope": -31.33
  },
  "Cream - Sunshine of Your Love.mp3": {
   "body_db": -14.6,
@@ -5599,6 +5639,26 @@
   "sig": "8428087:1792779516",
   "slope": -0.43
  },
+ "Dixie Chicks - Cowboy Take Me Away.mp3": {
+  "body_db": -14.5,
+  "cue": 282.05,
+  "duration": 285.46,
+  "fade_start": 278.75,
+  "kind": "fade",
+  "last_audible": 285.0,
+  "sig": "9228120:1795917775",
+  "slope": -4.64
+ },
+ "Dixie Chicks - Wide Open Spaces.mp3": {
+  "body_db": -14.2,
+  "cue": 215.95,
+  "duration": 222.52,
+  "fade_start": 213.5,
+  "kind": "fade",
+  "last_audible": 221.9,
+  "sig": "7235259:1795917762",
+  "slope": -3.41
+ },
  "Dixie Chicks-Goodbye Earl Lyrics.mp3": {
   "body_db": -14.4,
   "cue": 264.35,
@@ -5608,6 +5668,16 @@
   "last_audible": 264.65,
   "sig": "6395539:1788033219",
   "slope": -0.64
+ },
+ "Dolly Parton - Here You Come Again.mp3": {
+  "body_db": -14.6,
+  "cue": 166.05,
+  "duration": 174.66,
+  "fade_start": 160.95,
+  "kind": "fade",
+  "last_audible": 174.55,
+  "sig": "5598177:1795917735",
+  "slope": -1.6
  },
  "Dolly Parton - Jolene.mp3": {
   "body_db": -14.1,
@@ -5738,6 +5808,16 @@
   "last_audible": 283.9,
   "sig": "9138479:1792779578",
   "slope": -1.59
+ },
+ "Earth, Wind & Fire - Fantasy.mp3": {
+  "body_db": -15.2,
+  "cue": 222.8,
+  "duration": 225.96,
+  "fade_start": 220.1,
+  "kind": "fade",
+  "last_audible": 225.75,
+  "sig": "7241556:1795917874",
+  "slope": -6.6
  },
  "Earth, Wind & Fire - Shining Star.mp3": {
   "body_db": -15.0,
@@ -5969,6 +6049,46 @@
   "sig": "8657348:1791923153",
   "slope": -2.61
  },
+ "Eminem - Just Lose It.mp3": {
+  "body_db": -12.6,
+  "cue": 229.15,
+  "duration": 245.96,
+  "fade_start": 227.8,
+  "kind": "fade",
+  "last_audible": 243.9,
+  "sig": "7881666:1795917800",
+  "slope": -1.82
+ },
+ "Eminem - My Name Is.mp3": {
+  "body_db": -11.1,
+  "cue": 261.65,
+  "duration": 267.34,
+  "fade_start": 261.1,
+  "kind": "fade",
+  "last_audible": 266.8,
+  "sig": "8566966:1795917799",
+  "slope": -6.6
+ },
+ "Eminem - Stan.mp3": {
+  "body_db": -13.0,
+  "cue": 397.7,
+  "duration": 403.45,
+  "fade_start": 397.15,
+  "kind": "fade",
+  "last_audible": 402.4,
+  "sig": "12926450:1795917802",
+  "slope": -6.78
+ },
+ "Eminem - The Way I Am.mp3": {
+  "body_db": -13.2,
+  "cue": 281.75,
+  "duration": 290.46,
+  "fade_start": 278.65,
+  "kind": "fade",
+  "last_audible": 290.4,
+  "sig": "9306659:1795917802",
+  "slope": -3.35
+ },
  "Eric Clapton - Lay Down Sally.mp3": {
   "body_db": -14.5,
   "cue": 219.8,
@@ -6069,6 +6189,16 @@
   "sig": "7993991:1792779654",
   "slope": -0.36
  },
+ "Fontella Bass - Rescue Me.mp3": {
+  "body_db": -13.8,
+  "cue": 168.1,
+  "duration": 174.06,
+  "fade_start": 166.4,
+  "kind": "fade",
+  "last_audible": 173.55,
+  "sig": "5578922:1795917879",
+  "slope": -2.84
+ },
  "Foreigner - Cold as Ice.mp3": {
   "body_db": -15.8,
   "cue": 187.9,
@@ -6129,6 +6259,16 @@
   "sig": "5691058:1792779667",
   "slope": -4.68
  },
+ "Garth Brooks - Callin' Baton Rouge.mp3": {
+  "body_db": -14.8,
+  "cue": 151.1,
+  "duration": 156.18,
+  "fade_start": 146.0,
+  "kind": "fade",
+  "last_audible": 155.6,
+  "sig": "5005754:1795917750",
+  "slope": -1.93
+ },
  "Garth Brooks - Friends in Low Places.mp3": {
   "body_db": -14.5,
   "cue": 249.1,
@@ -6138,6 +6278,16 @@
   "last_audible": 255.05,
   "sig": "8205505:1792779689",
   "slope": -2.42
+ },
+ "Garth Brooks - The Thunder Rolls.mp3": {
+  "body_db": -13.9,
+  "cue": 217.4,
+  "duration": 221.44,
+  "fade_start": 215.45,
+  "kind": "fade",
+  "last_audible": 221.1,
+  "sig": "7095964:1795917761",
+  "slope": -5.85
  },
  "Gene Vincent & His Blue Caps - Be-Bop-A-Lula.mp3": {
   "body_db": -14.5,
@@ -6158,6 +6308,16 @@
   "last_audible": 280.5,
   "sig": "9042251:1792779696",
   "slope": -2.84
+ },
+ "George Strait - Ocean Front Property.mp3": {
+  "body_db": -14.2,
+  "cue": 182.3,
+  "duration": 185.48,
+  "fade_start": 180.75,
+  "kind": "fade",
+  "last_audible": 185.35,
+  "sig": "5944595:1795917762",
+  "slope": -6.07
  },
  "George Thorogood & The Destroyers - Bad to the Bone.mp3": {
   "body_db": -14.9,
@@ -6349,6 +6509,26 @@
   "sig": "7985740:1792779765",
   "slope": -8.7
  },
+ "Joe Diffie - John Deere Green.mp3": {
+  "body_db": -13.9,
+  "cue": 268.5,
+  "duration": 270.14,
+  "fade_start": 267.8,
+  "kind": "hard",
+  "last_audible": 269.45,
+  "sig": "8656508:1795917777",
+  "slope": -24.98
+ },
+ "Joe Diffie - Pickup Man.mp3": {
+  "body_db": -14.1,
+  "cue": 206.3,
+  "duration": 214.24,
+  "fade_start": 200.15,
+  "kind": "fade",
+  "last_audible": 213.2,
+  "sig": "6865848:1795917774",
+  "slope": -1.26
+ },
  "Johnny Cash - Folsom Prison Blues.mp3": {
   "body_db": -15.6,
   "cue": 161.65,
@@ -6418,6 +6598,16 @@
   "last_audible": 203.1,
   "sig": "6616321:1792779764",
   "slope": -1.24
+ },
+ "Kenny Chesney - She Thinks My Tractor's Sexy.mp3": {
+  "body_db": -14.6,
+  "cue": 234.25,
+  "duration": 244.44,
+  "fade_start": 229.2,
+  "kind": "fade",
+  "last_audible": 241.85,
+  "sig": "7833158:1795917749",
+  "slope": -1.79
  },
  "Kenny Loggins - Danger Zone.mp3": {
   "body_db": -14.0,
@@ -6619,6 +6809,26 @@
   "sig": "11465494:1791923004",
   "slope": -1.73
  },
+ "Lonestar - Amazed.mp3": {
+  "body_db": -14.7,
+  "cue": 232.85,
+  "duration": 237.72,
+  "fade_start": 221.3,
+  "kind": "natural",
+  "last_audible": 237.0,
+  "sig": "7618085:1795917741",
+  "slope": 0.43
+ },
+ "Lonestar - I'm Already There.mp3": {
+  "body_db": -13.5,
+  "cue": 230.3,
+  "duration": 251.94,
+  "fade_start": 228.2,
+  "kind": "fade",
+  "last_audible": 250.1,
+  "sig": "8073290:1795917743",
+  "slope": -2.06
+ },
  "Los del R\u00edo - Macarena.mp3": {
   "body_db": -13.8,
   "cue": 302.3,
@@ -6699,6 +6909,16 @@
   "sig": "10169244:1792779850",
   "slope": -12.61
  },
+ "Mariah Carey & Boyz II Men - One Sweet Day.mp3": {
+  "body_db": -13.6,
+  "cue": 261.4,
+  "duration": 278.66,
+  "fade_start": 258.95,
+  "kind": "fade",
+  "last_audible": 278.4,
+  "sig": "8929304:1795917884",
+  "slope": -1.04
+ },
  "Mark Morrison - Return of the Mack.mp3": {
   "body_db": -13.4,
   "cue": 203.4,
@@ -6749,6 +6969,16 @@
   "sig": "7358703:1791923229",
   "slope": -3.48
  },
+ "Mary J. Blige - Family Affair.mp3": {
+  "body_db": -13.0,
+  "cue": 259.7,
+  "duration": 265.64,
+  "fade_start": 258.7,
+  "kind": "fade",
+  "last_audible": 265.15,
+  "sig": "8511750:1795917869",
+  "slope": -5.31
+ },
  "Mary Wells - My Guy.mp3": {
   "body_db": -14.5,
   "cue": 164.6,
@@ -6778,6 +7008,36 @@
   "last_audible": 245.8,
   "sig": "7883340:1792779845",
   "slope": -23.39
+ },
+ "Michael Jackson - Human Nature.mp3": {
+  "body_db": -14.3,
+  "cue": 218.25,
+  "duration": 223.56,
+  "fade_start": 215.55,
+  "kind": "fade",
+  "last_audible": 222.9,
+  "sig": "7164577:1795917836",
+  "slope": -3.75
+ },
+ "Michael Jackson - Man in the Mirror.mp3": {
+  "body_db": -14.7,
+  "cue": 312.85,
+  "duration": 316.32,
+  "fade_start": 311.05,
+  "kind": "fade",
+  "last_audible": 315.9,
+  "sig": "10192237:1795917846",
+  "slope": -8.53
+ },
+ "Michael Jackson - P.Y.T. (Pretty Young Thing).mp3": {
+  "body_db": -14.5,
+  "cue": 223.05,
+  "duration": 237.78,
+  "fade_start": 220.8,
+  "kind": "fade",
+  "last_audible": 237.15,
+  "sig": "7619786:1795917839",
+  "slope": -2.24
  },
  "Michael Jackson - Smooth Criminal.mp3": {
   "body_db": -13.9,
@@ -6818,6 +7078,16 @@
   "last_audible": 254.0,
   "sig": "8179575:1792779859",
   "slope": -3.04
+ },
+ "Michael Jackson - You Rock My World.mp3": {
+  "body_db": -14.5,
+  "cue": 337.5,
+  "duration": 337.58,
+  "fade_start": 337.3,
+  "kind": "hard",
+  "last_audible": 337.5,
+  "sig": "10876294:1795917855",
+  "slope": 0.0
  },
  "Minnie Riperton - Les Fleurs.mp3": {
   "body_db": -14.2,
@@ -6879,6 +7149,36 @@
   "sig": "5090281:1791923208",
   "slope": -6.59
  },
+ "Natasha Bedingfield - Unwritten.mp3": {
+  "body_db": -13.4,
+  "cue": 238.25,
+  "duration": 250.65,
+  "fade_start": 235.9,
+  "kind": "fade",
+  "last_audible": 246.85,
+  "sig": "8032292:1795917890",
+  "slope": -1.84
+ },
+ "Nelly - Hot in Herre.mp3": {
+  "body_db": -12.9,
+  "cue": 227.7,
+  "duration": 227.93,
+  "fade_start": 227.3,
+  "kind": "hard",
+  "last_audible": 227.7,
+  "sig": "7400684:1795917788",
+  "slope": -88.65
+ },
+ "Nelly - Ride wit Me.mp3": {
+  "body_db": -13.4,
+  "cue": 284.2,
+  "duration": 291.84,
+  "fade_start": 281.5,
+  "kind": "fade",
+  "last_audible": 290.9,
+  "sig": "9422289:1795917806",
+  "slope": -2.68
+ },
  "New Radicals - You Get What You Give.mp3": {
   "body_db": -15.1,
   "cue": 286.35,
@@ -6929,6 +7229,26 @@
   "sig": "5158893:1791922906",
   "slope": -2.84
  },
+ "OutKast - So Fresh, So Clean.mp3": {
+  "body_db": -12.9,
+  "cue": 225.35,
+  "duration": 240.07,
+  "fade_start": 222.65,
+  "kind": "fade",
+  "last_audible": 239.95,
+  "sig": "7779781:1795917824",
+  "slope": -1.52
+ },
+ "OutKast - The Way You Move.mp3": {
+  "body_db": -12.9,
+  "cue": 212.55,
+  "duration": 231.84,
+  "fade_start": 207.55,
+  "kind": "fade",
+  "last_audible": 230.4,
+  "sig": "7429824:1795917812",
+  "slope": -0.88
+ },
  "Ozzy Osbourne - Mama, I'm Coming Home.mp3": {
   "body_db": -13.7,
   "cue": 244.8,
@@ -6968,6 +7288,16 @@
   "last_audible": 316.5,
   "sig": "10271687:1792779903",
   "slope": -2.61
+ },
+ "Patsy Cline - Crazy.mp3": {
+  "body_db": -13.8,
+  "cue": 159.7,
+  "duration": 161.2,
+  "fade_start": 158.8,
+  "kind": "fade",
+  "last_audible": 161.05,
+  "sig": "5166397:1795917733",
+  "slope": -14.25
  },
  "Peaches & Herb - Reunited.mp3": {
   "body_db": -13.6,
@@ -7069,6 +7399,16 @@
   "sig": "9440547:1792779943",
   "slope": -1.75
  },
+ "Quad City DJ's - C'mon N' Ride It (The Train).mp3": {
+  "body_db": -13.7,
+  "cue": 444.25,
+  "duration": 449.49,
+  "fade_start": 435.95,
+  "kind": "fade",
+  "last_audible": 449.2,
+  "sig": "14401680:1795917827",
+  "slope": -0.76
+ },
  "Queen - Don't Stop Me Now.mp3": {
   "body_db": -15.4,
   "cue": 193.85,
@@ -7149,6 +7489,16 @@
   "sig": "13486382:1791926558",
   "slope": -8.42
  },
+ "Rascal Flatts - Bless the Broken Road.mp3": {
+  "body_db": -13.3,
+  "cue": 216.15,
+  "duration": 224.34,
+  "fade_start": 212.1,
+  "kind": "fade",
+  "last_audible": 223.15,
+  "sig": "7189686:1795917761",
+  "slope": -0.94
+ },
  "Ratt - Round and Round.mp3": {
   "body_db": -15.7,
   "cue": 257.8,
@@ -7158,6 +7508,36 @@
   "last_audible": 261.25,
   "sig": "8416353:1792779962",
   "slope": -2.27
+ },
+ "Ray Charles - What'd I Say.mp3": {
+  "body_db": -13.8,
+  "cue": 305.35,
+  "duration": 307.01,
+  "fade_start": 304.75,
+  "kind": "hard",
+  "last_audible": 306.65,
+  "sig": "9837166:1795917886",
+  "slope": -17.61
+ },
+ "Reba McEntire - Fancy.mp3": {
+  "body_db": -14.4,
+  "cue": 278.5,
+  "duration": 292.96,
+  "fade_start": 273.1,
+  "kind": "fade",
+  "last_audible": 290.9,
+  "sig": "9386987:1795917759",
+  "slope": -1.61
+ },
+ "Rihanna - SOS.mp3": {
+  "body_db": -13.7,
+  "cue": 238.65,
+  "duration": 238.72,
+  "fade_start": 237.8,
+  "kind": "hard",
+  "last_audible": 238.65,
+  "sig": "7649877:1795917870",
+  "slope": -35.62
  },
  "Rise (Local Heroes Remix).mp3": {
   "body_db": -10.1,
@@ -7319,6 +7699,26 @@
   "sig": "8783046:1792780027",
   "slope": -0.48
  },
+ "Shania Twain - Come On Over.mp3": {
+  "body_db": -14.9,
+  "cue": 173.65,
+  "duration": 173.92,
+  "fade_start": 173.05,
+  "kind": "hard",
+  "last_audible": 173.85,
+  "sig": "5668253:1795917770",
+  "slope": -51.78
+ },
+ "Shania Twain - Ka-Ching!.mp3": {
+  "body_db": -14.3,
+  "cue": 200.0,
+  "duration": 200.41,
+  "fade_start": 199.45,
+  "kind": "hard",
+  "last_audible": 200.35,
+  "sig": "6466392:1795917772",
+  "slope": -37.11
+ },
  "Shania Twain - Man! I Feel Like a Woman!.mp3": {
   "body_db": -14.7,
   "cue": 232.95,
@@ -7408,6 +7808,16 @@
   "last_audible": 217.35,
   "sig": "6977131:1792780053",
   "slope": -26.75
+ },
+ "Snoop Doggy Dogg - Gin and Juice.mp3": {
+  "body_db": -13.4,
+  "cue": 204.25,
+  "duration": 210.3,
+  "fade_start": 201.3,
+  "kind": "fade",
+  "last_audible": 208.75,
+  "sig": "6840974:1795917813",
+  "slope": -4.04
  },
  "Social Distortion - Cold Feelings.mp3": {
   "body_db": -14.5,
@@ -7508,6 +7918,36 @@
   "last_audible": 248.35,
   "sig": "7964506:1792780083",
   "slope": -9.16
+ },
+ "Stevie Wonder - Master Blaster (Jammin').mp3": {
+  "body_db": -15.5,
+  "cue": 282.0,
+  "duration": 290.3,
+  "fade_start": 275.15,
+  "kind": "fade",
+  "last_audible": 289.65,
+  "sig": "9302494:1795917869",
+  "slope": -0.82
+ },
+ "Stevie Wonder - My Cherie Amour.mp3": {
+  "body_db": -14.2,
+  "cue": 166.65,
+  "duration": 170.12,
+  "fade_start": 163.5,
+  "kind": "fade",
+  "last_audible": 169.7,
+  "sig": "5452579:1795917856",
+  "slope": -4.36
+ },
+ "Stevie Wonder - Part-Time Lover.mp3": {
+  "body_db": -15.2,
+  "cue": 217.55,
+  "duration": 222.08,
+  "fade_start": 210.25,
+  "kind": "fade",
+  "last_audible": 221.4,
+  "sig": "7116882:1795917854",
+  "slope": -1.27
  },
  "Stevie Wonder - Signed, Sealed, Delivered I'm Yours.mp3": {
   "body_db": -15.4,
@@ -7939,6 +8379,16 @@
   "sig": "4260399:1792779444",
   "slope": -14.11
  },
+ "The Charlie Daniels Band - Long Haired Country Boy.mp3": {
+  "body_db": -14.4,
+  "cue": 237.05,
+  "duration": 240.36,
+  "fade_start": 234.8,
+  "kind": "fade",
+  "last_audible": 240.0,
+  "sig": "7702629:1795917785",
+  "slope": -6.14
+ },
  "The Charlie Daniels Band - The Devil Went Down to Georgia.mp3": {
   "body_db": -14.8,
   "cue": 212.4,
@@ -8188,6 +8638,26 @@
   "last_audible": 180.05,
   "sig": "5811548:1792779736",
   "slope": -4.95
+ },
+ "The Jacksons - Blame It on the Boogie.mp3": {
+  "body_db": -14.1,
+  "cue": 205.2,
+  "duration": 210.1,
+  "fade_start": 201.8,
+  "kind": "fade",
+  "last_audible": 208.65,
+  "sig": "6732819:1795917862",
+  "slope": -4.25
+ },
+ "The Jacksons - Shake Your Body (Down to the Ground).mp3": {
+  "body_db": -14.1,
+  "cue": 216.0,
+  "duration": 224.16,
+  "fade_start": 211.05,
+  "kind": "fade",
+  "last_audible": 223.25,
+  "sig": "7183843:1795917853",
+  "slope": -1.36
  },
  "The Kingsmen - Louie Louie.mp3": {
   "body_db": -13.4,
@@ -8439,6 +8909,16 @@
   "sig": "8641458:1791923047",
   "slope": -2.96
  },
+ "The Staple Singers - Respect Yourself.mp3": {
+  "body_db": -13.5,
+  "cue": 284.9,
+  "duration": 290.52,
+  "fade_start": 278.7,
+  "kind": "fade",
+  "last_audible": 289.4,
+  "sig": "9309185:1795917895",
+  "slope": -1.29
+ },
  "The Supremes - Baby Love.mp3": {
   "body_db": -15.4,
   "cue": 151.5,
@@ -8609,6 +9089,36 @@
   "sig": "15112203:1791926590",
   "slope": -116.49
  },
+ "Toby Keith & Willie Nelson - Beer for My Horses.mp3": {
+  "body_db": -14.3,
+  "cue": 200.75,
+  "duration": 201.24,
+  "fade_start": 200.0,
+  "kind": "hard",
+  "last_audible": 200.8,
+  "sig": "6449169:1795917738",
+  "slope": -48.89
+ },
+ "Toby Keith - Courtesy of the Red, White and Blue (The Angry American).mp3": {
+  "body_db": -14.0,
+  "cue": 192.2,
+  "duration": 193.36,
+  "fade_start": 191.4,
+  "kind": "hard",
+  "last_audible": 192.85,
+  "sig": "6197328:1795917727",
+  "slope": -29.55
+ },
+ "Toby Keith - I Wanna Talk About Me.mp3": {
+  "body_db": -14.5,
+  "cue": 177.2,
+  "duration": 181.32,
+  "fade_start": 174.8,
+  "kind": "fade",
+  "last_audible": 180.3,
+  "sig": "5811549:1795917743",
+  "slope": -7.04
+ },
  "Toby Keith - Should've Been a Cowboy.mp3": {
   "body_db": -14.3,
   "cue": 195.45,
@@ -8748,6 +9258,16 @@
   "last_audible": 239.6,
   "sig": "7680846:1791923216",
   "slope": -2.95
+ },
+ "Vanilla Ice - Play That Funky Music.mp3": {
+  "body_db": -11.8,
+  "cue": 278.35,
+  "duration": 281.96,
+  "fade_start": 277.3,
+  "kind": "fade",
+  "last_audible": 281.7,
+  "sig": "9034727:1795917842",
+  "slope": -8.83
  },
  "Vertical Horizon - Everything You Want.mp3": {
   "body_db": -14.0,

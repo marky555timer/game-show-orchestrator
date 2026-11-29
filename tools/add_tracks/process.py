@@ -24,8 +24,11 @@ MAX_BODY_DB = 2.5
 MAX_LIMIT_DB = 8.0      # never shave more than this off a track's peaks; it stays a little quieter instead
 LEAD, TAIL = 0.05, 0.25
 src, stage = sys.argv[1], sys.argv[2]
-loud = json.load(open(os.path.join(HERE, "new_loud.json"), encoding="utf-8"))
-edges = json.load(open(os.path.join(HERE, "new_edges.json"), encoding="utf-8"))
+_N = re.sub(r"\D", "", os.environ.get("ADD_TRACKS_SPECS", ""))
+_N = _N if _N and os.path.exists(os.path.join(HERE, f"new_loud{_N}.json")) else ""   # specs3 -> new_loud3.json etc.
+loud = json.load(open(os.path.join(HERE, f"new_loud{_N}.json"), encoding="utf-8"))
+edges = json.load(open(os.path.join(HERE, f"new_edges{_N}.json"), encoding="utf-8"))
+REPORT = f"process_report{_N}.json"
 names = sorted(loud)
 
 
@@ -94,7 +97,7 @@ def one(spec):
 os.makedirs(stage, exist_ok=True)
 with ThreadPoolExecutor(5) as ex:
     rep = dict(ex.map(one, SPECS))
-json.dump(rep, open(os.path.join(HERE, "process_report.json"), "w", encoding="utf-8"), indent=1)
+json.dump(rep, open(os.path.join(HERE, REPORT), "w", encoding="utf-8"), indent=1)
 outs = sorted(v["out_I"] for v in rep.values())
 print(len(rep), "done; out LUFS min", outs[0], "median", outs[len(outs) // 2], "max", outs[-1])
 for n, v in sorted(rep.items(), key=lambda kv: kv[1]["out_I"]):

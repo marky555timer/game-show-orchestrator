@@ -1,0 +1,3546 @@
+{
+ "patsy cline - crazy": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Crazy' by Patsy Cline released?",
+   "choices": [
+    "1965",
+    "1955",
+    "1970",
+    "1961"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Released in 1961",
+   "full": "'Crazy' by Patsy Cline was released in 1961.",
+   "choices_long": [
+    "1965",
+    "1955",
+    "1970",
+    "1961"
+   ],
+   "release_year": 1961,
+   "energy": "slow"
+  },
+  {
+   "category": "real_name",
+   "question": "Who wrote Patsy Cline's 'Crazy'?",
+   "question_long": "Which future country star wrote Patsy Cline's 1961 hit 'Crazy'?",
+   "choices": [
+    "Roger Miller",
+    "Willie Nelson",
+    "Hank Cochran",
+    "Harlan Howard"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Written by Willie Nelson",
+   "full": "Willie Nelson wrote 'Crazy' early in his career; Patsy Cline's 1961 recording made it a standard.",
+   "choices_long": [
+    "Roger Miller",
+    "Willie Nelson",
+    "Hank Cochran",
+    "Harlan Howard"
+   ],
+   "release_year": 1961,
+   "energy": "slow"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Patsy Cline died in a car crash?",
+   "question_long": "True or false: Patsy Cline died in a car crash.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "She died in a plane crash in 1963",
+   "headline": "Gone at 30",
+   "full": "Patsy Cline died in a plane crash near Camden, Tennessee, in March 1963. She was 30.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1961,
+   "energy": "slow"
+  }
+ ],
+ "dolly parton - here you come again": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Here You Come Again' by Dolly Parton released?",
+   "choices": [
+    "1981",
+    "1971",
+    "1977",
+    "1986"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 1977",
+   "full": "'Here You Come Again' by Dolly Parton was released in 1977.",
+   "choices_long": [
+    "1981",
+    "1971",
+    "1977",
+    "1986"
+   ],
+   "release_year": 1977,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who wrote it with Cynthia Weil?",
+   "question_long": "Which songwriter wrote 'Here You Come Again' with Cynthia Weil?",
+   "choices": [
+    "Barry Mann",
+    "Carole King",
+    "Neil Sedaka",
+    "Burt Bacharach"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A Brill Building song",
+   "full": "Barry Mann and Cynthia Weil, who also wrote 'You've Lost That Lovin' Feelin',' wrote it.",
+   "choices_long": [
+    "Barry Mann",
+    "Carole King",
+    "Neil Sedaka",
+    "Burt Bacharach"
+   ],
+   "release_year": 1977,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Dolly wrote 'I Will Always Love You'?",
+   "question_long": "True or false: Dolly Parton wrote 'I Will Always Love You'.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Dolly's own song",
+   "full": "Dolly Parton wrote and first recorded 'I Will Always Love You' in 1974; Whitney Houston's 1992 cover topped the charts.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1977,
+   "energy": "fast"
+  }
+ ],
+ "lonestar - amazed": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Amazed' by Lonestar released?",
+   "choices": [
+    "1996",
+    "1992",
+    "1999",
+    "2005"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 1999",
+   "full": "'Amazed' by Lonestar was released in 1999.",
+   "choices_long": [
+    "1996",
+    "1992",
+    "1999",
+    "2005"
+   ],
+   "release_year": 1999,
+   "energy": "slow"
+  },
+  {
+   "category": "lyrics",
+   "question": "'Every little thing that you do...'",
+   "question_long": "Finish Lonestar's line: 'Every little thing that you do, baby...'",
+   "choices": [
+    "I'm in love with you",
+    "I'll stand by you",
+    "I'm over you",
+    "I'm amazed by you"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "I'm amazed by you",
+   "full": "The chorus runs: 'Every little thing that you do, baby, I'm amazed by you.'",
+   "choices_long": [
+    "I'm in love with you",
+    "I'll stand by you",
+    "I'm over you",
+    "I'm amazed by you"
+   ],
+   "release_year": 1999,
+   "energy": "slow"
+  },
+  {
+   "category": "career_stat",
+   "question": "Which other chart did it top?",
+   "question_long": "Besides the country chart, which Billboard chart did Lonestar's 'Amazed' reach No. 1 on?",
+   "choices": [
+    "Dance Club",
+    "R&B",
+    "Hot 100",
+    "Mainstream Rock"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Country and pop No. 1",
+   "full": "'Amazed' hit No. 1 on both the country chart and the Billboard Hot 100 in 2000.",
+   "choices_long": [
+    "Dance Club",
+    "R&B",
+    "Hot 100",
+    "Mainstream Rock"
+   ],
+   "release_year": 1999,
+   "energy": "slow"
+  }
+ ],
+ "lonestar - i'm already there": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'I'm Already There' by Lonestar released?",
+   "choices": [
+    "2006",
+    "2001",
+    "1997",
+    "2011"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 2001",
+   "full": "'I'm Already There' by Lonestar was released in 2001.",
+   "choices_long": [
+    "2006",
+    "2001",
+    "1997",
+    "2011"
+   ],
+   "release_year": 2001,
+   "energy": "slow"
+  },
+  {
+   "category": "song_meaning",
+   "question": "Where is the narrator calling from?",
+   "question_long": "In Lonestar's 'I'm Already There', where is the father calling home from?",
+   "choices": [
+    "The hospital",
+    "Prison",
+    "The moon",
+    "On the road"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "A dad on the road",
+   "full": "Singer Richie McDonald wrote it about calling his kids from tour; after 9/11 it became a song for families of troops.",
+   "choices_long": [
+    "The hospital",
+    "Prison",
+    "The moon",
+    "On the road"
+   ],
+   "release_year": 2001,
+   "energy": "slow"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Lonestar's singer was Vince Gill?",
+   "question_long": "True or false: Lonestar's lead singer on its biggest hits was Vince Gill.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "Richie McDonald sang lead",
+   "headline": "Richie McDonald's voice",
+   "full": "Richie McDonald sang lead on Lonestar's biggest hits, including 'Amazed' and 'I'm Already There.'",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2001,
+   "energy": "slow"
+  }
+ ],
+ "toby keith - courtesy of the red, white and blue (the angry american)": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Courtesy of the Red, White and Blue (The Angry American)' by Toby Keith released?",
+   "choices": [
+    "1999",
+    "2008",
+    "1995",
+    "2002"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Released in 2002",
+   "full": "'Courtesy of the Red, White and Blue (The Angry American)' by Toby Keith was released in 2002.",
+   "choices_long": [
+    "1999",
+    "2008",
+    "1995",
+    "2002"
+   ],
+   "release_year": 2002,
+   "energy": "fast"
+  },
+  {
+   "category": "song_meaning",
+   "question": "What event inspired this song?",
+   "question_long": "What event inspired Toby Keith to write 'Courtesy of the Red, White and Blue'?",
+   "choices": [
+    "Hurricane Katrina",
+    "The Gulf War",
+    "The 9/11 attacks",
+    "Pearl Harbor"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Written after 9/11",
+   "full": "Toby Keith wrote it after the September 11 attacks and the death of his father, an Army veteran, in 2001.",
+   "choices_long": [
+    "Hurricane Katrina",
+    "The Gulf War",
+    "The 9/11 attacks",
+    "Pearl Harbor"
+   ],
+   "release_year": 2002,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Toby Keith was from Texas?",
+   "question_long": "True or false: Toby Keith was from Texas.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "He was from Oklahoma",
+   "headline": "An Oklahoma man",
+   "full": "Toby Keith was born in Clinton, Oklahoma, in 1961 and played semi-pro football before music took off.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2002,
+   "energy": "fast"
+  }
+ ],
+ "toby keith & willie nelson - beer for my horses": [
+  {
+   "category": "real_name",
+   "question": "Who duets with Toby Keith here?",
+   "question_long": "Which country legend sings 'Beer for My Horses' with Toby Keith?",
+   "choices": [
+    "Johnny Cash",
+    "Merle Haggard",
+    "Willie Nelson",
+    "Kenny Chesney"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Toby and Willie",
+   "full": "Willie Nelson trades verses with Toby Keith on 'Beer for My Horses.'",
+   "choices_long": [
+    "Johnny Cash",
+    "Merle Haggard",
+    "Willie Nelson",
+    "Kenny Chesney"
+   ],
+   "release_year": 2003,
+   "energy": "dark"
+  },
+  {
+   "category": "lyrics",
+   "question": "'Whiskey for my men...'",
+   "question_long": "Finish the line from the chorus: 'Whiskey for my men...'",
+   "choices": [
+    "Water for my dogs",
+    "Rum for my crew",
+    "Wine for my woman",
+    "Beer for my horses"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Whiskey for my men",
+   "full": "The chorus ends: 'Whiskey for my men, beer for my horses.'",
+   "choices_long": [
+    "Water for my dogs",
+    "Rum for my crew",
+    "Wine for my woman",
+    "Beer for my horses"
+   ],
+   "release_year": 2003,
+   "energy": "dark"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: It was turned into a TV series?",
+   "question_long": "True or false: 'Beer for My Horses' was turned into a TV series.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "It became a 2008 movie, not a series",
+   "headline": "From song to screen",
+   "full": "Toby Keith starred in a 2008 movie called 'Beer for My Horses,' based on the song.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2003,
+   "energy": "dark"
+  }
+ ],
+ "toby keith - i wanna talk about me": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'I Wanna Talk About Me' by Toby Keith released?",
+   "choices": [
+    "2001",
+    "1990",
+    "2005",
+    "1996"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 2001",
+   "full": "'I Wanna Talk About Me' by Toby Keith was released in 2001.",
+   "choices_long": [
+    "2001",
+    "1990",
+    "2005",
+    "1996"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who wrote 'I Wanna Talk About Me'?",
+   "question_long": "Which songwriter wrote Toby Keith's 'I Wanna Talk About Me'?",
+   "choices": [
+    "Dean Dillon",
+    "Harlan Howard",
+    "Bobby Braddock",
+    "Toby Keith"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "A Bobby Braddock song",
+   "full": "Bobby Braddock wrote it; he also co-wrote George Jones's 'He Stopped Loving Her Today.'",
+   "choices_long": [
+    "Dean Dillon",
+    "Harlan Howard",
+    "Bobby Braddock",
+    "Toby Keith"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  },
+  {
+   "category": "song_meaning",
+   "question": "Why does he want to talk about him?",
+   "question_long": "In 'I Wanna Talk About Me', why does the narrator want to talk about himself?",
+   "choices": [
+    "He just got famous",
+    "He's leaving town",
+    "He's lonely",
+    "She only talks about her"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "His turn to talk",
+   "full": "He has spent ages listening to his girlfriend talk about her life, and now he wants a turn.",
+   "choices_long": [
+    "He just got famous",
+    "He's leaving town",
+    "He's lonely",
+    "She only talks about her"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  }
+ ],
+ "kenny chesney - she thinks my tractor's sexy": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'She Thinks My Tractor's Sexy' by Kenny Chesney released?",
+   "choices": [
+    "1993",
+    "2008",
+    "2003",
+    "1999"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Released in 1999",
+   "full": "'She Thinks My Tractor's Sexy' by Kenny Chesney was released in 1999.",
+   "choices_long": [
+    "1993",
+    "2008",
+    "2003",
+    "1999"
+   ],
+   "release_year": 1999,
+   "energy": "fast"
+  },
+  {
+   "category": "geography",
+   "question": "Kenny Chesney's home state?",
+   "question_long": "Which state did Kenny Chesney grow up in?",
+   "choices": [
+    "Kentucky",
+    "Texas",
+    "Tennessee",
+    "Georgia"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "East Tennessee boy",
+   "full": "Kenny Chesney was born in Knoxville and grew up in Luttrell, Tennessee.",
+   "choices_long": [
+    "Kentucky",
+    "Texas",
+    "Tennessee",
+    "Georgia"
+   ],
+   "release_year": 1999,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Chesney married Renée Zellweger?",
+   "question_long": "True or false: Kenny Chesney was once married to actress Renée Zellweger.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A four-month marriage",
+   "full": "Kenny Chesney and Renée Zellweger married in May 2005; the marriage was annulled that September.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1999,
+   "energy": "fast"
+  }
+ ],
+ "garth brooks - the thunder rolls": [
+  {
+   "category": "song_meaning",
+   "question": "What is the song about?",
+   "question_long": "What is Garth Brooks's 'The Thunder Rolls' about?",
+   "choices": [
+    "A tornado",
+    "A runaway horse",
+    "A train wreck",
+    "A cheating husband"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "A storm at home",
+   "full": "A wife waits up through a storm for a husband who is out cheating on her.",
+   "choices_long": [
+    "A tornado",
+    "A runaway horse",
+    "A train wreck",
+    "A cheating husband"
+   ],
+   "release_year": 1991,
+   "energy": "dark"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: TNN and CMT pulled its video?",
+   "question_long": "True or false: TNN and CMT refused to show the video for 'The Thunder Rolls'.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "The banned video",
+   "full": "The 1991 video showed domestic violence; TNN and CMT pulled it, but it still won video awards.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1991,
+   "energy": "dark"
+  },
+  {
+   "category": "real_name",
+   "question": "Who recorded it before Garth?",
+   "question_long": "Which singer recorded 'The Thunder Rolls' before Garth Brooks had the hit?",
+   "choices": [
+    "Tanya Tucker",
+    "Reba McEntire",
+    "Patty Loveless",
+    "Wynonna"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Tanya Tucker cut it first",
+   "full": "Tanya Tucker recorded it first, but Garth Brooks's 1991 single was the hit.",
+   "choices_long": [
+    "Tanya Tucker",
+    "Reba McEntire",
+    "Patty Loveless",
+    "Wynonna"
+   ],
+   "release_year": 1991,
+   "energy": "dark"
+  }
+ ],
+ "garth brooks - callin' baton rouge": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Callin' Baton Rouge' by Garth Brooks released?",
+   "choices": [
+    "1994",
+    "1998",
+    "1983",
+    "1989"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 1994",
+   "full": "'Callin' Baton Rouge' by Garth Brooks was released in 1994.",
+   "choices_long": [
+    "1994",
+    "1998",
+    "1983",
+    "1989"
+   ],
+   "release_year": 1994,
+   "energy": "fast"
+  },
+  {
+   "category": "geography",
+   "question": "Baton Rouge is in which state?",
+   "question_long": "Baton Rouge, from Garth Brooks's 'Callin' Baton Rouge', is the capital of which state?",
+   "choices": [
+    "Alabama",
+    "Mississippi",
+    "Texas",
+    "Louisiana"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Louisiana's capital",
+   "full": "Baton Rouge is the capital of Louisiana.",
+   "choices_long": [
+    "Alabama",
+    "Mississippi",
+    "Texas",
+    "Louisiana"
+   ],
+   "release_year": 1994,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Which band had this song first?",
+   "question_long": "Which band recorded 'Callin' Baton Rouge' before Garth Brooks?",
+   "choices": [
+    "Diamond Rio",
+    "New Grass Revival",
+    "Restless Heart",
+    "Alabama"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "A bluegrass original",
+   "full": "Bluegrass band New Grass Revival recorded it in 1989; Garth Brooks covered it on 'In Pieces.'",
+   "choices_long": [
+    "Diamond Rio",
+    "New Grass Revival",
+    "Restless Heart",
+    "Alabama"
+   ],
+   "release_year": 1994,
+   "energy": "fast"
+  }
+ ],
+ "george strait - ocean front property": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Ocean Front Property' by George Strait released?",
+   "choices": [
+    "1983",
+    "1978",
+    "1992",
+    "1987"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Released in 1987",
+   "full": "'Ocean Front Property' by George Strait was released in 1987.",
+   "choices_long": [
+    "1983",
+    "1978",
+    "1992",
+    "1987"
+   ],
+   "release_year": 1987,
+   "energy": "fast"
+  },
+  {
+   "category": "lyrics",
+   "question": "Ocean front property in...?",
+   "question_long": "In George Strait's song, where is the 'ocean front property' he's selling?",
+   "choices": [
+    "Nevada",
+    "Montana",
+    "Kansas",
+    "Arizona"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Beachfront in the desert",
+   "full": "'I've got some ocean front property in Arizona' -- and if you buy that, you'll believe he's over you.",
+   "choices_long": [
+    "Nevada",
+    "Montana",
+    "Kansas",
+    "Arizona"
+   ],
+   "release_year": 1987,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Its album debuted at country No. 1?",
+   "question_long": "True or false: 'Ocean Front Property' was the first album to debut at No. 1 on Billboard's country albums chart.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A first for country",
+   "full": "'Ocean Front Property' (1987) was the first album to enter Billboard's country albums chart at No. 1.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1987,
+   "energy": "fast"
+  }
+ ],
+ "reba mcentire - fancy": [
+  {
+   "category": "real_name",
+   "question": "Who wrote and first sang 'Fancy'?",
+   "question_long": "Who wrote and first recorded 'Fancy', later a hit for Reba McEntire?",
+   "choices": [
+    "Dolly Parton",
+    "Loretta Lynn",
+    "Bobbie Gentry",
+    "Tammy Wynette"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Bobbie Gentry's song",
+   "full": "Bobbie Gentry wrote and recorded 'Fancy' in 1969; Reba McEntire's 1990 version became the best known.",
+   "choices_long": [
+    "Dolly Parton",
+    "Loretta Lynn",
+    "Bobbie Gentry",
+    "Tammy Wynette"
+   ],
+   "release_year": 1990,
+   "energy": "dark"
+  },
+  {
+   "category": "lyrics",
+   "question": "What does Mama buy Fancy?",
+   "question_long": "In 'Fancy', what does Mama spend her last penny on?",
+   "choices": [
+    "A dancin' dress",
+    "A red guitar",
+    "A bus ticket",
+    "A diamond ring"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "The dancin' dress",
+   "full": "Mama spends every last penny on a dancin' dress and sends Fancy out to make her way.",
+   "choices_long": [
+    "A dancin' dress",
+    "A red guitar",
+    "A bus ticket",
+    "A diamond ring"
+   ],
+   "release_year": 1990,
+   "energy": "dark"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Fancy grew up wealthy?",
+   "question_long": "True or false: In the song, Fancy grew up wealthy.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "Fancy grew up dirt poor",
+   "headline": "From rags to riches",
+   "full": "Fancy grows up poor, leaves home and ends up rich, swearing she'll never be poor again.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1990,
+   "energy": "dark"
+  }
+ ],
+ "rascal flatts - bless the broken road": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Bless the Broken Road' by Rascal Flatts released?",
+   "choices": [
+    "1999",
+    "2004",
+    "1993",
+    "2008"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 2004",
+   "full": "'Bless the Broken Road' by Rascal Flatts was released in 2004.",
+   "choices_long": [
+    "1999",
+    "2004",
+    "1993",
+    "2008"
+   ],
+   "release_year": 2004,
+   "energy": "slow"
+  },
+  {
+   "category": "real_name",
+   "question": "Which band recorded it first?",
+   "question_long": "Which band recorded 'Bless the Broken Road' a decade before Rascal Flatts?",
+   "choices": [
+    "Nitty Gritty Dirt Band",
+    "Diamond Rio",
+    "Alabama",
+    "Restless Heart"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A Dirt Band original",
+   "full": "The Nitty Gritty Dirt Band recorded it first in 1994; its Jeff Hanna co-wrote it.",
+   "choices_long": [
+    "Nitty Gritty Dirt Band",
+    "Diamond Rio",
+    "Alabama",
+    "Restless Heart"
+   ],
+   "release_year": 2004,
+   "energy": "slow"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: It won the Grammy for Best Country Song?",
+   "question_long": "True or false: 'Bless the Broken Road' won the Grammy for Best Country Song.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A Grammy for the writers",
+   "full": "It won the 2006 Grammy for Best Country Song for writers Marcus Hummon, Bobby Boyd and Jeff Hanna.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2004,
+   "energy": "slow"
+  }
+ ],
+ "dixie chicks - wide open spaces": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Wide Open Spaces' by Dixie Chicks released?",
+   "choices": [
+    "2008",
+    "2003",
+    "1994",
+    "1998"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Released in 1998",
+   "full": "'Wide Open Spaces' by Dixie Chicks was released in 1998.",
+   "choices_long": [
+    "2008",
+    "2003",
+    "1994",
+    "1998"
+   ],
+   "release_year": 1998,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who wrote 'Wide Open Spaces'?",
+   "question_long": "Who wrote the Dixie Chicks' 'Wide Open Spaces'?",
+   "choices": [
+    "Martie Maguire",
+    "Natalie Maines",
+    "Susan Gibson",
+    "Emily Robison"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Susan Gibson's song",
+   "full": "Texas songwriter Susan Gibson wrote 'Wide Open Spaces' years before the Chicks recorded it.",
+   "choices_long": [
+    "Martie Maguire",
+    "Natalie Maines",
+    "Susan Gibson",
+    "Emily Robison"
+   ],
+   "release_year": 1998,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Which two Chicks are sisters?",
+   "question_long": "Which two members of the Dixie Chicks are sisters?",
+   "choices": [
+    "None of them",
+    "Natalie and Martie",
+    "Natalie and Emily",
+    "Martie and Emily"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Two sisters and Natalie",
+   "full": "Martie Maguire and Emily Strayer are sisters; Natalie Maines joined as lead singer in 1995.",
+   "choices_long": [
+    "None of them",
+    "Natalie and Martie",
+    "Natalie and Emily",
+    "Martie and Emily"
+   ],
+   "release_year": 1998,
+   "energy": "fast"
+  }
+ ],
+ "dixie chicks - cowboy take me away": [
+  {
+   "category": "real_name",
+   "question": "Which Chick co-wrote it?",
+   "question_long": "Which Dixie Chicks member co-wrote 'Cowboy Take Me Away' with Marcus Hummon?",
+   "choices": [
+    "Emily Robison",
+    "Natalie Maines",
+    "Martie Maguire",
+    "None of them"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Martie wrote it",
+   "full": "Martie Maguire wrote it with Marcus Hummon, for her sister Emily as she was getting married.",
+   "choices_long": [
+    "Emily Robison",
+    "Natalie Maines",
+    "Martie Maguire",
+    "None of them"
+   ],
+   "release_year": 1999,
+   "energy": "slow"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it on?",
+   "question_long": "Which Dixie Chicks album includes 'Cowboy Take Me Away'?",
+   "choices": [
+    "Fly",
+    "Wide Open Spaces",
+    "Home",
+    "Taking the Long Way"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "From 'Fly'",
+   "full": "'Cowboy Take Me Away' is on 'Fly' (1999), along with 'Goodbye Earl.'",
+   "choices_long": [
+    "Fly",
+    "Wide Open Spaces",
+    "Home",
+    "Taking the Long Way"
+   ],
+   "release_year": 1999,
+   "energy": "slow"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: They became 'The Belles' in 2020?",
+   "question_long": "True or false: The Dixie Chicks renamed themselves The Belles in 2020.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "They became The Chicks",
+   "headline": "Now The Chicks",
+   "full": "The band dropped 'Dixie' from its name in June 2020.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1999,
+   "energy": "slow"
+  }
+ ],
+ "shania twain - come on over": [
+  {
+   "category": "true_false",
+   "question": "T/F: Its album sold about 4 million?",
+   "question_long": "True or false: Shania Twain's album 'Come On Over' sold about 4 million copies.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "It sold about 40 million",
+   "headline": "Country's best seller",
+   "full": "'Come On Over' (1997) has sold about 40 million copies, the best-selling country album ever.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1997,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who produced 'Come On Over'?",
+   "question_long": "Who produced Shania Twain's 'Come On Over' album?",
+   "choices": [
+    "Rick Rubin",
+    "Mutt Lange",
+    "Max Martin",
+    "Quincy Jones"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Produced by Mutt Lange",
+   "full": "Robert John 'Mutt' Lange, then Shania's husband, produced and co-wrote the album.",
+   "choices_long": [
+    "Rick Rubin",
+    "Mutt Lange",
+    "Max Martin",
+    "Quincy Jones"
+   ],
+   "release_year": 1997,
+   "energy": "fast"
+  },
+  {
+   "category": "geography",
+   "question": "Shania Twain's home country?",
+   "question_long": "Which country is Shania Twain from?",
+   "choices": [
+    "USA",
+    "Canada",
+    "Australia",
+    "Ireland"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "From Ontario",
+   "full": "Shania Twain was born in Windsor, Ontario, and grew up in Timmins.",
+   "choices_long": [
+    "USA",
+    "Canada",
+    "Australia",
+    "Ireland"
+   ],
+   "release_year": 1997,
+   "energy": "fast"
+  }
+ ],
+ "shania twain - ka-ching!": [
+  {
+   "category": "song_meaning",
+   "question": "What is 'Ka-Ching!' mocking?",
+   "question_long": "What is Shania Twain's 'Ka-Ching!' poking fun at?",
+   "choices": [
+    "Lost love",
+    "Country music",
+    "Greed",
+    "Fame"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Spend, spend, spend",
+   "full": "'Ka-Ching!' mocks a culture that always wants to buy more.",
+   "choices_long": [
+    "Lost love",
+    "Country music",
+    "Greed",
+    "Fame"
+   ],
+   "release_year": 2002,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: It wasn't a US single?",
+   "question_long": "True or false: 'Ka-Ching!' was never released as a single in the US.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Big in Europe",
+   "full": "'Ka-Ching!' was an international single, a big hit in Germany and across Europe, but was never released to US radio.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2002,
+   "energy": "fast"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which Shania Twain album is 'Ka-Ching!' from?",
+   "choices": [
+    "The Woman in Me",
+    "Now",
+    "Come On Over",
+    "Up!"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "From 'Up!'",
+   "full": "'Up!' (2002) came in country, pop and Indian-flavored versions of the same songs.",
+   "choices_long": [
+    "The Woman in Me",
+    "Now",
+    "Come On Over",
+    "Up!"
+   ],
+   "release_year": 2002,
+   "energy": "fast"
+  }
+ ],
+ "joe diffie - john deere green": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'John Deere Green' by Joe Diffie released?",
+   "choices": [
+    "1982",
+    "1993",
+    "1988",
+    "1997"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 1993",
+   "full": "'John Deere Green' by Joe Diffie was released in 1993.",
+   "choices_long": [
+    "1982",
+    "1993",
+    "1988",
+    "1997"
+   ],
+   "release_year": 1993,
+   "energy": "fast"
+  },
+  {
+   "category": "lyrics",
+   "question": "Where did Billy Bob paint his heart?",
+   "question_long": "In 'John Deere Green', where does Billy Bob paint his heart for Charlene?",
+   "choices": [
+    "A billboard",
+    "A tractor",
+    "A water tower",
+    "A barn"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Up on the water tower",
+   "full": "Billy Bob climbs the town water tower and paints a heart for Charlene in John Deere green.",
+   "choices_long": [
+    "A billboard",
+    "A tractor",
+    "A water tower",
+    "A barn"
+   ],
+   "release_year": 1993,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: John Deere's colors are red and white?",
+   "question_long": "True or false: John Deere's colors are red and white.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "They are green and yellow",
+   "headline": "Green and yellow",
+   "full": "John Deere tractors wear green and yellow; Billy Bob paints his love note in 'John Deere green.'",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1993,
+   "energy": "fast"
+  }
+ ],
+ "joe diffie - pickup man": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Pickup Man' by Joe Diffie released?",
+   "choices": [
+    "1994",
+    "2000",
+    "1987",
+    "1991"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 1994",
+   "full": "'Pickup Man' by Joe Diffie was released in 1994.",
+   "choices_long": [
+    "1994",
+    "2000",
+    "1987",
+    "1991"
+   ],
+   "release_year": 1994,
+   "energy": "fast"
+  },
+  {
+   "category": "song_meaning",
+   "question": "What does a pickup man brag about?",
+   "question_long": "In Joe Diffie's 'Pickup Man', what does the narrator brag about?",
+   "choices": [
+    "His guitar",
+    "His horse",
+    "His boat",
+    "His truck"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "You can always tell",
+   "full": "'Pickup Man' is a tongue-in-cheek boast about life with a pickup truck.",
+   "choices_long": [
+    "His guitar",
+    "His horse",
+    "His boat",
+    "His truck"
+   ],
+   "release_year": 1994,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Joe Diffie was from Kentucky?",
+   "question_long": "True or false: Joe Diffie was from Kentucky.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "He was from Oklahoma",
+   "headline": "Oklahoma raised",
+   "full": "Joe Diffie was born in Tulsa and grew up in Duncan, Oklahoma.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1994,
+   "energy": "fast"
+  }
+ ],
+ "brooks & dunn - brand new man": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Brand New Man' by Brooks & Dunn released?",
+   "choices": [
+    "2001",
+    "1987",
+    "1996",
+    "1991"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Released in 1991",
+   "full": "'Brand New Man' by Brooks & Dunn was released in 1991.",
+   "choices_long": [
+    "2001",
+    "1987",
+    "1996",
+    "1991"
+   ],
+   "release_year": 1991,
+   "energy": "fast"
+  },
+  {
+   "category": "career_stat",
+   "question": "It was Brooks & Dunn's first...?",
+   "question_long": "'Brand New Man' was Brooks & Dunn's first what?",
+   "choices": [
+    "Movie role",
+    "Live album",
+    "Single",
+    "Grammy"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Debut single",
+   "full": "'Brand New Man' was Brooks & Dunn's debut single and went to No. 1 in 1991.",
+   "choices_long": [
+    "Movie role",
+    "Live album",
+    "Single",
+    "Grammy"
+   ],
+   "release_year": 1991,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Kix Brooks sang most of their leads?",
+   "question_long": "True or false: Kix Brooks sang lead on most Brooks & Dunn hits.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "Ronnie Dunn sang most of the leads",
+   "headline": "Ronnie on lead",
+   "full": "Ronnie Dunn sang lead on most of the duo's hits; Kix Brooks took the lead on a few.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1991,
+   "energy": "fast"
+  }
+ ],
+ "the charlie daniels band - long haired country boy": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Long Haired Country Boy' by The Charlie Daniels Band released?",
+   "choices": [
+    "1984",
+    "1974",
+    "1979",
+    "1970"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 1974",
+   "full": "'Long Haired Country Boy' by The Charlie Daniels Band was released in 1974.",
+   "choices_long": [
+    "1984",
+    "1974",
+    "1979",
+    "1970"
+   ],
+   "release_year": 1974,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Charlie Daniels' famous instrument?",
+   "question_long": "Which instrument is Charlie Daniels best known for playing?",
+   "choices": [
+    "Banjo",
+    "Mandolin",
+    "Harmonica",
+    "Fiddle"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "The fiddle man",
+   "full": "Charlie Daniels was famous for his fiddle, most of all on 'The Devil Went Down to Georgia.'",
+   "choices_long": [
+    "Banjo",
+    "Mandolin",
+    "Harmonica",
+    "Fiddle"
+   ],
+   "release_year": 1974,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Charlie Daniels played on Dylan albums?",
+   "question_long": "True or false: Charlie Daniels played on Bob Dylan albums.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A Nashville session man",
+   "full": "Charlie Daniels was a Nashville session player on Bob Dylan's 'Nashville Skyline' and other albums.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1974,
+   "energy": "fast"
+  }
+ ],
+ "billy currington - don't": [
+  {
+   "category": "geography",
+   "question": "Billy Currington's home state?",
+   "question_long": "Which state did Billy Currington grow up in?",
+   "choices": [
+    "Texas",
+    "Georgia",
+    "Alabama",
+    "Tennessee"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "A Georgia boy",
+   "full": "Billy Currington was born in Savannah and grew up in Rincon, Georgia.",
+   "choices_long": [
+    "Texas",
+    "Georgia",
+    "Alabama",
+    "Tennessee"
+   ],
+   "release_year": 2008,
+   "energy": "slow"
+  },
+  {
+   "category": "career_stat",
+   "question": "Which is also a Currington hit?",
+   "question_long": "Which of these was also a hit for Billy Currington?",
+   "choices": [
+    "Cruise",
+    "Chicken Fried",
+    "People Are Crazy",
+    "Amarillo by Morning"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "People Are Crazy",
+   "full": "'People Are Crazy' (2009) was one of Billy Currington's biggest hits.",
+   "choices_long": [
+    "Cruise",
+    "Chicken Fried",
+    "People Are Crazy",
+    "Amarillo by Morning"
+   ],
+   "release_year": 2008,
+   "energy": "slow"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: He sang 'Party for Two' with Shania?",
+   "question_long": "True or false: Billy Currington sang 'Party for Two' with Shania Twain.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A duet with Shania",
+   "full": "Billy Currington sang on the country version of Shania Twain's 2004 single 'Party for Two.'",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2008,
+   "energy": "slow"
+  }
+ ],
+ "nelly - hot in herre": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Hot in Herre' by Nelly released?",
+   "choices": [
+    "2002",
+    "1998",
+    "2007",
+    "1993"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 2002",
+   "full": "'Hot in Herre' by Nelly was released in 2002.",
+   "choices_long": [
+    "2002",
+    "1998",
+    "2007",
+    "1993"
+   ],
+   "release_year": 2002,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who produced 'Hot in Herre'?",
+   "question_long": "Which production team made Nelly's 'Hot in Herre'?",
+   "choices": [
+    "Just Blaze",
+    "Dr. Dre",
+    "Timbaland",
+    "The Neptunes"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "A Neptunes beat",
+   "full": "Pharrell Williams and Chad Hugo, The Neptunes, produced 'Hot in Herre.'",
+   "choices_long": [
+    "Just Blaze",
+    "Dr. Dre",
+    "Timbaland",
+    "The Neptunes"
+   ],
+   "release_year": 2002,
+   "energy": "fast"
+  },
+  {
+   "category": "geography",
+   "question": "Nelly's hometown?",
+   "question_long": "Which city is Nelly from?",
+   "choices": [
+    "St. Louis",
+    "Houston",
+    "Detroit",
+    "Atlanta"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "St. Louis pride",
+   "full": "Nelly grew up in St. Louis, Missouri, and repped it all over 'Country Grammar' (2000).",
+   "choices_long": [
+    "St. Louis",
+    "Houston",
+    "Detroit",
+    "Atlanta"
+   ],
+   "release_year": 2002,
+   "energy": "fast"
+  }
+ ],
+ "nelly - ride wit me": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Ride wit Me' by Nelly released?",
+   "choices": [
+    "2006",
+    "1997",
+    "2001",
+    "2011"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 2001",
+   "full": "'Ride wit Me' by Nelly was released in 2001.",
+   "choices_long": [
+    "2006",
+    "1997",
+    "2001",
+    "2011"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which Nelly album is 'Ride wit Me' from?",
+   "choices": [
+    "Sweat",
+    "Suit",
+    "Country Grammar",
+    "Nellyville"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "From 'Country Grammar'",
+   "full": "'Ride wit Me' is from Nelly's debut album 'Country Grammar' (2000).",
+   "choices_long": [
+    "Sweat",
+    "Suit",
+    "Country Grammar",
+    "Nellyville"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  },
+  {
+   "category": "lyrics",
+   "question": "'Why do I live this way?'...",
+   "question_long": "In 'Ride wit Me', what's the answer to 'Oh, why do I live this way?'",
+   "choices": [
+    "Must be the city",
+    "Must be the money",
+    "It's the weekend",
+    "Because I'm young"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Must be the money",
+   "full": "The chorus answers itself: 'Hey, must be the money!'",
+   "choices_long": [
+    "Must be the city",
+    "Must be the money",
+    "It's the weekend",
+    "Because I'm young"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  }
+ ],
+ "eminem - stan": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Stan' by Eminem released?",
+   "choices": [
+    "2004",
+    "1989",
+    "2000",
+    "1995"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 2000",
+   "full": "'Stan' by Eminem was released in 2000.",
+   "choices_long": [
+    "2004",
+    "1989",
+    "2000",
+    "1995"
+   ],
+   "release_year": 2000,
+   "energy": "dark"
+  },
+  {
+   "category": "real_name",
+   "question": "Who sings the hook on 'Stan'?",
+   "question_long": "Whose song 'Thank You' does Eminem's 'Stan' use for its hook?",
+   "choices": [
+    "Dido",
+    "Adele",
+    "Enya",
+    "Sade"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Dido's 'Thank You'",
+   "full": "'Stan' is built on Dido's 'Thank You,' and she appears in the video.",
+   "choices_long": [
+    "Dido",
+    "Adele",
+    "Enya",
+    "Sade"
+   ],
+   "release_year": 2000,
+   "energy": "dark"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: 'Stan' became a word for a superfan?",
+   "question_long": "True or false: 'Stan' became a word for an obsessive fan.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A new word",
+   "full": "The song's obsessive fan gave English a new word; 'stan' entered Merriam-Webster in 2019.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2000,
+   "energy": "dark"
+  }
+ ],
+ "eminem - my name is": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'My Name Is' by Eminem released?",
+   "choices": [
+    "1993",
+    "1999",
+    "2003",
+    "2008"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 1999",
+   "full": "'My Name Is' by Eminem was released in 1999.",
+   "choices_long": [
+    "1993",
+    "1999",
+    "2003",
+    "2008"
+   ],
+   "release_year": 1999,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Eminem's real name?",
+   "question_long": "What is Eminem's real name?",
+   "choices": [
+    "Calvin Broadus",
+    "Marshall Mathers",
+    "Shawn Carter",
+    "Curtis Jackson"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Marshall Mathers",
+   "full": "Eminem was born Marshall Bruce Mathers III in 1972.",
+   "choices_long": [
+    "Calvin Broadus",
+    "Marshall Mathers",
+    "Shawn Carter",
+    "Curtis Jackson"
+   ],
+   "release_year": 1999,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who produced 'My Name Is'?",
+   "question_long": "Which producer made Eminem's 'My Name Is'?",
+   "choices": [
+    "Dr. Dre",
+    "Kanye West",
+    "Pharrell",
+    "Timbaland"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Signed by Dr. Dre",
+   "full": "Dr. Dre signed Eminem to Aftermath and produced 'My Name Is,' his breakthrough single.",
+   "choices_long": [
+    "Dr. Dre",
+    "Kanye West",
+    "Pharrell",
+    "Timbaland"
+   ],
+   "release_year": 1999,
+   "energy": "fast"
+  }
+ ],
+ "eminem - the way i am": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'The Way I Am' by Eminem released?",
+   "choices": [
+    "1989",
+    "2000",
+    "1995",
+    "2004"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 2000",
+   "full": "'The Way I Am' by Eminem was released in 2000.",
+   "choices_long": [
+    "1989",
+    "2000",
+    "1995",
+    "2004"
+   ],
+   "release_year": 2000,
+   "energy": "dark"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it on?",
+   "question_long": "Which Eminem album is 'The Way I Am' on?",
+   "choices": [
+    "Recovery",
+    "The Marshall Mathers LP",
+    "The Slim Shady LP",
+    "Encore"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "The Marshall Mathers LP",
+   "full": "'The Way I Am' is on 'The Marshall Mathers LP' (2000), with 'Stan.'",
+   "choices_long": [
+    "Recovery",
+    "The Marshall Mathers LP",
+    "The Slim Shady LP",
+    "Encore"
+   ],
+   "release_year": 2000,
+   "energy": "dark"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Dr. Dre produced it?",
+   "question_long": "True or false: Dr. Dre produced 'The Way I Am'.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "Eminem produced it himself",
+   "headline": "Self-produced",
+   "full": "Eminem produced 'The Way I Am' himself; it answers fans and press who wouldn't leave him alone.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2000,
+   "energy": "dark"
+  }
+ ],
+ "eminem - just lose it": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Just Lose It' by Eminem released?",
+   "choices": [
+    "2004",
+    "1995",
+    "2000",
+    "2009"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 2004",
+   "full": "'Just Lose It' by Eminem was released in 2004.",
+   "choices_long": [
+    "2004",
+    "1995",
+    "2000",
+    "2009"
+   ],
+   "release_year": 2004,
+   "energy": "fast"
+  },
+  {
+   "category": "music_video",
+   "question": "Whom did its video spoof?",
+   "question_long": "Which pop star objected to being spoofed in Eminem's 'Just Lose It' video?",
+   "choices": [
+    "Michael Jackson",
+    "Prince",
+    "Britney Spears",
+    "Madonna"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A Jackson spoof",
+   "full": "The video spoofed Michael Jackson, who publicly objected; it also poked fun at Madonna and Pee-wee Herman.",
+   "choices_long": [
+    "Michael Jackson",
+    "Prince",
+    "Britney Spears",
+    "Madonna"
+   ],
+   "release_year": 2004,
+   "energy": "fast"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which Eminem album is 'Just Lose It' from?",
+   "choices": [
+    "Recovery",
+    "The Eminem Show",
+    "Encore",
+    "Relapse"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "From 'Encore'",
+   "full": "'Just Lose It' was the lead single from 'Encore' (2004).",
+   "choices_long": [
+    "Recovery",
+    "The Eminem Show",
+    "Encore",
+    "Relapse"
+   ],
+   "release_year": 2004,
+   "energy": "fast"
+  }
+ ],
+ "outkast - the way you move": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'The Way You Move' by OutKast released?",
+   "choices": [
+    "1999",
+    "2008",
+    "2003",
+    "2013"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 2003",
+   "full": "'The Way You Move' by OutKast was released in 2003.",
+   "choices_long": [
+    "1999",
+    "2008",
+    "2003",
+    "2013"
+   ],
+   "release_year": 2003,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who sings the hook with Big Boi?",
+   "question_long": "Who sings the hook on OutKast's 'The Way You Move'?",
+   "choices": [
+    "Usher",
+    "Sleepy Brown",
+    "André 3000",
+    "CeeLo Green"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Sleepy Brown's hook",
+   "full": "Sleepy Brown sings the hook; Big Boi raps the verses.",
+   "choices_long": [
+    "Usher",
+    "Sleepy Brown",
+    "André 3000",
+    "CeeLo Green"
+   ],
+   "release_year": 2003,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: It replaced 'Hey Ya!' at No. 1?",
+   "question_long": "True or false: 'The Way You Move' replaced OutKast's own 'Hey Ya!' at No. 1.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "OutKast follows OutKast",
+   "full": "In February 2004 'The Way You Move' took over No. 1 from OutKast's own 'Hey Ya!'",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2003,
+   "energy": "fast"
+  }
+ ],
+ "outkast - so fresh, so clean": [
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which OutKast album is 'So Fresh, So Clean' from?",
+   "choices": [
+    "Idlewild",
+    "ATLiens",
+    "Aquemini",
+    "Stankonia"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "From 'Stankonia'",
+   "full": "'So Fresh, So Clean' is from 'Stankonia' (2000), with 'Ms. Jackson.'",
+   "choices_long": [
+    "Idlewild",
+    "ATLiens",
+    "Aquemini",
+    "Stankonia"
+   ],
+   "release_year": 2000,
+   "energy": "fast"
+  },
+  {
+   "category": "geography",
+   "question": "OutKast's home city?",
+   "question_long": "Which city is OutKast from?",
+   "choices": [
+    "Houston",
+    "New Orleans",
+    "Atlanta",
+    "Memphis"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Atlanta's own",
+   "full": "OutKast came out of Atlanta, Georgia.",
+   "choices_long": [
+    "Houston",
+    "New Orleans",
+    "Atlanta",
+    "Memphis"
+   ],
+   "release_year": 2000,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: OutKast is a trio?",
+   "question_long": "True or false: OutKast is a trio.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "OutKast is a duo",
+   "headline": "A duo",
+   "full": "OutKast is the duo of André 'André 3000' Benjamin and Antwan 'Big Boi' Patton.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2000,
+   "energy": "fast"
+  }
+ ],
+ "snoop doggy dogg - gin and juice": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Gin and Juice' by Snoop Doggy Dogg released?",
+   "choices": [
+    "2003",
+    "1994",
+    "1998",
+    "1988"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 1994",
+   "full": "'Gin and Juice' by Snoop Doggy Dogg was released in 1994.",
+   "choices_long": [
+    "2003",
+    "1994",
+    "1998",
+    "1988"
+   ],
+   "release_year": 1994,
+   "energy": "dark"
+  },
+  {
+   "category": "real_name",
+   "question": "Who produced 'Gin and Juice'?",
+   "question_long": "Which producer made Snoop Doggy Dogg's 'Gin and Juice'?",
+   "choices": [
+    "Warren G",
+    "Puff Daddy",
+    "Dr. Dre",
+    "DJ Quik"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "A Dr. Dre production",
+   "full": "Dr. Dre produced 'Gin and Juice' and the rest of Snoop's debut album.",
+   "choices_long": [
+    "Warren G",
+    "Puff Daddy",
+    "Dr. Dre",
+    "DJ Quik"
+   ],
+   "release_year": 1994,
+   "energy": "dark"
+  },
+  {
+   "category": "album",
+   "question": "Snoop's debut album?",
+   "question_long": "Which album is 'Gin and Juice' from?",
+   "choices": [
+    "Tha Doggfather",
+    "Doggystyle",
+    "Paid tha Cost",
+    "No Limit Top Dogg"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "From 'Doggystyle'",
+   "full": "'Doggystyle' (1993) was the first debut album to enter the Billboard 200 at No. 1.",
+   "choices_long": [
+    "Tha Doggfather",
+    "Doggystyle",
+    "Paid tha Cost",
+    "No Limit Top Dogg"
+   ],
+   "release_year": 1994,
+   "energy": "dark"
+  }
+ ],
+ "quad city dj's - c'mon n' ride it (the train)": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'C'mon N' Ride It (The Train)' by Quad City DJ's released?",
+   "choices": [
+    "2001",
+    "1996",
+    "1992",
+    "1987"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 1996",
+   "full": "'C'mon N' Ride It (The Train)' by Quad City DJ's was released in 1996.",
+   "choices_long": [
+    "2001",
+    "1996",
+    "1992",
+    "1987"
+   ],
+   "release_year": 1996,
+   "energy": "fast"
+  },
+  {
+   "category": "geography",
+   "question": "Where were Quad City DJ's from?",
+   "question_long": "Which city were the Quad City DJ's actually from?",
+   "choices": [
+    "Quad Cities, Iowa",
+    "Atlanta, Georgia",
+    "Miami, Florida",
+    "Jacksonville, Florida"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Not the Quad Cities",
+   "full": "Despite the name, Quad City DJ's came from Jacksonville, Florida.",
+   "choices_long": [
+    "Quad Cities, Iowa",
+    "Atlanta, Georgia",
+    "Miami, Florida",
+    "Jacksonville, Florida"
+   ],
+   "release_year": 1996,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: They made the 'Space Jam' theme?",
+   "question_long": "True or false: Quad City DJ's recorded the theme song for the movie 'Space Jam'.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Space Jam",
+   "full": "Quad City DJ's recorded the title song of the 1996 movie 'Space Jam.'",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1996,
+   "energy": "fast"
+  }
+ ],
+ "coolio - fantastic voyage": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Fantastic Voyage' by Coolio released?",
+   "choices": [
+    "1988",
+    "1994",
+    "1998",
+    "2003"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 1994",
+   "full": "'Fantastic Voyage' by Coolio was released in 1994.",
+   "choices_long": [
+    "1988",
+    "1994",
+    "1998",
+    "2003"
+   ],
+   "release_year": 1994,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Whose song does it sample?",
+   "question_long": "Which funk band's 'Fantastic Voyage' does Coolio's song sample?",
+   "choices": [
+    "Cameo",
+    "Lakeside",
+    "The Gap Band",
+    "Zapp"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Lakeside's original",
+   "full": "Coolio built it on Lakeside's 1980 funk hit, also called 'Fantastic Voyage.'",
+   "choices_long": [
+    "Cameo",
+    "Lakeside",
+    "The Gap Band",
+    "Zapp"
+   ],
+   "release_year": 1994,
+   "energy": "fast"
+  },
+  {
+   "category": "career_stat",
+   "question": "Coolio's 1995 No. 1 hit?",
+   "question_long": "Which Coolio song reached No. 1 in 1995?",
+   "choices": [
+    "Hip Hop Hooray",
+    "Regulate",
+    "Gangsta's Paradise",
+    "Mo Money Mo Problems"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Gangsta's Paradise",
+   "full": "'Gangsta's Paradise' was Billboard's No. 1 song of 1995.",
+   "choices_long": [
+    "Hip Hop Hooray",
+    "Regulate",
+    "Gangsta's Paradise",
+    "Mo Money Mo Problems"
+   ],
+   "release_year": 1994,
+   "energy": "fast"
+  }
+ ],
+ "vanilla ice - play that funky music": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Play That Funky Music' by Vanilla Ice released?",
+   "choices": [
+    "2000",
+    "1986",
+    "1990",
+    "1995"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 1990",
+   "full": "'Play That Funky Music' by Vanilla Ice was released in 1990.",
+   "choices_long": [
+    "2000",
+    "1986",
+    "1990",
+    "1995"
+   ],
+   "release_year": 1990,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who had the original?",
+   "question_long": "Which band had the original 1976 hit 'Play That Funky Music'?",
+   "choices": [
+    "Average White Band",
+    "Wild Cherry",
+    "KC and the Sunshine Band",
+    "Kool & the Gang"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Wild Cherry's song",
+   "full": "Wild Cherry's 'Play That Funky Music' went to No. 1 in 1976.",
+   "choices_long": [
+    "Average White Band",
+    "Wild Cherry",
+    "KC and the Sunshine Band",
+    "Kool & the Gang"
+   ],
+   "release_year": 1990,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Vanilla Ice is Robert Van Winkle?",
+   "question_long": "True or false: Vanilla Ice's real name is Robert Van Winkle.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Robert Van Winkle",
+   "full": "Vanilla Ice was born Robert Van Winkle in Dallas in 1967.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1990,
+   "energy": "fast"
+  }
+ ],
+ "michael jackson - man in the mirror": [
+  {
+   "category": "real_name",
+   "question": "Who wrote it with Glen Ballard?",
+   "question_long": "Which singer co-wrote 'Man in the Mirror' with Glen Ballard?",
+   "choices": [
+    "Michael Jackson",
+    "Lionel Richie",
+    "Quincy Jones",
+    "Siedah Garrett"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Siedah Garrett's song",
+   "full": "Siedah Garrett and Glen Ballard wrote it; Garrett also duets with Michael on 'I Just Can't Stop Loving You.'",
+   "choices_long": [
+    "Michael Jackson",
+    "Lionel Richie",
+    "Quincy Jones",
+    "Siedah Garrett"
+   ],
+   "release_year": 1988,
+   "energy": "slow"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which Michael Jackson album is 'Man in the Mirror' from?",
+   "choices": [
+    "Thriller",
+    "Dangerous",
+    "Bad",
+    "Off the Wall"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "From 'Bad'",
+   "full": "'Man in the Mirror' is on 'Bad' (1987).",
+   "choices_long": [
+    "Thriller",
+    "Dangerous",
+    "Bad",
+    "Off the Wall"
+   ],
+   "release_year": 1988,
+   "energy": "slow"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: It peaked at No. 2 in the US?",
+   "question_long": "True or false: 'Man in the Mirror' peaked at No. 2 on the Billboard Hot 100.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "It went to No. 1",
+   "headline": "One of five No. 1s",
+   "full": "It topped the Hot 100 in 1988, one of five No. 1 singles from 'Bad.'",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1988,
+   "energy": "slow"
+  }
+ ],
+ "michael jackson - human nature": [
+  {
+   "category": "real_name",
+   "question": "Which band's keyboardist wrote it?",
+   "question_long": "'Human Nature' was written by the keyboardist of which band?",
+   "choices": [
+    "The Eagles",
+    "Journey",
+    "Chicago",
+    "Toto"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "A Toto song",
+   "full": "Toto's Steve Porcaro wrote the music; John Bettis wrote the words.",
+   "choices_long": [
+    "The Eagles",
+    "Journey",
+    "Chicago",
+    "Toto"
+   ],
+   "release_year": 1983,
+   "energy": "slow"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which Michael Jackson album is 'Human Nature' from?",
+   "choices": [
+    "Bad",
+    "Off the Wall",
+    "Thriller",
+    "Dangerous"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "From 'Thriller'",
+   "full": "'Human Nature' was the fifth single from 'Thriller.'",
+   "choices_long": [
+    "Bad",
+    "Off the Wall",
+    "Thriller",
+    "Dangerous"
+   ],
+   "release_year": 1983,
+   "energy": "slow"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Miles Davis covered it?",
+   "question_long": "True or false: Miles Davis recorded a version of 'Human Nature'.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Miles plays Michael",
+   "full": "Miles Davis recorded 'Human Nature' on 'You're Under Arrest' (1985) and played it live for years.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1983,
+   "energy": "slow"
+  }
+ ],
+ "michael jackson - p.y.t. (pretty young thing)": [
+  {
+   "category": "real_name",
+   "question": "Who wrote it with Quincy Jones?",
+   "question_long": "Which singer co-wrote 'P.Y.T.' with Quincy Jones?",
+   "choices": [
+    "Rod Temperton",
+    "James Ingram",
+    "Lionel Richie",
+    "Stevie Wonder"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "James Ingram's song",
+   "full": "James Ingram and Quincy Jones wrote 'P.Y.T.'; Quincy produced 'Thriller.'",
+   "choices_long": [
+    "Rod Temperton",
+    "James Ingram",
+    "Lionel Richie",
+    "Stevie Wonder"
+   ],
+   "release_year": 1983,
+   "energy": "fast"
+  },
+  {
+   "category": "lyrics",
+   "question": "What does P.Y.T. stand for?",
+   "question_long": "What does 'P.Y.T.' stand for in Michael Jackson's song?",
+   "choices": [
+    "Pretty Yellow Tie",
+    "Play Your Tune",
+    "Party Your Time",
+    "Pretty Young Thing"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Pretty Young Thing",
+   "full": "P.Y.T. stands for 'Pretty Young Thing.'",
+   "choices_long": [
+    "Pretty Yellow Tie",
+    "Play Your Tune",
+    "Party Your Time",
+    "Pretty Young Thing"
+   ],
+   "release_year": 1983,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Whitney Houston sings backup on it?",
+   "question_long": "True or false: Whitney Houston sings backing vocals on 'P.Y.T.'.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "His sisters Janet and La Toya sang backup",
+   "headline": "A family affair",
+   "full": "Michael's sisters Janet and La Toya sang backing vocals on 'P.Y.T.'",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1983,
+   "energy": "fast"
+  }
+ ],
+ "michael jackson - you rock my world": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'You Rock My World' by Michael Jackson released?",
+   "choices": [
+    "2001",
+    "2005",
+    "1995",
+    "2010"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 2001",
+   "full": "'You Rock My World' by Michael Jackson was released in 2001.",
+   "choices_long": [
+    "2001",
+    "2005",
+    "1995",
+    "2010"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which Michael Jackson album is 'You Rock My World' from?",
+   "choices": [
+    "Blood on the Dance Floor",
+    "HIStory",
+    "Dangerous",
+    "Invincible"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "From 'Invincible'",
+   "full": "'You Rock My World' was the lead single from 'Invincible' (2001), Michael's last studio album.",
+   "choices_long": [
+    "Blood on the Dance Floor",
+    "HIStory",
+    "Dangerous",
+    "Invincible"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Eddie Murphy is in its video?",
+   "question_long": "True or false: Eddie Murphy co-stars in the video for 'You Rock My World'.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "Chris Tucker co-stars, not Eddie Murphy",
+   "headline": "Michael and Chris",
+   "full": "Comedian Chris Tucker co-stars in the long video, which also features Marlon Brando.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  }
+ ],
+ "the jacksons - blame it on the boogie": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Blame It on the Boogie' by The Jacksons released?",
+   "choices": [
+    "1969",
+    "1974",
+    "1978",
+    "1983"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 1978",
+   "full": "'Blame It on the Boogie' by The Jacksons was released in 1978.",
+   "choices_long": [
+    "1969",
+    "1974",
+    "1978",
+    "1983"
+   ],
+   "release_year": 1978,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: A Brit named Mick Jackson wrote it?",
+   "question_long": "True or false: 'Blame It on the Boogie' was co-written by a British singer named Mick Jackson.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "The other Jackson",
+   "full": "British singer Mick Jackson co-wrote it and released his own version the same year. He's no relation.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1978,
+   "energy": "fast"
+  },
+  {
+   "category": "album",
+   "question": "Which Jacksons album is it on?",
+   "question_long": "Which album by The Jacksons is 'Blame It on the Boogie' from?",
+   "choices": [
+    "Destiny",
+    "Goin' Places",
+    "Victory",
+    "Triumph"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "From 'Destiny'",
+   "full": "'Blame It on the Boogie' is from The Jacksons' 1978 album 'Destiny.'",
+   "choices_long": [
+    "Destiny",
+    "Goin' Places",
+    "Victory",
+    "Triumph"
+   ],
+   "release_year": 1978,
+   "energy": "fast"
+  }
+ ],
+ "the jacksons - shake your body (down to the ground)": [
+  {
+   "category": "real_name",
+   "question": "Who wrote it with Michael?",
+   "question_long": "Which brother wrote 'Shake Your Body (Down to the Ground)' with Michael?",
+   "choices": [
+    "Tito Jackson",
+    "Jackie Jackson",
+    "Jermaine Jackson",
+    "Randy Jackson"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Michael and Randy",
+   "full": "Michael and his younger brother Randy wrote it.",
+   "choices_long": [
+    "Tito Jackson",
+    "Jackie Jackson",
+    "Jermaine Jackson",
+    "Randy Jackson"
+   ],
+   "release_year": 1979,
+   "energy": "fast"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which album by The Jacksons is 'Shake Your Body' from?",
+   "choices": [
+    "Destiny",
+    "Triumph",
+    "Thriller",
+    "Victory"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "From 'Destiny'",
+   "full": "It's from 'Destiny' (1978), the first album The Jacksons produced themselves.",
+   "choices_long": [
+    "Destiny",
+    "Triumph",
+    "Thriller",
+    "Victory"
+   ],
+   "release_year": 1979,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: They left Motown for Epic in 1975?",
+   "question_long": "True or false: The Jackson 5 left Motown for Epic Records in 1975.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Goodbye, Motown",
+   "full": "Leaving Motown in 1975 cost them the 'Jackson 5' name; on Epic they became The Jacksons.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1979,
+   "energy": "fast"
+  }
+ ],
+ "stevie wonder - part-time lover": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Part-Time Lover' by Stevie Wonder released?",
+   "choices": [
+    "1985",
+    "1981",
+    "1976",
+    "1990"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 1985",
+   "full": "'Part-Time Lover' by Stevie Wonder was released in 1985.",
+   "choices_long": [
+    "1985",
+    "1981",
+    "1976",
+    "1990"
+   ],
+   "release_year": 1985,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: It hit No. 1 on four charts?",
+   "question_long": "True or false: 'Part-Time Lover' reached No. 1 on four different Billboard charts.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Four No. 1s at once",
+   "full": "It topped the Hot 100, R&B, adult contemporary and dance charts, the first song to top all four.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1985,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who sings backup on it?",
+   "question_long": "Which soul singer sings backing vocals on 'Part-Time Lover'?",
+   "choices": [
+    "Marvin Gaye",
+    "Luther Vandross",
+    "Lionel Richie",
+    "Smokey Robinson"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Luther in the back",
+   "full": "Luther Vandross sang backing vocals on 'Part-Time Lover.'",
+   "choices_long": [
+    "Marvin Gaye",
+    "Luther Vandross",
+    "Lionel Richie",
+    "Smokey Robinson"
+   ],
+   "release_year": 1985,
+   "energy": "fast"
+  }
+ ],
+ "stevie wonder - my cherie amour": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'My Cherie Amour' by Stevie Wonder released?",
+   "choices": [
+    "1969",
+    "1958",
+    "1964",
+    "1973"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 1969",
+   "full": "'My Cherie Amour' by Stevie Wonder was released in 1969.",
+   "choices_long": [
+    "1969",
+    "1958",
+    "1964",
+    "1973"
+   ],
+   "release_year": 1969,
+   "energy": "slow"
+  },
+  {
+   "category": "song_meaning",
+   "question": "Its original title?",
+   "question_long": "What was 'My Cherie Amour' first called?",
+   "choices": [
+    "Oh, Carol",
+    "Oh, My Marcia",
+    "Oh, My Darling",
+    "My Sweet Lady"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Once 'Oh, My Marcia'",
+   "full": "Stevie first wrote it as 'Oh, My Marcia,' about a girlfriend; it became 'My Cherie Amour' ('my dear love').",
+   "choices_long": [
+    "Oh, Carol",
+    "Oh, My Marcia",
+    "Oh, My Darling",
+    "My Sweet Lady"
+   ],
+   "release_year": 1969,
+   "energy": "slow"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Stevie signed with Motown at 18?",
+   "question_long": "True or false: Stevie Wonder signed with Motown at age 18.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "He signed at 11",
+   "headline": "Little Stevie",
+   "full": "Stevie Wonder signed with Motown's Tamla label in 1961, at age 11.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1969,
+   "energy": "slow"
+  }
+ ],
+ "stevie wonder - master blaster (jammin')": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Master Blaster (Jammin')' by Stevie Wonder released?",
+   "choices": [
+    "1969",
+    "1984",
+    "1980",
+    "1975"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 1980",
+   "full": "'Master Blaster (Jammin')' by Stevie Wonder was released in 1980.",
+   "choices_long": [
+    "1969",
+    "1984",
+    "1980",
+    "1975"
+   ],
+   "release_year": 1980,
+   "energy": "fast"
+  },
+  {
+   "category": "song_meaning",
+   "question": "Who is it a tribute to?",
+   "question_long": "Stevie Wonder's 'Master Blaster (Jammin')' is a tribute to whom?",
+   "choices": [
+    "Bob Marley",
+    "Jimi Hendrix",
+    "Marvin Gaye",
+    "Martin Luther King Jr."
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "For Bob Marley",
+   "full": "Stevie wrote the reggae-flavored 'Master Blaster' as a tribute to Bob Marley, and they toured together in 1980.",
+   "choices_long": [
+    "Bob Marley",
+    "Jimi Hendrix",
+    "Marvin Gaye",
+    "Martin Luther King Jr."
+   ],
+   "release_year": 1980,
+   "energy": "fast"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which Stevie Wonder album is 'Master Blaster (Jammin')' from?",
+   "choices": [
+    "Hotter than July",
+    "Talking Book",
+    "Songs in the Key of Life",
+    "Innervisions"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "From 'Hotter than July'",
+   "full": "'Master Blaster' is from 'Hotter than July' (1980), with 'Happy Birthday.'",
+   "choices_long": [
+    "Hotter than July",
+    "Talking Book",
+    "Songs in the Key of Life",
+    "Innervisions"
+   ],
+   "release_year": 1980,
+   "energy": "fast"
+  }
+ ],
+ "mariah carey & boyz ii men - one sweet day": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'One Sweet Day' by Mariah Carey & Boyz II Men released?",
+   "choices": [
+    "1990",
+    "1995",
+    "1984",
+    "1999"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 1995",
+   "full": "'One Sweet Day' by Mariah Carey & Boyz II Men was released in 1995.",
+   "choices_long": [
+    "1990",
+    "1995",
+    "1984",
+    "1999"
+   ],
+   "release_year": 1995,
+   "energy": "slow"
+  },
+  {
+   "category": "career_stat",
+   "question": "Weeks at No. 1?",
+   "question_long": "How many weeks did 'One Sweet Day' spend at No. 1 on the Hot 100?",
+   "choices": [
+    "20",
+    "16",
+    "12",
+    "10"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "16 weeks on top",
+   "full": "'One Sweet Day' spent 16 weeks at No. 1, a record that stood for over 20 years.",
+   "choices_long": [
+    "20",
+    "16",
+    "12",
+    "10"
+   ],
+   "release_year": 1995,
+   "energy": "slow"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Boyz II Men are from Detroit?",
+   "question_long": "True or false: Boyz II Men are from Detroit.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "They are from Philadelphia",
+   "headline": "Philly's own",
+   "full": "Boyz II Men formed at Philadelphia's High School for the Creative and Performing Arts.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1995,
+   "energy": "slow"
+  }
+ ],
+ "mary j. blige - family affair": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Family Affair' by Mary J. Blige released?",
+   "choices": [
+    "2010",
+    "2005",
+    "2001",
+    "1995"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 2001",
+   "full": "'Family Affair' by Mary J. Blige was released in 2001.",
+   "choices_long": [
+    "2010",
+    "2005",
+    "2001",
+    "1995"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who produced 'Family Affair'?",
+   "question_long": "Which producer made Mary J. Blige's 'Family Affair'?",
+   "choices": [
+    "Timbaland",
+    "Dr. Dre",
+    "Jermaine Dupri",
+    "Puff Daddy"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Dr. Dre's beat",
+   "full": "Dr. Dre produced 'Family Affair,' Mary J. Blige's only No. 1 on the Hot 100.",
+   "choices_long": [
+    "Timbaland",
+    "Dr. Dre",
+    "Jermaine Dupri",
+    "Puff Daddy"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  },
+  {
+   "category": "lyrics",
+   "question": "'Don't need no...'",
+   "question_long": "In 'Family Affair', Mary doesn't need any what in the dancery?",
+   "choices": [
+    "Conversation",
+    "Complication",
+    "Confrontation",
+    "Hateration"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "No hateration",
+   "full": "'Don't need no hateration, holleration in this dancery.'",
+   "choices_long": [
+    "Conversation",
+    "Complication",
+    "Confrontation",
+    "Hateration"
+   ],
+   "release_year": 2001,
+   "energy": "fast"
+  }
+ ],
+ "rihanna - sos": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'SOS' by Rihanna released?",
+   "choices": [
+    "2006",
+    "2003",
+    "1999",
+    "2012"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 2006",
+   "full": "'SOS' by Rihanna was released in 2006.",
+   "choices_long": [
+    "2006",
+    "2003",
+    "1999",
+    "2012"
+   ],
+   "release_year": 2006,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Which '80s hit does it sample?",
+   "question_long": "Which 1980s hit does Rihanna's 'SOS' sample?",
+   "choices": [
+    "Sweet Dreams",
+    "Don't You Want Me",
+    "Tainted Love",
+    "Blue Monday"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Tainted Love",
+   "full": "'SOS' is built on Soft Cell's 1981 'Tainted Love.'",
+   "choices_long": [
+    "Sweet Dreams",
+    "Don't You Want Me",
+    "Tainted Love",
+    "Blue Monday"
+   ],
+   "release_year": 2006,
+   "energy": "fast"
+  },
+  {
+   "category": "geography",
+   "question": "Rihanna's home country?",
+   "question_long": "Which country is Rihanna from?",
+   "choices": [
+    "Trinidad",
+    "Barbados",
+    "Bahamas",
+    "Jamaica"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Bajan star",
+   "full": "Rihanna was born in Saint Michael, Barbados.",
+   "choices_long": [
+    "Trinidad",
+    "Barbados",
+    "Bahamas",
+    "Jamaica"
+   ],
+   "release_year": 2006,
+   "energy": "fast"
+  }
+ ],
+ "earth, wind & fire - fantasy": [
+  {
+   "category": "real_name",
+   "question": "Who founded Earth, Wind & Fire?",
+   "question_long": "Who founded Earth, Wind & Fire?",
+   "choices": [
+    "Al McKay",
+    "Philip Bailey",
+    "Maurice White",
+    "Verdine White"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Maurice White's band",
+   "full": "Maurice White founded Earth, Wind & Fire and wrote many of its hits.",
+   "choices_long": [
+    "Al McKay",
+    "Philip Bailey",
+    "Maurice White",
+    "Verdine White"
+   ],
+   "release_year": 1977,
+   "energy": "fast"
+  },
+  {
+   "category": "album",
+   "question": "Which album is it from?",
+   "question_long": "Which Earth, Wind & Fire album is 'Fantasy' from?",
+   "choices": [
+    "I Am",
+    "All 'N All",
+    "Spirit",
+    "Gratitude"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "From 'All 'N All'",
+   "full": "'Fantasy' is from 'All 'N All' (1977).",
+   "choices_long": [
+    "I Am",
+    "All 'N All",
+    "Spirit",
+    "Gratitude"
+   ],
+   "release_year": 1977,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: EWF was founded in Los Angeles?",
+   "question_long": "True or false: Earth, Wind & Fire was founded in Los Angeles.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 1,
+   "correction": "It was founded in Chicago",
+   "headline": "Born in Chicago",
+   "full": "Maurice White formed Earth, Wind & Fire in Chicago in 1969, then moved the band to Los Angeles.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1977,
+   "energy": "fast"
+  }
+ ],
+ "the staple singers - respect yourself": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Respect Yourself' by The Staple Singers released?",
+   "choices": [
+    "1971",
+    "1965",
+    "1980",
+    "1975"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 1971",
+   "full": "'Respect Yourself' by The Staple Singers was released in 1971.",
+   "choices_long": [
+    "1971",
+    "1965",
+    "1980",
+    "1975"
+   ],
+   "release_year": 1971,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "The Staple Singers' lead voice?",
+   "question_long": "Which Staple sister sang lead on 'Respect Yourself'?",
+   "choices": [
+    "None of them",
+    "Mavis Staples",
+    "Cleotha Staples",
+    "Yvonne Staples"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Mavis on lead",
+   "full": "Mavis Staples sang lead; her father Roebuck 'Pops' Staples led the family group.",
+   "choices_long": [
+    "None of them",
+    "Mavis Staples",
+    "Cleotha Staples",
+    "Yvonne Staples"
+   ],
+   "release_year": 1971,
+   "energy": "fast"
+  },
+  {
+   "category": "career_stat",
+   "question": "Which label released it?",
+   "question_long": "Which record label released 'Respect Yourself'?",
+   "choices": [
+    "Stax",
+    "Atlantic",
+    "Motown",
+    "Chess"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A Stax record",
+   "full": "'Respect Yourself' came out on Memphis's Stax Records; Luther Ingram and Mack Rice wrote it.",
+   "choices_long": [
+    "Stax",
+    "Atlantic",
+    "Motown",
+    "Chess"
+   ],
+   "release_year": 1971,
+   "energy": "fast"
+  }
+ ],
+ "fontella bass - rescue me": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Rescue Me' by Fontella Bass released?",
+   "choices": [
+    "1960",
+    "1954",
+    "1965",
+    "1969"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Released in 1965",
+   "full": "'Rescue Me' by Fontella Bass was released in 1965.",
+   "choices_long": [
+    "1960",
+    "1954",
+    "1965",
+    "1969"
+   ],
+   "release_year": 1965,
+   "energy": "fast"
+  },
+  {
+   "category": "career_stat",
+   "question": "Which label released it?",
+   "question_long": "Which Chicago record company released Fontella Bass's 'Rescue Me'?",
+   "choices": [
+    "Chess",
+    "Motown",
+    "Stax",
+    "Atlantic"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A Chess record",
+   "full": "'Rescue Me' came out in 1965 on Checker, part of Chicago's Chess Records.",
+   "choices_long": [
+    "Chess",
+    "Motown",
+    "Stax",
+    "Atlantic"
+   ],
+   "release_year": 1965,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Minnie Riperton sang backup on it?",
+   "question_long": "True or false: Minnie Riperton sang backing vocals on 'Rescue Me'.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Minnie in the chorus",
+   "full": "A young Minnie Riperton, then a Chess session singer, sang backup on 'Rescue Me.'",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1965,
+   "energy": "fast"
+  }
+ ],
+ "ray charles - what'd i say": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'What'd I Say' by Ray Charles released?",
+   "choices": [
+    "1964",
+    "1950",
+    "1955",
+    "1959"
+   ],
+   "correct_index": 3,
+   "correction": "",
+   "headline": "Released in 1959",
+   "full": "'What'd I Say' by Ray Charles was released in 1959.",
+   "choices_long": [
+    "1964",
+    "1950",
+    "1955",
+    "1959"
+   ],
+   "release_year": 1959,
+   "energy": "fast"
+  },
+  {
+   "category": "song_meaning",
+   "question": "Why did Ray make it up on stage?",
+   "question_long": "Why did Ray Charles first improvise 'What'd I Say' at a dance?",
+   "choices": [
+    "To fill time at a show",
+    "For a movie",
+    "On a bet",
+    "For a radio jingle"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Made up on the spot",
+   "full": "Ray made it up to fill the last minutes of a show after running out of songs; the crowd loved it.",
+   "choices_long": [
+    "To fill time at a show",
+    "For a movie",
+    "On a bet",
+    "For a radio jingle"
+   ],
+   "release_year": 1959,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Ray's instrument on it?",
+   "question_long": "Which instrument does Ray Charles play on 'What'd I Say'?",
+   "choices": [
+    "Saxophone",
+    "Guitar",
+    "Electric piano",
+    "Organ"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Electric piano",
+   "full": "Ray Charles plays a Wurlitzer electric piano on 'What'd I Say.'",
+   "choices_long": [
+    "Saxophone",
+    "Guitar",
+    "Electric piano",
+    "Organ"
+   ],
+   "release_year": 1959,
+   "energy": "fast"
+  }
+ ],
+ "c+c music factory - gonna make you sweat (everybody dance now)": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Gonna Make You Sweat (Everybody Dance Now)' by C+C Music Factory released?",
+   "choices": [
+    "1990",
+    "1987",
+    "1996",
+    "1983"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "Released in 1990",
+   "full": "'Gonna Make You Sweat (Everybody Dance Now)' by C+C Music Factory was released in 1990.",
+   "choices_long": [
+    "1990",
+    "1987",
+    "1996",
+    "1983"
+   ],
+   "release_year": 1990,
+   "energy": "fast"
+  },
+  {
+   "category": "real_name",
+   "question": "Who sang 'Everybody dance now!'?",
+   "question_long": "Who really sang 'Everybody dance now!' on the C+C Music Factory hit?",
+   "choices": [
+    "Zelma Davis",
+    "Robin S.",
+    "Martha Wash",
+    "Jocelyn Brown"
+   ],
+   "correct_index": 2,
+   "correction": "",
+   "headline": "Martha Wash's voice",
+   "full": "Martha Wash sang it, but Zelma Davis lip-synced it in the video; Wash sued and won credit.",
+   "choices_long": [
+    "Zelma Davis",
+    "Robin S.",
+    "Martha Wash",
+    "Jocelyn Brown"
+   ],
+   "release_year": 1990,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: It hit No. 1 on the Hot 100?",
+   "question_long": "True or false: 'Gonna Make You Sweat' reached No. 1 on the Billboard Hot 100.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A No. 1 hit",
+   "full": "'Gonna Make You Sweat (Everybody Dance Now)' topped the Hot 100 in 1991.",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 1990,
+   "energy": "fast"
+  }
+ ],
+ "natasha bedingfield - unwritten": [
+  {
+   "category": "date",
+   "question": "Year released?",
+   "question_long": "What year was 'Unwritten' by Natasha Bedingfield released?",
+   "choices": [
+    "2014",
+    "2004",
+    "2009",
+    "2000"
+   ],
+   "correct_index": 1,
+   "correction": "",
+   "headline": "Released in 2004",
+   "full": "'Unwritten' by Natasha Bedingfield was released in 2004.",
+   "choices_long": [
+    "2014",
+    "2004",
+    "2009",
+    "2000"
+   ],
+   "release_year": 2004,
+   "energy": "fast"
+  },
+  {
+   "category": "music_video",
+   "question": "Which TV show used it as theme?",
+   "question_long": "Which MTV reality show used 'Unwritten' as its theme song?",
+   "choices": [
+    "The Hills",
+    "The Real World",
+    "Laguna Beach",
+    "The Simple Life"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "The Hills theme",
+   "full": "'Unwritten' was the theme song of MTV's 'The Hills' (2006-2010).",
+   "choices_long": [
+    "The Hills",
+    "The Real World",
+    "Laguna Beach",
+    "The Simple Life"
+   ],
+   "release_year": 2004,
+   "energy": "fast"
+  },
+  {
+   "category": "true_false",
+   "question": "T/F: Her brother is Daniel Bedingfield?",
+   "question_long": "True or false: Natasha Bedingfield's brother is singer Daniel Bedingfield.",
+   "choices": [
+    "True",
+    "False"
+   ],
+   "correct_index": 0,
+   "correction": "",
+   "headline": "A singing family",
+   "full": "Her brother Daniel Bedingfield had hits with 'Gotta Get Thru This' and 'If You're Not the One.'",
+   "choices_long": [
+    "True",
+    "False"
+   ],
+   "release_year": 2004,
+   "energy": "fast"
+  }
+ ]
+}

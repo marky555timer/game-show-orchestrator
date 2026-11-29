@@ -15995,6 +15995,37 @@
   "key_conf": 0.83,
   "sig": "8204657:1791923069"
  },
+ "Billy Currington - Don't.mp3": {
+  "beat_phase": 0.3852,
+  "bpm": 97.989,
+  "camelot": "11A",
+  "downbeat": 2,
+  "duration": 234.56,
+  "grid_conf": 67.12,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 97.989,
+    "score": -12.68,
+    "start": 109.387
+   },
+   {
+    "bars": 6,
+    "bpm": 97.989,
+    "score": -12.77,
+    "start": 89.483
+   },
+   {
+    "bars": 6,
+    "bpm": 97.989,
+    "score": -12.99,
+    "start": 151.024
+   }
+  ],
+  "key": "F# min",
+  "key_conf": 0.71,
+  "sig": "7516844:1795917787"
+ },
  "Blondie - Heart of Glass.mp3": {
   "beat_phase": 0.0505,
   "bpm": 114.466,
@@ -16180,6 +16211,37 @@
   "key": "E maj",
   "key_conf": 0.93,
   "sig": "6346518:1792779413"
+ },
+ "Brooks & Dunn - Brand New Man.mp3": {
+  "beat_phase": 0.3041,
+  "bpm": 127.386,
+  "camelot": "10B",
+  "downbeat": 2,
+  "duration": 176.68,
+  "grid_conf": 37.96,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 127.386,
+    "score": -13.86,
+    "start": 129.365
+   },
+   {
+    "bars": 8,
+    "bpm": 127.449,
+    "score": -13.93,
+    "start": 46.474
+   },
+   {
+    "bars": 8,
+    "bpm": 127.386,
+    "score": -14.07,
+    "start": 84.15
+   }
+  ],
+  "key": "D maj",
+  "key_conf": 0.89,
+  "sig": "5712251:1795917780"
  },
  "Bruce Springsteen - Born in the U.S.A..mp3": {
   "beat_phase": 0.2134,
@@ -16397,6 +16459,37 @@
   "key": "C maj",
   "key_conf": 0.74,
   "sig": "8036681:1792779436"
+ },
+ "C+C Music Factory - Gonna Make You Sweat (Everybody Dance Now).mp3": {
+  "beat_phase": 0.0232,
+  "bpm": 114.615,
+  "camelot": "6B",
+  "downbeat": 1,
+  "duration": 243.24,
+  "grid_conf": 58.01,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 114.615,
+    "score": -12.65,
+    "start": 159.687
+   },
+   {
+    "bars": 8,
+    "bpm": 114.672,
+    "score": -13.37,
+    "start": 34.056
+   },
+   {
+    "bars": 8,
+    "bpm": 114.672,
+    "score": -13.41,
+    "start": 84.301
+   }
+  ],
+  "key": "A# maj",
+  "key_conf": 0.59,
+  "sig": "7794684:1795917896"
  },
  "CHIQUITITA _ ABBA (DANCE TECHNO COVER).mp3": {
   "beat_phase": 0.3216,
@@ -16738,6 +16831,37 @@
   "key": "A min",
   "key_conf": 0.73,
   "sig": "6712723:1791922965"
+ },
+ "Coolio - Fantastic Voyage.mp3": {
+  "beat_phase": 0.059,
+  "bpm": 104.705,
+  "camelot": "8A",
+  "downbeat": 3,
+  "duration": 332.04,
+  "grid_conf": 59.64,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 104.705,
+    "score": -12.09,
+    "start": 276.851
+   },
+   {
+    "bars": 8,
+    "bpm": 104.757,
+    "score": -12.35,
+    "start": 38.458
+   },
+   {
+    "bars": 8,
+    "bpm": 104.705,
+    "score": -12.39,
+    "start": 120.973
+   }
+  ],
+  "key": "A min",
+  "key_conf": 0.35,
+  "sig": "10638776:1795917841"
  },
  "Cream - Sunshine of Your Love.mp3": {
   "beat_phase": 0.4814,
@@ -17359,6 +17483,68 @@
   "key_conf": 0.73,
   "sig": "8428087:1792779516"
  },
+ "Dixie Chicks - Cowboy Take Me Away.mp3": {
+  "beat_phase": 0.2611,
+  "bpm": 109.715,
+  "camelot": "3B",
+  "downbeat": 1,
+  "duration": 285.46,
+  "grid_conf": 13.64,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 109.715,
+    "score": -10.79,
+    "start": 186.931
+   },
+   {
+    "bars": 8,
+    "bpm": 109.77,
+    "score": -11.22,
+    "start": 53.313
+   },
+   {
+    "bars": 8,
+    "bpm": 109.715,
+    "score": -12.83,
+    "start": 123.313
+   }
+  ],
+  "key": "C# maj",
+  "key_conf": 0.84,
+  "sig": "9228120:1795917775"
+ },
+ "Dixie Chicks - Wide Open Spaces.mp3": {
+  "beat_phase": 0.1344,
+  "bpm": 89.947,
+  "camelot": "12B",
+  "downbeat": 3,
+  "duration": 222.52,
+  "grid_conf": 32.27,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 89.902,
+    "score": -11.09,
+    "start": 167.564
+   },
+   {
+    "bars": 6,
+    "bpm": 89.902,
+    "score": -12.68,
+    "start": 188.911
+   },
+   {
+    "bars": 6,
+    "bpm": 89.902,
+    "score": -13.19,
+    "start": 60.842
+   }
+  ],
+  "key": "E maj",
+  "key_conf": 0.9,
+  "sig": "7235259:1795917762"
+ },
  "Dixie Chicks-Goodbye Earl Lyrics.mp3": {
   "beat_phase": 0.2776,
   "bpm": 122.838,
@@ -17389,6 +17575,37 @@
   "key": "C maj",
   "key_conf": 0.89,
   "sig": "6395539:1788033219"
+ },
+ "Dolly Parton - Here You Come Again.mp3": {
+  "beat_phase": 0.3375,
+  "bpm": 105.882,
+  "camelot": "12B",
+  "downbeat": 3,
+  "duration": 174.66,
+  "grid_conf": 5.59,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 105.618,
+    "score": -13.66,
+    "start": 38.029
+   },
+   {
+    "bars": 8,
+    "bpm": 105.723,
+    "score": -13.77,
+    "start": 101.763
+   },
+   {
+    "bars": 8,
+    "bpm": 106.521,
+    "score": -14.48,
+    "start": 128.929
+   }
+  ],
+  "key": "E maj",
+  "key_conf": 0.74,
+  "sig": "5598177:1795917735"
  },
  "Dolly Parton - Jolene.mp3": {
   "beat_phase": 0.5305,
@@ -17792,6 +18009,37 @@
   "key": "B maj",
   "key_conf": 0.79,
   "sig": "9138479:1792779578"
+ },
+ "Earth, Wind & Fire - Fantasy.mp3": {
+  "beat_phase": 0.3036,
+  "bpm": 118.139,
+  "camelot": "6A",
+  "downbeat": 0,
+  "duration": 225.96,
+  "grid_conf": 3.46,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 118.733,
+    "score": -14.5,
+    "start": 178.896
+   },
+   {
+    "bars": 8,
+    "bpm": 118.495,
+    "score": -14.62,
+    "start": 195.436
+   },
+   {
+    "bars": 8,
+    "bpm": 118.733,
+    "score": -14.74,
+    "start": 146.535
+   }
+  ],
+  "key": "G min",
+  "key_conf": 0.76,
+  "sig": "7241556:1795917874"
  },
  "Earth, Wind & Fire - Shining Star.mp3": {
   "beat_phase": 0.5365,
@@ -18506,6 +18754,130 @@
   "key_conf": 0.89,
   "sig": "8657348:1791923153"
  },
+ "Eminem - Just Lose It.mp3": {
+  "beat_phase": 0.43,
+  "bpm": 120.996,
+  "camelot": "9B",
+  "downbeat": 3,
+  "duration": 245.96,
+  "grid_conf": 82.07,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 120.996,
+    "score": -12.92,
+    "start": 160.598
+   },
+   {
+    "bars": 8,
+    "bpm": 120.996,
+    "score": -13.11,
+    "start": 25.723
+   },
+   {
+    "bars": 8,
+    "bpm": 120.996,
+    "score": -13.12,
+    "start": 65.394
+   }
+  ],
+  "key": "G maj",
+  "key_conf": 0.34,
+  "sig": "7881666:1795917800"
+ },
+ "Eminem - My Name Is.mp3": {
+  "beat_phase": 0.4343,
+  "bpm": 85.517,
+  "camelot": "6B",
+  "downbeat": 1,
+  "duration": 267.34,
+  "grid_conf": 30.24,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 85.474,
+    "score": -13.28,
+    "start": 124.614
+   },
+   {
+    "bars": 6,
+    "bpm": 85.517,
+    "score": -13.49,
+    "start": 68.491
+   },
+   {
+    "bars": 6,
+    "bpm": 85.56,
+    "score": -13.58,
+    "start": 15.173
+   }
+  ],
+  "key": "A# maj",
+  "key_conf": 0.52,
+  "sig": "8566966:1795917799"
+ },
+ "Eminem - Stan.mp3": {
+  "beat_phase": 0.3727,
+  "bpm": 160.058,
+  "camelot": "12B",
+  "downbeat": 2,
+  "duration": 403.45,
+  "grid_conf": 48.32,
+  "hooks": [
+   {
+    "bars": 10,
+    "bpm": 160.299,
+    "score": -7.8,
+    "start": 25.128
+   },
+   {
+    "bars": 10,
+    "bpm": 159.979,
+    "score": -12.3,
+    "start": 121.078
+   },
+   {
+    "bars": 10,
+    "bpm": 160.058,
+    "score": -12.32,
+    "start": 49.113
+   }
+  ],
+  "key": "E maj",
+  "key_conf": 0.7,
+  "sig": "12926450:1795917802"
+ },
+ "Eminem - The Way I Am.mp3": {
+  "beat_phase": 0.0165,
+  "bpm": 116.418,
+  "camelot": "8A",
+  "downbeat": 0,
+  "duration": 290.46,
+  "grid_conf": 41.41,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 116.418,
+    "score": -13.18,
+    "start": 247.57
+   },
+   {
+    "bars": 8,
+    "bpm": 116.418,
+    "score": -13.24,
+    "start": 90.9
+   },
+   {
+    "bars": 8,
+    "bpm": 116.418,
+    "score": -13.26,
+    "start": 16.686
+   }
+  ],
+  "key": "A min",
+  "key_conf": 0.68,
+  "sig": "9306659:1795917802"
+ },
  "Eric Clapton - Lay Down Sally.mp3": {
   "beat_phase": 0.6144,
   "bpm": 95.417,
@@ -18816,6 +19188,37 @@
   "key_conf": 0.82,
   "sig": "7993991:1792779654"
  },
+ "Fontella Bass - Rescue Me.mp3": {
+  "beat_phase": 0.3818,
+  "bpm": 123.306,
+  "camelot": "8A",
+  "downbeat": 3,
+  "duration": 174.06,
+  "grid_conf": 13.5,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 123.491,
+    "score": -11.77,
+    "start": 17.18
+   },
+   {
+    "bars": 8,
+    "bpm": 122.57,
+    "score": -13.15,
+    "start": 95.432
+   },
+   {
+    "bars": 8,
+    "bpm": 123.183,
+    "score": -14.21,
+    "start": 33.197
+   }
+  ],
+  "key": "A min",
+  "key_conf": 0.52,
+  "sig": "5578922:1795917879"
+ },
  "Foreigner - Cold as Ice.mp3": {
   "beat_phase": 0.1088,
   "bpm": 131.447,
@@ -19002,6 +19405,37 @@
   "key_conf": 0.76,
   "sig": "5691058:1792779667"
  },
+ "Garth Brooks - Callin' Baton Rouge.mp3": {
+  "beat_phase": 0.0276,
+  "bpm": 106.737,
+  "camelot": "11B",
+  "downbeat": 0,
+  "duration": 156.18,
+  "grid_conf": 7.88,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 106.631,
+    "score": -13.95,
+    "start": 85.739
+   },
+   {
+    "bars": 8,
+    "bpm": 106.471,
+    "score": -14.67,
+    "start": 9.012
+   },
+   {
+    "bars": 8,
+    "bpm": 106.524,
+    "score": -14.67,
+    "start": 123.671
+   }
+  ],
+  "key": "A maj",
+  "key_conf": 0.85,
+  "sig": "5005754:1795917750"
+ },
  "Garth Brooks - Friends in Low Places.mp3": {
   "beat_phase": 0.2967,
   "bpm": 107.99,
@@ -19032,6 +19466,37 @@
   "key": "E maj",
   "key_conf": 0.91,
   "sig": "8205505:1792779689"
+ },
+ "Garth Brooks - The Thunder Rolls.mp3": {
+  "beat_phase": 0.2142,
+  "bpm": 109.628,
+  "camelot": "9B",
+  "downbeat": 2,
+  "duration": 221.44,
+  "grid_conf": 3.9,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 108.974,
+    "score": -11.22,
+    "start": 88.839
+   },
+   {
+    "bars": 8,
+    "bpm": 109.848,
+    "score": -12.64,
+    "start": 154.356
+   },
+   {
+    "bars": 8,
+    "bpm": 109.958,
+    "score": -14.26,
+    "start": 132.481
+   }
+  ],
+  "key": "G maj",
+  "key_conf": 0.7,
+  "sig": "7095964:1795917761"
  },
  "Gene Vincent & His Blue Caps - Be-Bop-A-Lula.mp3": {
   "beat_phase": 0.132,
@@ -19094,6 +19559,37 @@
   "key": "D maj",
   "key_conf": 0.68,
   "sig": "9042251:1792779696"
+ },
+ "George Strait - Ocean Front Property.mp3": {
+  "beat_phase": 0.3165,
+  "bpm": 156.621,
+  "camelot": "11B",
+  "downbeat": 2,
+  "duration": 185.48,
+  "grid_conf": 22.66,
+  "hooks": [
+   {
+    "bars": 10,
+    "bpm": 157.171,
+    "score": -12.54,
+    "start": 44.035
+   },
+   {
+    "bars": 10,
+    "bpm": 157.013,
+    "score": -12.93,
+    "start": 119.112
+   },
+   {
+    "bars": 10,
+    "bpm": 156.699,
+    "score": -13.86,
+    "start": 154.293
+   }
+  ],
+  "key": "A maj",
+  "key_conf": 0.9,
+  "sig": "5944595:1795917762"
  },
  "George Thorogood & The Destroyers - Bad to the Bone.mp3": {
   "beat_phase": 0.1181,
@@ -19684,6 +20180,68 @@
   "key_conf": 0.84,
   "sig": "7985740:1792779765"
  },
+ "Joe Diffie - John Deere Green.mp3": {
+  "beat_phase": 0.0388,
+  "bpm": 130.399,
+  "camelot": "11B",
+  "downbeat": 3,
+  "duration": 270.14,
+  "grid_conf": 66.64,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 130.333,
+    "score": -12.21,
+    "start": 222.282
+   },
+   {
+    "bars": 8,
+    "bpm": 130.268,
+    "score": -13.04,
+    "start": 148.662
+   },
+   {
+    "bars": 8,
+    "bpm": 130.399,
+    "score": -13.63,
+    "start": 121.061
+   }
+  ],
+  "key": "A maj",
+  "key_conf": 0.86,
+  "sig": "8656508:1795917777"
+ },
+ "Joe Diffie - Pickup Man.mp3": {
+  "beat_phase": 0.1788,
+  "bpm": 140.603,
+  "camelot": "9B",
+  "downbeat": 0,
+  "duration": 214.24,
+  "grid_conf": 37.96,
+  "hooks": [
+   {
+    "bars": 10,
+    "bpm": 140.462,
+    "score": -12.16,
+    "start": 136.729
+   },
+   {
+    "bars": 10,
+    "bpm": 140.532,
+    "score": -12.99,
+    "start": 53.099
+   },
+   {
+    "bars": 10,
+    "bpm": 140.603,
+    "score": -13.46,
+    "start": 99.184
+   }
+  ],
+  "key": "G maj",
+  "key_conf": 0.76,
+  "sig": "6865848:1795917774"
+ },
  "Johnny Cash - Folsom Prison Blues.mp3": {
   "beat_phase": 0.0246,
   "bpm": 109.383,
@@ -19900,6 +20458,37 @@
   "key": "A min",
   "key_conf": 0.74,
   "sig": "6616321:1792779764"
+ },
+ "Kenny Chesney - She Thinks My Tractor's Sexy.mp3": {
+  "beat_phase": 0.3343,
+  "bpm": 122.046,
+  "camelot": "6B",
+  "downbeat": 0,
+  "duration": 244.44,
+  "grid_conf": 50.4,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 122.046,
+    "score": -13.93,
+    "start": 110.463
+   },
+   {
+    "bars": 8,
+    "bpm": 122.046,
+    "score": -14.08,
+    "start": 181.255
+   },
+   {
+    "bars": 8,
+    "bpm": 121.985,
+    "score": -14.15,
+    "start": 63.265
+   }
+  ],
+  "key": "A# maj",
+  "key_conf": 0.74,
+  "sig": "7833158:1795917749"
  },
  "Kenny Loggins - Danger Zone.mp3": {
   "beat_phase": 0.2695,
@@ -20521,6 +21110,68 @@
   "key_conf": 0.68,
   "sig": "11465494:1791923004"
  },
+ "Lonestar - Amazed.mp3": {
+  "beat_phase": 0.3916,
+  "bpm": 139.955,
+  "camelot": "4B",
+  "downbeat": 0,
+  "duration": 237.72,
+  "grid_conf": 24.21,
+  "hooks": [
+   {
+    "bars": 10,
+    "bpm": 139.955,
+    "score": -13.79,
+    "start": 165.015
+   },
+   {
+    "bars": 10,
+    "bpm": 139.745,
+    "score": -14.02,
+    "start": 189.022
+   },
+   {
+    "bars": 10,
+    "bpm": 139.955,
+    "score": -14.52,
+    "start": 48.401
+   }
+  ],
+  "key": "G# maj",
+  "key_conf": 0.82,
+  "sig": "7618085:1795917741"
+ },
+ "Lonestar - I'm Already There.mp3": {
+  "beat_phase": 0.0513,
+  "bpm": 133.567,
+  "camelot": "5B",
+  "downbeat": 3,
+  "duration": 251.94,
+  "grid_conf": 26.5,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 133.501,
+    "score": -10.56,
+    "start": 202.641
+   },
+   {
+    "bars": 8,
+    "bpm": 133.567,
+    "score": -11.28,
+    "start": 130.774
+   },
+   {
+    "bars": 8,
+    "bpm": 133.634,
+    "score": -12.67,
+    "start": 159.524
+   }
+  ],
+  "key": "D# maj",
+  "key_conf": 0.84,
+  "sig": "8073290:1795917743"
+ },
  "Los del R\u00edo - Macarena.mp3": {
   "beat_phase": 0.0474,
   "bpm": 103.246,
@@ -20769,6 +21420,37 @@
   "key_conf": 0.53,
   "sig": "10169244:1792779850"
  },
+ "Mariah Carey & Boyz II Men - One Sweet Day.mp3": {
+  "beat_phase": 0.3818,
+  "bpm": 128.123,
+  "camelot": "2A",
+  "downbeat": 2,
+  "duration": 278.66,
+  "grid_conf": 41.56,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 127.804,
+    "score": -11.3,
+    "start": 196.139
+   },
+   {
+    "bars": 8,
+    "bpm": 128.123,
+    "score": -11.5,
+    "start": 132.442
+   },
+   {
+    "bars": 8,
+    "bpm": 128.123,
+    "score": -12.92,
+    "start": 218.646
+   }
+  ],
+  "key": "D# min",
+  "key_conf": 0.78,
+  "sig": "8929304:1795917884"
+ },
  "Mark Morrison - Return of the Mack.mp3": {
   "beat_phase": 0.5865,
   "bpm": 95.426,
@@ -20924,6 +21606,37 @@
   "key_conf": 0.78,
   "sig": "7358703:1791923229"
  },
+ "Mary J. Blige - Family Affair.mp3": {
+  "beat_phase": 0.0737,
+  "bpm": 92.898,
+  "camelot": "1A",
+  "downbeat": 0,
+  "duration": 265.64,
+  "grid_conf": 107.7,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 92.898,
+    "score": -13.43,
+    "start": 103.408
+   },
+   {
+    "bars": 6,
+    "bpm": 92.898,
+    "score": -13.6,
+    "start": 165.413
+   },
+   {
+    "bars": 6,
+    "bpm": 92.898,
+    "score": -13.6,
+    "start": 62.072
+   }
+  ],
+  "key": "G# min",
+  "key_conf": 0.55,
+  "sig": "8511750:1795917869"
+ },
  "Mary Wells - My Guy.mp3": {
   "beat_phase": 0.2668,
   "bpm": 126.389,
@@ -21016,6 +21729,99 @@
   "key": "A# maj",
   "key_conf": 0.34,
   "sig": "7883340:1792779845"
+ },
+ "Michael Jackson - Human Nature.mp3": {
+  "beat_phase": 0.1256,
+  "bpm": 93.116,
+  "camelot": "11B",
+  "downbeat": 1,
+  "duration": 223.56,
+  "grid_conf": 27.74,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 93.116,
+    "score": -14.42,
+    "start": 83.248
+   },
+   {
+    "bars": 6,
+    "bpm": 92.976,
+    "score": -14.98,
+    "start": 150.259
+   },
+   {
+    "bars": 6,
+    "bpm": 93.069,
+    "score": -15.02,
+    "start": 36.861
+   }
+  ],
+  "key": "A maj",
+  "key_conf": 0.83,
+  "sig": "7164577:1795917836"
+ },
+ "Michael Jackson - Man in the Mirror.mp3": {
+  "beat_phase": 0.3472,
+  "bpm": 100.329,
+  "camelot": "9B",
+  "downbeat": 1,
+  "duration": 316.32,
+  "grid_conf": 36.17,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 100.329,
+    "score": -12.64,
+    "start": 115.773
+   },
+   {
+    "bars": 6,
+    "bpm": 100.279,
+    "score": -13.6,
+    "start": 67.627
+   },
+   {
+    "bars": 6,
+    "bpm": 100.329,
+    "score": -14.43,
+    "start": 197.108
+   }
+  ],
+  "key": "G maj",
+  "key_conf": 0.81,
+  "sig": "10192237:1795917846"
+ },
+ "Michael Jackson - P.Y.T. (Pretty Young Thing).mp3": {
+  "beat_phase": 0.1348,
+  "bpm": 127.398,
+  "camelot": "12B",
+  "downbeat": 0,
+  "duration": 237.78,
+  "grid_conf": 42.39,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 127.271,
+    "score": -10.69,
+    "start": 15.181
+   },
+   {
+    "bars": 8,
+    "bpm": 127.335,
+    "score": -13.25,
+    "start": 30.266
+   },
+   {
+    "bars": 8,
+    "bpm": 127.59,
+    "score": -13.53,
+    "start": 150.849
+   }
+  ],
+  "key": "E maj",
+  "key_conf": 0.52,
+  "sig": "7619786:1795917839"
  },
  "Michael Jackson - Smooth Criminal.mp3": {
   "beat_phase": 0.2519,
@@ -21140,6 +21946,37 @@
   "key": "B min",
   "key_conf": 0.67,
   "sig": "8179575:1792779859"
+ },
+ "Michael Jackson - You Rock My World.mp3": {
+  "beat_phase": 0.0232,
+  "bpm": 95.0,
+  "camelot": "9B",
+  "downbeat": 0,
+  "duration": 337.58,
+  "grid_conf": 70.82,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 94.953,
+    "score": -9.52,
+    "start": 32.859
+   },
+   {
+    "bars": 6,
+    "bpm": 94.953,
+    "score": -13.07,
+    "start": 222.333
+   },
+   {
+    "bars": 6,
+    "bpm": 95.0,
+    "score": -13.38,
+    "start": 181.917
+   }
+  ],
+  "key": "G maj",
+  "key_conf": 0.57,
+  "sig": "10876294:1795917855"
  },
  "Minnie Riperton - Les Fleurs.mp3": {
   "beat_phase": 0.2031,
@@ -21327,6 +22164,99 @@
   "key_conf": 0.73,
   "sig": "5090281:1791923208"
  },
+ "Natasha Bedingfield - Unwritten.mp3": {
+  "beat_phase": 0.0342,
+  "bpm": 100.004,
+  "camelot": "8A",
+  "downbeat": 0,
+  "duration": 250.65,
+  "grid_conf": 62.14,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 99.954,
+    "score": -13.07,
+    "start": 48.029
+   },
+   {
+    "bars": 6,
+    "bpm": 100.004,
+    "score": -13.4,
+    "start": 189.633
+   },
+   {
+    "bars": 6,
+    "bpm": 99.954,
+    "score": -13.7,
+    "start": 115.231
+   }
+  ],
+  "key": "A min",
+  "key_conf": 0.71,
+  "sig": "8032292:1795917890"
+ },
+ "Nelly - Hot in Herre.mp3": {
+  "beat_phase": 0.4041,
+  "bpm": 107.077,
+  "camelot": "9A",
+  "downbeat": 1,
+  "duration": 227.93,
+  "grid_conf": 31.16,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 107.131,
+    "score": -13.59,
+    "start": 45.801
+   },
+   {
+    "bars": 8,
+    "bpm": 107.077,
+    "score": -13.82,
+    "start": 81.66
+   },
+   {
+    "bars": 8,
+    "bpm": 107.024,
+    "score": -13.94,
+    "start": 27.862
+   }
+  ],
+  "key": "E min",
+  "key_conf": 0.73,
+  "sig": "7400684:1795917788"
+ },
+ "Nelly - Ride wit Me.mp3": {
+  "beat_phase": 0.5141,
+  "bpm": 101.852,
+  "camelot": "6A",
+  "downbeat": 0,
+  "duration": 291.84,
+  "grid_conf": 60.23,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 101.801,
+    "score": -11.66,
+    "start": 160.453
+   },
+   {
+    "bars": 6,
+    "bpm": 101.903,
+    "score": -12.45,
+    "start": 198.449
+   },
+   {
+    "bars": 6,
+    "bpm": 101.903,
+    "score": -12.52,
+    "start": 104.202
+   }
+  ],
+  "key": "G min",
+  "key_conf": 0.66,
+  "sig": "9422289:1795917806"
+ },
  "New Radicals - You Get What You Give.mp3": {
   "beat_phase": 0.0026,
   "bpm": 113.91,
@@ -21482,6 +22412,68 @@
   "key_conf": 0.49,
   "sig": "5158893:1791922906"
  },
+ "OutKast - So Fresh, So Clean.mp3": {
+  "beat_phase": 0.2576,
+  "bpm": 110.665,
+  "camelot": "5A",
+  "downbeat": 2,
+  "duration": 240.07,
+  "grid_conf": 43.27,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 110.665,
+    "score": -12.1,
+    "start": 183.513
+   },
+   {
+    "bars": 8,
+    "bpm": 110.665,
+    "score": -12.43,
+    "start": 36.04
+   },
+   {
+    "bars": 8,
+    "bpm": 110.665,
+    "score": -12.64,
+    "start": 79.235
+   }
+  ],
+  "key": "C min",
+  "key_conf": 0.7,
+  "sig": "7779781:1795917824"
+ },
+ "OutKast - The Way You Move.mp3": {
+  "beat_phase": 0.1175,
+  "bpm": 125.998,
+  "camelot": "8B",
+  "downbeat": 1,
+  "duration": 231.84,
+  "grid_conf": 68.39,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 126.061,
+    "score": -12.06,
+    "start": 160.602
+   },
+   {
+    "bars": 8,
+    "bpm": 126.061,
+    "score": -12.28,
+    "start": 107.266
+   },
+   {
+    "bars": 8,
+    "bpm": 126.061,
+    "score": -12.71,
+    "start": 46.313
+   }
+  ],
+  "key": "C maj",
+  "key_conf": 0.72,
+  "sig": "7429824:1795917812"
+ },
  "Ozzy Osbourne - Mama, I'm Coming Home.mp3": {
   "beat_phase": 0.1367,
   "bpm": 137.746,
@@ -21605,6 +22597,37 @@
   "key": "D min",
   "key_conf": 0.72,
   "sig": "10271687:1792779903"
+ },
+ "Patsy Cline - Crazy.mp3": {
+  "beat_phase": 0.2899,
+  "bpm": 106.041,
+  "camelot": "4B",
+  "downbeat": 1,
+  "duration": 161.2,
+  "grid_conf": 3.93,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 105.83,
+    "score": -14.2,
+    "start": 118.447
+   },
+   {
+    "bars": 8,
+    "bpm": 106.148,
+    "score": -15.36,
+    "start": 18.983
+   },
+   {
+    "bars": 8,
+    "bpm": 105.724,
+    "score": -16.02,
+    "start": 84.603
+   }
+  ],
+  "key": "G# maj",
+  "key_conf": 0.8,
+  "sig": "5166397:1795917733"
  },
  "Peaches & Herb - Reunited.mp3": {
   "beat_phase": 0.0253,
@@ -21916,6 +22939,37 @@
   "key_conf": 0.59,
   "sig": "9440547:1792779943"
  },
+ "Quad City DJ's - C'mon N' Ride It (The Train).mp3": {
+  "beat_phase": 0.2553,
+  "bpm": 135.999,
+  "camelot": "12B",
+  "downbeat": 0,
+  "duration": 449.49,
+  "grid_conf": 108.83,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 135.999,
+    "score": -13.52,
+    "start": 197.914
+   },
+   {
+    "bars": 8,
+    "bpm": 135.999,
+    "score": -13.65,
+    "start": 84.972
+   },
+   {
+    "bars": 8,
+    "bpm": 135.999,
+    "score": -13.67,
+    "start": 219.091
+   }
+  ],
+  "key": "E maj",
+  "key_conf": 0.69,
+  "sig": "14401680:1795917827"
+ },
  "Queen - Don't Stop Me Now.mp3": {
   "beat_phase": 0.0462,
   "bpm": 156.605,
@@ -22164,6 +23218,37 @@
   "key_conf": 0.33,
   "sig": "13486382:1791926558"
  },
+ "Rascal Flatts - Bless the Broken Road.mp3": {
+  "beat_phase": 0.0818,
+  "bpm": 135.999,
+  "camelot": "8B",
+  "downbeat": 0,
+  "duration": 224.34,
+  "grid_conf": 26.85,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 135.999,
+    "score": -10.0,
+    "start": 148.32
+   },
+   {
+    "bars": 8,
+    "bpm": 135.999,
+    "score": -11.96,
+    "start": 113.034
+   },
+   {
+    "bars": 8,
+    "bpm": 135.999,
+    "score": -12.91,
+    "start": 98.919
+   }
+  ],
+  "key": "C maj",
+  "key_conf": 0.97,
+  "sig": "7189686:1795917761"
+ },
  "Ratt - Round and Round.mp3": {
   "beat_phase": 0.0726,
   "bpm": 126.516,
@@ -22194,6 +23279,99 @@
   "key": "G# min",
   "key_conf": 0.7,
   "sig": "8416353:1792779962"
+ },
+ "Ray Charles - What'd I Say.mp3": {
+  "beat_phase": 0.4117,
+  "bpm": 118.655,
+  "camelot": "12B",
+  "downbeat": 0,
+  "duration": 307.01,
+  "grid_conf": 3.11,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 119.371,
+    "score": -12.23,
+    "start": 259.53
+   },
+   {
+    "bars": 8,
+    "bpm": 118.418,
+    "score": -12.7,
+    "start": 145.98
+   },
+   {
+    "bars": 8,
+    "bpm": 118.477,
+    "score": -12.88,
+    "start": 200.49
+   }
+  ],
+  "key": "E maj",
+  "key_conf": 0.71,
+  "sig": "9837166:1795917886"
+ },
+ "Reba McEntire - Fancy.mp3": {
+  "beat_phase": 0.089,
+  "bpm": 94.944,
+  "camelot": "11A",
+  "downbeat": 0,
+  "duration": 292.96,
+  "grid_conf": 29.95,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 95.039,
+    "score": -12.19,
+    "start": 101.211
+   },
+   {
+    "bars": 6,
+    "bpm": 94.944,
+    "score": -12.67,
+    "start": 232.651
+   },
+   {
+    "bars": 6,
+    "bpm": 94.896,
+    "score": -12.68,
+    "start": 197.235
+   }
+  ],
+  "key": "F# min",
+  "key_conf": 0.81,
+  "sig": "9386987:1795917759"
+ },
+ "Rihanna - SOS.mp3": {
+  "beat_phase": 0.0552,
+  "bpm": 136.999,
+  "camelot": "11A",
+  "downbeat": 1,
+  "duration": 238.72,
+  "grid_conf": 54.53,
+  "hooks": [
+   {
+    "bars": 10,
+    "bpm": 136.999,
+    "score": -12.63,
+    "start": 175.679
+   },
+   {
+    "bars": 10,
+    "bpm": 136.999,
+    "score": -13.05,
+    "start": 105.608
+   },
+   {
+    "bars": 10,
+    "bpm": 136.999,
+    "score": -13.18,
+    "start": 28.529
+   }
+  ],
+  "key": "F# min",
+  "key_conf": 0.75,
+  "sig": "7649877:1795917870"
  },
  "Rise (Local Heroes Remix).mp3": {
   "beat_phase": 0.2576,
@@ -22691,6 +23869,68 @@
   "key_conf": 0.83,
   "sig": "8783046:1792780027"
  },
+ "Shania Twain - Come On Over.mp3": {
+  "beat_phase": 0.0733,
+  "bpm": 153.009,
+  "camelot": "7B",
+  "downbeat": 1,
+  "duration": 173.92,
+  "grid_conf": 37.01,
+  "hooks": [
+   {
+    "bars": 10,
+    "bpm": 153.009,
+    "score": -13.47,
+    "start": 69.484
+   },
+   {
+    "bars": 10,
+    "bpm": 153.009,
+    "score": -13.8,
+    "start": 144.777
+   },
+   {
+    "bars": 10,
+    "bpm": 153.009,
+    "score": -15.27,
+    "start": 94.58
+   }
+  ],
+  "key": "F maj",
+  "key_conf": 0.65,
+  "sig": "5668253:1795917770"
+ },
+ "Shania Twain - Ka-Ching!.mp3": {
+  "beat_phase": 0.2555,
+  "bpm": 151.999,
+  "camelot": "3A",
+  "downbeat": 0,
+  "duration": 200.41,
+  "grid_conf": 43.21,
+  "hooks": [
+   {
+    "bars": 10,
+    "bpm": 151.999,
+    "score": -11.53,
+    "start": 11.12
+   },
+   {
+    "bars": 10,
+    "bpm": 151.999,
+    "score": -13.06,
+    "start": 44.478
+   },
+   {
+    "bars": 10,
+    "bpm": 151.999,
+    "score": -13.41,
+    "start": 145.532
+   }
+  ],
+  "key": "A# min",
+  "key_conf": 0.7,
+  "sig": "6466392:1795917772"
+ },
  "Shania Twain - Man! I Feel Like a Woman!.mp3": {
   "beat_phase": 0.2407,
   "bpm": 124.998,
@@ -22969,6 +24209,37 @@
   "key": "B min",
   "key_conf": 0.45,
   "sig": "6977131:1792780053"
+ },
+ "Snoop Doggy Dogg - Gin and Juice.mp3": {
+  "beat_phase": 0.4113,
+  "bpm": 94.616,
+  "camelot": "8B",
+  "downbeat": 3,
+  "duration": 210.3,
+  "grid_conf": 47.82,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 94.616,
+    "score": -13.23,
+    "start": 22.915
+   },
+   {
+    "bars": 6,
+    "bpm": 94.616,
+    "score": -13.47,
+    "start": 154.511
+   },
+   {
+    "bars": 6,
+    "bpm": 94.616,
+    "score": -13.62,
+    "start": 43.209
+   }
+  ],
+  "key": "C maj",
+  "key_conf": 0.64,
+  "sig": "6840974:1795917813"
  },
  "Social Distortion - Cold Feelings.mp3": {
   "beat_phase": 0.3913,
@@ -23279,6 +24550,99 @@
   "key": "A# min",
   "key_conf": 0.54,
   "sig": "7964506:1792780083"
+ },
+ "Stevie Wonder - Master Blaster (Jammin').mp3": {
+  "beat_phase": 0.2021,
+  "bpm": 131.044,
+  "camelot": "8B",
+  "downbeat": 0,
+  "duration": 290.3,
+  "grid_conf": 36.71,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 131.11,
+    "score": -14.33,
+    "start": 234.637
+   },
+   {
+    "bars": 8,
+    "bpm": 131.044,
+    "score": -14.86,
+    "start": 205.324
+   },
+   {
+    "bars": 8,
+    "bpm": 131.044,
+    "score": -14.93,
+    "start": 249.279
+   }
+  ],
+  "key": "C maj",
+  "key_conf": 0.59,
+  "sig": "9302494:1795917869"
+ },
+ "Stevie Wonder - My Cherie Amour.mp3": {
+  "beat_phase": 0.5712,
+  "bpm": 100.939,
+  "camelot": "11A",
+  "downbeat": 2,
+  "duration": 170.12,
+  "grid_conf": 10.44,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 101.243,
+    "score": -14.04,
+    "start": 134.922
+   },
+   {
+    "bars": 6,
+    "bpm": 101.548,
+    "score": -14.4,
+    "start": 77.685
+   },
+   {
+    "bars": 6,
+    "bpm": 100.437,
+    "score": -14.61,
+    "start": 115.84
+   }
+  ],
+  "key": "F# min",
+  "key_conf": 0.69,
+  "sig": "5452579:1795917856"
+ },
+ "Stevie Wonder - Part-Time Lover.mp3": {
+  "beat_phase": 0.4117,
+  "bpm": 87.27,
+  "camelot": "3A",
+  "downbeat": 1,
+  "duration": 222.08,
+  "grid_conf": 71.02,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 87.226,
+    "score": -14.34,
+    "start": 111.102
+   },
+   {
+    "bars": 6,
+    "bpm": 87.27,
+    "score": -14.48,
+    "start": 133.105
+   },
+   {
+    "bars": 6,
+    "bpm": 87.27,
+    "score": -14.92,
+    "start": 188.11
+   }
+  ],
+  "key": "A# min",
+  "key_conf": 0.68,
+  "sig": "7116882:1795917854"
  },
  "Stevie Wonder - Signed, Sealed, Delivered I'm Yours.mp3": {
   "beat_phase": 0.1006,
@@ -24613,6 +25977,37 @@
   "key_conf": 0.56,
   "sig": "4260399:1792779444"
  },
+ "The Charlie Daniels Band - Long Haired Country Boy.mp3": {
+  "beat_phase": 0.0813,
+  "bpm": 145.239,
+  "camelot": "10B",
+  "downbeat": 1,
+  "duration": 240.36,
+  "grid_conf": 8.1,
+  "hooks": [
+   {
+    "bars": 10,
+    "bpm": 145.167,
+    "score": -13.09,
+    "start": 152.508
+   },
+   {
+    "bars": 10,
+    "bpm": 144.589,
+    "score": -13.45,
+    "start": 79.609
+   },
+   {
+    "bars": 10,
+    "bpm": 145.676,
+    "score": -14.16,
+    "start": 198.843
+   }
+  ],
+  "key": "D maj",
+  "key_conf": 0.81,
+  "sig": "7702629:1795917785"
+ },
  "The Charlie Daniels Band - The Devil Went Down to Georgia.mp3": {
   "beat_phase": 0.1477,
   "bpm": 138.056,
@@ -25387,6 +26782,68 @@
   "key": "E min",
   "key_conf": 0.83,
   "sig": "5811548:1792779736"
+ },
+ "The Jacksons - Blame It on the Boogie.mp3": {
+  "beat_phase": 0.2152,
+  "bpm": 113.15,
+  "camelot": "5B",
+  "downbeat": 1,
+  "duration": 210.1,
+  "grid_conf": 8.67,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 113.833,
+    "score": -11.64,
+    "start": 178.821
+   },
+   {
+    "bars": 8,
+    "bpm": 113.264,
+    "score": -13.46,
+    "start": 145.014
+   },
+   {
+    "bars": 8,
+    "bpm": 113.491,
+    "score": -13.5,
+    "start": 68.869
+   }
+  ],
+  "key": "D# maj",
+  "key_conf": 0.58,
+  "sig": "6732819:1795917862"
+ },
+ "The Jacksons - Shake Your Body (Down to the Ground).mp3": {
+  "beat_phase": 0.0471,
+  "bpm": 117.701,
+  "camelot": "8B",
+  "downbeat": 0,
+  "duration": 224.16,
+  "grid_conf": 26.77,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 117.642,
+    "score": -12.21,
+    "start": 171.321
+   },
+   {
+    "bars": 8,
+    "bpm": 117.701,
+    "score": -13.22,
+    "start": 122.402
+   },
+   {
+    "bars": 8,
+    "bpm": 117.642,
+    "score": -13.53,
+    "start": 73.408
+   }
+  ],
+  "key": "C maj",
+  "key_conf": 0.69,
+  "sig": "7183843:1795917853"
  },
  "The Kingsmen - Louie Louie.mp3": {
   "beat_phase": 0.2471,
@@ -26163,6 +27620,37 @@
   "key_conf": 0.98,
   "sig": "8641458:1791923047"
  },
+ "The Staple Singers - Respect Yourself.mp3": {
+  "beat_phase": 0.0359,
+  "bpm": 110.676,
+  "camelot": "10A",
+  "downbeat": 2,
+  "duration": 290.52,
+  "grid_conf": 9.31,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 111.344,
+    "score": -12.57,
+    "start": 200.673
+   },
+   {
+    "bars": 8,
+    "bpm": 111.288,
+    "score": -12.57,
+    "start": 235.157
+   },
+   {
+    "bars": 8,
+    "bpm": 111.344,
+    "score": -12.8,
+    "start": 252.808
+   }
+  ],
+  "key": "B min",
+  "key_conf": 0.76,
+  "sig": "9309185:1795917895"
+ },
  "The Supremes - Baby Love.mp3": {
   "beat_phase": 0.1731,
   "bpm": 136.573,
@@ -26690,6 +28178,99 @@
   "key_conf": 0.65,
   "sig": "15112203:1791926590"
  },
+ "Toby Keith & Willie Nelson - Beer for My Horses.mp3": {
+  "beat_phase": 0.3146,
+  "bpm": 119.042,
+  "camelot": "6B",
+  "downbeat": 0,
+  "duration": 201.24,
+  "grid_conf": 38.07,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 119.042,
+    "score": -12.66,
+    "start": 129.343
+   },
+   {
+    "bars": 8,
+    "bpm": 119.102,
+    "score": -13.15,
+    "start": 66.851
+   },
+   {
+    "bars": 8,
+    "bpm": 119.102,
+    "score": -13.67,
+    "start": 161.606
+   }
+  ],
+  "key": "A# maj",
+  "key_conf": 0.83,
+  "sig": "6449169:1795917738"
+ },
+ "Toby Keith - Courtesy of the Red, White and Blue (The Angry American).mp3": {
+  "beat_phase": 0.3546,
+  "bpm": 116.459,
+  "camelot": "11B",
+  "downbeat": 2,
+  "duration": 193.36,
+  "grid_conf": 3.69,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 117.044,
+    "score": -8.66,
+    "start": 133.201
+   },
+   {
+    "bars": 8,
+    "bpm": 116.985,
+    "score": -13.53,
+    "start": 61.245
+   },
+   {
+    "bars": 8,
+    "bpm": 116.285,
+    "score": -13.65,
+    "start": 149.832
+   }
+  ],
+  "key": "A maj",
+  "key_conf": 0.88,
+  "sig": "6197328:1795917727"
+ },
+ "Toby Keith - I Wanna Talk About Me.mp3": {
+  "beat_phase": 0.4166,
+  "bpm": 106.052,
+  "camelot": "8B",
+  "downbeat": 3,
+  "duration": 181.32,
+  "grid_conf": 35.83,
+  "hooks": [
+   {
+    "bars": 8,
+    "bpm": 105.946,
+    "score": -13.71,
+    "start": 110.732
+   },
+   {
+    "bars": 8,
+    "bpm": 106.052,
+    "score": -13.82,
+    "start": 47.373
+   },
+   {
+    "bars": 8,
+    "bpm": 106.052,
+    "score": -14.02,
+    "start": 137.898
+   }
+  ],
+  "key": "C maj",
+  "key_conf": 0.82,
+  "sig": "5811549:1795917743"
+ },
  "Toby Keith - Should've Been a Cowboy.mp3": {
   "beat_phase": 0.1952,
   "bpm": 136.272,
@@ -27123,6 +28704,37 @@
   "key": "G maj",
   "key_conf": 0.73,
   "sig": "7680846:1791923216"
+ },
+ "Vanilla Ice - Play That Funky Music.mp3": {
+  "beat_phase": 0.0139,
+  "bpm": 100.409,
+  "camelot": "7A",
+  "downbeat": 3,
+  "duration": 281.96,
+  "grid_conf": 45.97,
+  "hooks": [
+   {
+    "bars": 6,
+    "bpm": 100.409,
+    "score": -9.63,
+    "start": 68.738
+   },
+   {
+    "bars": 6,
+    "bpm": 100.409,
+    "score": -10.13,
+    "start": 183.456
+   },
+   {
+    "bars": 6,
+    "bpm": 100.409,
+    "score": -10.46,
+    "start": 240.825
+   }
+  ],
+  "key": "D min",
+  "key_conf": 0.48,
+  "sig": "9034727:1795917842"
  },
  "Vertical Horizon - Everything You Want.mp3": {
   "beat_phase": 0.3895,
