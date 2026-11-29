@@ -69,7 +69,15 @@ def _fmt(v, step):
     return f"${int(round(v)):,}" if v >= 10000 else f"${int(round(v))}"
 
 
-def _tidy_choices(correct, wrongs):
+def _penny_exact(row):
+    """Items whose real price was an exact, remembered number of cents (a 29-cent stamp) keep
+    penny steps under $1; everything else (candy bars, sodas, coffee...) snaps to the nickel --
+    2026-11-29: a $0.14 candy bar or $0.52 soda reads as made up, nobody remembers pennies there."""
+    words = set(re.findall(r"[a-z]+", f"{row.get('product') or ''} {row.get('short_name') or ''}".lower()))
+    return any(w in words for w in getattr(config, "PRICE_GAME_PENNY_EXACT_WORDS", ("stamp",)))
+
+
+def _tidy_choices(correct, wrongs, penny_exact=False):
     """Rounds the right price and the wrong ones to a clean step for their size and keeps them
     clearly apart (at least one step, and at least $1 once the right price is $3+). Returns
     (correct_str, [wrong_str...]) or None when a price can't be read (then the CSV text is used)."""
@@ -78,6 +86,8 @@ def _tidy_choices(correct, wrongs):
     if c is None or c <= 0 or any(w is None or w <= 0 for w in ws):
         return None
     step = next(s for lim, s in _STEPS if c < lim)
+    if c < 1:
+        step = 0.01 if penny_exact else 0.05
     gap = max(step, 1.0) if c >= 3 else step
     snap = lambda v: max(step, round(round(v / step) * step, 2))
     c2 = snap(c)
@@ -239,7 +249,7 @@ def draw_price_question(target_year=None, decade=""):
     correct = _ensure_dollar_prefix((row.get("correct_price") or "").strip())
     wrongs = [_ensure_dollar_prefix((row.get(k) or "").strip()) for k in ("wrong1", "wrong2", "wrong3")]
     wrongs = [w for w in wrongs if w]
-    tidy = _tidy_choices(correct, wrongs) if getattr(config, "PRICE_GAME_TIDY_CHOICES", False) else None
+    tidy = _tidy_choices(correct, wrongs, _penny_exact(row)) if getattr(config, "PRICE_GAME_TIDY_CHOICES", False) else None
     if tidy:
         correct, wrongs = tidy
     choices = [correct] + wrongs

@@ -2186,6 +2186,9 @@ PRICE_GAME_EXCLUDE_WORDS = ("rent",)
 # clearly apart: at least $1 apart once the right price is $3 or more. The right price is rounded the
 # same way, so it may be fudged by a few percent.
 PRICE_GAME_TIDY_CHOICES = True
+# 2026-11-29: under $1 everything snaps to the nickel EXCEPT items whose exact penny price people
+# remember (a 29-cent stamp). Whole-word match on the product / short name.
+PRICE_GAME_PENNY_EXACT_WORDS = ("stamp",)
 
 PRICE_GAME_CATEGORIES = [
     {
