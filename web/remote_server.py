@@ -519,6 +519,18 @@ if app is not None:
     def failover_js():
         return FileResponse(os.path.join(_STATIC_DIR, "failover.js"), media_type="text/javascript")
 
+    # Team emoji picker (2026-11-29): emoji-picker-element + its emoji data, kept here (web/static/emoji,
+    # Apache-2.0) so /play never depends on an outside site. Open to guests (web/remote_auth.py).
+    @app.get("/emoji/{name}")
+    def emoji_file(name: str):
+        types = {"js": "text/javascript", "json": "application/json"}
+        ext = name.rsplit(".", 1)[-1]
+        path = os.path.join(_STATIC_DIR, "emoji", name)
+        if ext not in types or not all(ch.isalnum() or ch in "._-" for ch in name) or ".." in name \
+                or not os.path.isfile(path):
+            return JSONResponse({"ok": False}, status_code=404)
+        return FileResponse(path, media_type=types[ext], headers={"Cache-Control": "public, max-age=86400"})
+
     # Artwork (2026-11-12): logo, app icon and the mascot avatar sprite strips in
     # web/static/art. Open to guests (web/remote_auth.py) -- /play draws with them.
     @app.get("/art/{name}")

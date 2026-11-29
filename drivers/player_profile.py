@@ -51,6 +51,9 @@ def clean_emoji(raw, fallback=DEFAULT_EMOJI):
     if not text:
         return fallback
     text = text[:_EMOJI_MAX_CODEPOINTS * 2]
+    keycap = re.match("[0-9#*]️?⃣", text)       # 1️⃣ #️⃣ (the emoji picker offers them, 2026-11-29)
+    if keycap:
+        return keycap.group(0)
     # Keep the first picture: stop at the first plain letter/digit/space/markup character.
     out = []
     for ch in text:
