@@ -70,7 +70,95 @@ _ip_font = None
 # background thread every IP_REFRESH_SECONDS -- never on the draw path.
 IP_REFRESH_SECONDS = 10.0
 FOOT_MARGIN_FRACTION = 0.025    # bottom margin kept clear for TV overscan (the safe area)
+SIGN_BAND_FRACTION = 0.14     # left band (name sign), share of the screen width
+QR_COLUMN_FRACTION = 0.225      # right column (button lights + SCAN TO PLAY QR code)
+_GOLD = (235, 205, 80)
 _ip_text = {"v": "IP: looking..."}
+_scan = None       # "SCAN TO PLAY" + arrow + QR code, bottom of the right column (2026-11-29)
+_scan_pos = (0, 0)
+
+
+def _qr_surface(url, max_px):
+    """Crisp QR code (whole pixels per module, white quiet zone) no bigger than max_px."""
+    import qrcode
+    qr = qrcode.QRCode(border=2, error_correction=qrcode.constants.ERROR_CORRECT_M)
+    qr.add_data(url)
+    qr.make(fit=True)
+    mods = qr.modules_count + 4
+    box = max(1, max_px // mods)
+    img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
+    surf = pygame.image.fromstring(img.tobytes(), img.size, "RGB")
+    return pygame.transform.scale(surf, (mods * box, mods * box))
+
+
+def _bezier(p0, p1, p2, p3, n=40):
+    out = []
+    for i in range(n + 1):
+        t = i / n
+        a, b, c, d = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3
+        out.append((a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
+    return out
+
+
+def _thick_curve(surf, color, pts, w):
+    pygame.draw.lines(surf, color, False, pts, w)
+    for p in pts:
+        pygame.draw.circle(surf, color, (int(p[0]), int(p[1])), w // 2)
+
+
+def _scan_block(w, h, url):
+    """The join block (2026-11-29, operator's sketch): "SCAN / TO / PLAY" stacked on the left, a
+    swooping advertising-style arrow from PLAY down into the QR code, the QR code across the bottom."""
+    pygame.font.init()
+    surf = pygame.Surface((w, h)).convert()
+    surf.fill(_BG)
+    qr = _qr_surface(url, min(w - 16, int(h * 0.62)))
+    s = qr.get_width()
+    qx, qy = (w - s) // 2, h - s - 6
+    surf.blit(qr, (qx, qy))
+    pygame.draw.rect(surf, _GOLD, (qx - 7, qy - 7, s + 14, s + 14), 4, border_radius=10)
+
+    room = qy - 18                                  # height for the words
+    big = max(16, int(room / 2.35))
+    while big > 16:
+        fb, fs = pygame.font.Font(None, big), pygame.font.Font(None, int(big * 0.55))
+        if fb.size("PLAY")[0] <= w * 0.60 and fb.get_height() * 2 + fs.get_height() * 0.8 <= room:
+            break
+        big -= 2
+    fb.set_bold(True)
+    fs = pygame.font.Font(None, int(big * 0.55))
+    x0 = int(w * 0.04)
+    scan = fb.render("SCAN", True, (255, 255, 255))
+    to = fs.render("TO", True, _GOLD)
+    play = fb.render("PLAY", True, _GOLD)
+    y = max(0, (room - (scan.get_height() + to.get_height() * 0.8 + play.get_height())) // 2)
+    surf.blit(scan, (x0, y))
+    y += int(scan.get_height() * 0.92)
+    surf.blit(to, (x0 + (scan.get_width() - to.get_width()) // 2, y))
+    y += int(to.get_height() * 0.8)
+    surf.blit(play, (x0, y))
+
+    # Arrow: out of PLAY to the right, sweeping round and down onto the QR code's top edge.
+    th = max(5, big // 9)
+    p0 = (x0 + play.get_width() + th * 2, y + play.get_height() * 0.45)
+    p3 = (qx + s * 0.80, qy - 14 - th)
+    p1 = (p0[0] + (w - p0[0]) * 0.75, p0[1] - play.get_height() * 0.30)
+    p2 = (w - th * 1.5, p0[1] + (p3[1] - p0[1]) * 0.25)
+    pts = _bezier(p0, p1, p2, p3)[:-3]            # stop short: the head finishes it
+    _thick_curve(surf, (60, 45, 0), pts, th + 6)
+    _thick_curve(surf, _GOLD, pts, th)
+    ex, ey = p3
+    dx, dy = p3[0] - pts[-1][0], p3[1] - pts[-1][1]
+    d = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / d, dy / d
+    hl, hw = th * 3.6, th * 2.6
+    bx, by = ex - ux * hl, ey - uy * hl
+    head = [(ex, ey), (bx - uy * hw, by + ux * hw), (bx + uy * hw, by - ux * hw)]
+    pygame.draw.polygon(surf, (60, 45, 0), head)
+    pygame.draw.polygon(surf, _GOLD, [(ex - ux * 3, ey - uy * 3),
+                                      (bx - uy * (hw - 3) + ux * 2, by + ux * (hw - 3) + uy * 2),
+                                      (bx + uy * (hw - 3) + ux * 2, by - ux * (hw - 3) + uy * 2)])
+    return surf
 
 
 def _wifi_signal():
@@ -166,18 +254,16 @@ def _init(screen):
     # TVs crop the picture's edges (overscan, 2026-11-26: the bottom line was cut in half), so the
     # IP / JOIN line sits FOOT_MARGIN_FRACTION of the height up from the bottom, with the board above it.
     margin = int(H * FOOT_MARGIN_FRACTION)
-    btn_col = int(W * 0.13)
-    _btn_r = max(10, int(min(btn_col * 0.30, H * 0.075)))
-    # Layout (2026-11-13): the board is centred on the screen; the name sign
-    # and the button lights are each centred in their own black side band.
+    # Layout (2026-11-29, operator's sketch): name sign in a narrow band on the left, the board just
+    # right of it, and a right-hand column with the four button lights in a 2x2 block at the top and
+    # an always-on "SCAN TO PLAY" QR code below them, so patrons can join at any moment.
     global _sign, _sign_pos
     _sign = None
-    side = int(btn_col)                                  # space kept clear on each side while sizing the board
-    left, right = side, W - side
+    left, right = int(W * SIGN_BAND_FRACTION), W - int(W * QR_COLUMN_FRACTION)
 
     k = min((H - label_h - 12) / (maxy - miny + 2 * pad), (right - left - 12) / (maxx - minx + 2 * pad))
     board_w, board_h = (maxx - minx + 2 * pad) * k, (maxy - miny + 2 * pad) * k
-    ox = left + (right - left - board_w) / 2 + pad * k
+    ox = left + pad * k                                 # board hugs the sign band; spare width goes to the QR column
     oy = (H - label_h - board_h) / 2 + pad * k
 
     def to_screen(p):
@@ -277,12 +363,25 @@ def _init(screen):
     except Exception as ex:
         print(f"[RIG VIEW] No name sign: {ex}")
 
-    # Arcade button lights: a column centred in the right band.
-    bx = (band_r_x + W) // 2
+    # Right column: button lights 2x2 at the top, the QR code at the bottom (level with the outline
+    # strip's bottom edge), "SCAN TO PLAY" and a swooping arrow in between.
+    col_l, col_r = band_r_x + 12, W - max(12, int(W * 0.018))     # right edge kept inside TV overscan
+    col_w = col_r - col_l
     names = list(config.SIMON_HW_COLOR_ORDER)
-    gap = _btn_r * 3
-    top = H // 2 - gap * (len(names) - 1) // 2
-    _buttons[:] = [(c, (bx, top + i * gap)) for i, c in enumerate(names)]
+    _btn_r = max(10, int(col_w * 0.135))
+    gap = int(_btn_r * 2.9)
+    bx = (col_l + col_r) // 2
+    by = ry0 + _btn_r + 8
+    _buttons[:] = [(c, (bx + (gap // 2 if i % 2 else -(gap // 2)), by + (i // 2) * gap))
+                   for i, c in enumerate(names)]
+    global _scan, _scan_pos
+    _scan = None
+    try:
+        top = by + gap + _btn_r + 14
+        _scan = _scan_block(col_w, ry1 + t // 2 - top, config.TUNNEL_REDIRECT_PLAY_URL)
+        _scan_pos = (col_l, top)
+    except Exception as ex:
+        print(f"[RIG VIEW] No QR code: {ex}")
 
     pygame.font.init()
     _font = pygame.font.Font(None, label_h + 4)
@@ -716,6 +815,8 @@ def draw(screen, lit, px, view, leds):
             screen.blit(_sign, _sign_pos)
         if _join is not None:
             screen.blit(_join, _join_pos)
+        if _scan is not None:
+            screen.blit(_scan, _scan_pos)
 
     # 1. LED panels: only the LEDs that changed since the last draw
     diff = (_cell_x >= 0) if _prev_lit is None else (lit != _prev_lit) & (_cell_x >= 0)
