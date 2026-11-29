@@ -773,6 +773,41 @@ class State:
         (show_background) -- unlike blackout, the audio keeps playing."""
         return self.blackout_active or self.show_background
 
+    # --- Intermission sound hold (2026-11-29, operator): during an intermission the spoken
+    # announcements, the sweepers (song-change / medley whooshes) and the game sound effects are all
+    # off, whatever their checkboxes say. The checkboxes themselves are never changed: reading one of
+    # these three gives "operator's setting AND not in an intermission", so the moment the intermission
+    # ends -- on its timer, by the operator's skip, a show stop or a reset -- every one of them is back
+    # exactly as the operator left it. Writing one sets the operator's setting (the *_setting fields);
+    # the toggles flip the setting, never the held value.
+    @property
+    def sound_held_for_intermission(self):
+        return bool(self.__dict__.get("intermission_active"))
+
+    @property
+    def auto_announce_enabled(self):
+        return self.auto_announce_setting and not self.sound_held_for_intermission
+
+    @auto_announce_enabled.setter
+    def auto_announce_enabled(self, v):
+        self.auto_announce_setting = bool(v)
+
+    @property
+    def sweepers_enabled(self):
+        return self.sweepers_setting and not self.sound_held_for_intermission
+
+    @sweepers_enabled.setter
+    def sweepers_enabled(self, v):
+        self.sweepers_setting = bool(v)
+
+    @property
+    def sfx_enabled(self):
+        return self.sfx_setting and not self.sound_held_for_intermission
+
+    @sfx_enabled.setter
+    def sfx_enabled(self, v):
+        self.sfx_setting = bool(v)
+
     def set_status(self, msg, duration=2.0):
         self.status_msg = msg
         self.msg_timer = time.time() + duration

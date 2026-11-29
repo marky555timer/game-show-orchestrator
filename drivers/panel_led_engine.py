@@ -54,9 +54,11 @@ def music_fx_wanted():
         return False
     if state.mode != state.MODE_DJ or state.show_phase != "live":
         return False
-    if (state.trivia_confirm_active or state.medley_active or state.intermission_active
+    # Intermission runs the patterns too (2026-11-29, operator): the buttons answer nothing then. The
+    # round's last question can stay "locked" into the break, so that doesn't count during one.
+    if (state.trivia_confirm_active or state.medley_active
             or state.price_game_active or state.westminster_active or state.win_sequence_active
-            or state.quiz_locked):
+            or (state.quiz_locked and not state.intermission_active)):
         return False
     return bool(state.now_playing_path)
 

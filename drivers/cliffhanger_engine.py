@@ -11,8 +11,10 @@ Stakes are drivers/solo_challenge.py's (+/-1500 on the night score).
 
 The climb takes config.CLIFF_SECONDS_PER_SPACE per space, with gameMusic/cliffhanger.wav playing while
 he moves; a fall plays sound_effects/wilhelm.wav, a win sound_effects/bigWin.wav (solo_challenge).
-The song under the challenge is held (no auto-DJ moves) and faded out when a guess is locked in;
-NEXT SONG on the admin page cues the next one.
+The song under the challenge is held (no auto-DJ moves). Since 2026-11-29 the game starts in SILENCE:
+each song is cued silently and waits for START SONG on /cliff, plays config.CLIFF_PLAY_SECONDS from its
+chorus, then is cut off dead (CUT SONG cuts it sooner); the player answers in silence. NEXT SONG on the
+admin page cues the next one.
 
 Cliffhanger ROUNDS (2026-11-22, the designer's "Cliffhanger (solo)" round type) open on a PREGAME
 (pregame_*): the LED panels show only "Cliffhanger!" on panels 1+2 with the marquee's movie chase
@@ -133,25 +135,90 @@ def _chorus_start(track):
     return start
 
 
+# Each song (2026-11-29, operator): it waits in SILENCE until the host presses START SONG (/cliff),
+# plays from its chorus for config.CLIFF_PLAY_SECONDS and is cut off abruptly -- or sooner with CUT
+# SONG -- and the player answers in silence.
+#   _c["play"]: "ready" (cued, silent) | "loading" (START pressed, the deck move is on its way) |
+#               "cut_pending" (cut/guessed before it got going: cut the moment it lands) |
+#               "playing" | "done" (cut)
+
+
 def _cue(track):
-    from drivers import deck_orchestrator, auto_dj_engine
+    """Cue the song (decoded ahead in the background) without playing it."""
+    from drivers import deck_orchestrator
     deck_orchestrator.set_cued_track(track["path"])
     deck_orchestrator.set_start_offset(track["path"], _chorus_start(track))
-    deck_orchestrator.trigger_plain_move()      # no sweeper, no announcement during Cliffhanger
-    auto_dj_engine.notify_manual_track_move()
+
+
+def _silence(seconds):
+    from drivers import deck_orchestrator
+    try:
+        deck_orchestrator.dj_engine.ramp_volume(_deck(), 0.0, seconds)
+    except Exception as e:
+        print(f"[CLIFFHANGER] Silencing the deck failed: {e}")
 
 
 def _load_song(index):
+    if _c.get("play") in ("loading", "cut_pending"):
+        return False                     # a song is on its way to the deck -- let it land first
     got = _pick_song()
     if got is None:
         return False
     track, year = got
+    was_playing = _c.get("play") == "playing"
     _c["used"].add(track["path"])
     _c.update(song=index, title=track.get("title", ""), artist=track.get("artist", ""), path=track["path"],
-              year=year, guess=None, off=None, phase="listen", listen_at=time.time())
+              year=year, guess=None, off=None, phase="listen", listen_at=time.time(),
+              play="ready", play_at=0.0, cut_at=0.0, auto_guessed=False)
+    _silence(config.CLIFF_CUT_SECONDS if was_playing else config.CLIFF_SILENCE_FADE_SECONDS)
     _cue(track)
-    print(f"[CLIFFHANGER] Song {index + 1}/{config.CLIFF_SONGS}: {track.get('artist')} - {track.get('title')} ({year}).")
+    print(f"[CLIFFHANGER] Song {index + 1}/{config.CLIFF_SONGS}: {track.get('artist')} - {track.get('title')} "
+          f"({year}) -- cued, silent until START SONG.")
     return True
+
+
+def start_song():
+    """/cliff START SONG: the cued song starts at once (from its chorus). Returns (ok, message)."""
+    if _c.get("phase") != "listen" or _c.get("play") != "ready":
+        return False, "No song waiting to start."
+    from drivers import deck_orchestrator, auto_dj_engine
+    deck_orchestrator.set_cued_track(_c["path"])      # still first in line (nothing else moves during the game)
+    deck_orchestrator.trigger_plain_move(fade=config.CLIFF_START_FADE_SECONDS)
+    auto_dj_engine.notify_manual_track_move()
+    _c.update(play="loading", play_req=time.time())
+    print("[CLIFFHANGER] START SONG.")
+    return True, ""
+
+
+def cut_song(why="host"):
+    """/cliff CUT SONG (or the CLIFF_PLAY_SECONDS limit): stop the song dead. Returns (ok, message)."""
+    play = _c.get("play")
+    if play == "loading":
+        _c["play"] = "cut_pending"
+        return True, ""
+    if play != "playing":
+        return False, "No song playing."
+    _silence(config.CLIFF_CUT_SECONDS)
+    _c.update(play="done", cut_at=time.time())
+    print(f"[CLIFFHANGER] Song cut ({why}) after {time.time() - _c.get('play_at', time.time()):.1f}s.")
+    return True, ""
+
+
+def _play_tick(now):
+    play = _c.get("play")
+    if play in ("loading", "cut_pending"):
+        if state.now_playing_path == _c.get("path"):
+            _c["play_at"] = now
+            if play == "cut_pending":
+                _c["play"] = "playing"
+                cut_song("cut before it started")
+            else:
+                _c["play"] = "playing"
+        elif now - _c.get("play_req", now) > config.CLIFF_START_TIMEOUT_SECONDS:
+            print("[CLIFFHANGER] The song never started -- START SONG is back.")
+            _c["play"] = "ready" if play == "loading" else "done"
+    elif play == "playing" and now - _c.get("play_at", now) >= config.CLIFF_PLAY_SECONDS:
+        cut_song(f"{config.CLIFF_PLAY_SECONDS:.0f} s up")
 
 
 def start():
@@ -195,11 +262,10 @@ def guess(year, actual=None):
     # Over the limit: he climbs to the very edge, then over it.
     target = float(min(_c["total"], config.CLIFF_SPACES + config.CLIFF_OVERHANG_SPACES))
     print(f"[CLIFFHANGER] Guess {year}, actual {actual}: {off} off -- total {_c['total']}/{config.CLIFF_SPACES}.")
-    from drivers import deck_orchestrator
-    try:
-        deck_orchestrator.dj_engine.ramp_volume(_deck(), 0.0, 1.0)   # the song's job is done
-    except Exception as e:
-        print(f"[CLIFFHANGER] Deck fade failed: {e}")
+    if _c.get("play") == "loading":
+        _c["play"] = "cut_pending"       # guessed before it got going: it's cut the moment it lands
+    elif _c.get("play") == "playing":
+        cut_song("guess is in")
     if target > start_at:
         # Wrong: the buzzer first, then the climb music and the slide (update() starts them).
         _sfx("buzzer.wav")
@@ -274,6 +340,7 @@ def clear():
 
 
 def update(now):
+    _play_tick(now)
     ph = _c.get("phase")
     if ph == "buzz" and now >= _c.get("buzz_until", 0):
         from audio.audio_engine import play_random_game_music
@@ -320,9 +387,14 @@ def host_view():
     """/cliff, the simple host page: the song's title and artist (for the host only), never its year."""
     if not active():
         return None
+    play = _c.get("play", "")
+    left = (max(0.0, config.CLIFF_PLAY_SECONDS - (time.time() - _c.get("play_at", 0.0)))
+            if play == "playing" else None)
     return {"phase": _c["phase"], "song": _c.get("song", 0) + 1, "songs": config.CLIFF_SONGS,
             "total": _c.get("total", 0), "spaces": config.CLIFF_SPACES, "result": _c.get("result", ""),
-            "title": _c.get("title", ""), "artist": _c.get("artist", "")}
+            "title": _c.get("title", ""), "artist": _c.get("artist", ""),
+            # START SONG / CUT SONG (2026-11-29): which button the page shows, and the seconds left
+            "play": play, "play_left": left}
 
 
 def admin_view():
@@ -495,10 +567,16 @@ def auto_tick(now):
             if not ok:
                 _pre["started"] = now      # try again after another wait, not every frame
         return
-    if _c.get("phase") == "listen" and now - _c.get("listen_at", now) >= config.CLIFF_AUTO_GUESS_SECONDS:
+    if _c.get("phase") != "listen":
+        return
+    if _c.get("play") == "ready" and now - _c.get("listen_at", now) >= config.CLIFF_AUTO_START_SECONDS:
+        print("[CLIFFHANGER] AUTO HOST: START SONG.")
+        start_song()
+    elif (_c.get("play") == "done" and not _c.get("auto_guessed")
+          and now - _c.get("cut_at", now) >= config.CLIFF_AUTO_GUESS_SECONDS):
         off = int(round(abs(random.gauss(0.0, config.CLIFF_AUTO_GUESS_SD_YEARS))))
         year = max(1900, min(2100, int(_c["year"]) + random.choice((-1, 1)) * off))
-        _c["listen_at"] = now + 3600       # once per song
+        _c["auto_guessed"] = True          # once per song
         print(f"[CLIFFHANGER] AUTO HOST: guesses {year}.")
         guess(year)
 

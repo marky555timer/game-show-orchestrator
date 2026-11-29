@@ -44,19 +44,6 @@
     background: #202024; color: #f2f2f2; font-size: .9rem;
   }
   label.check { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
-  .tag-grid { display: flex; flex-direction: column; gap: 10px; }
-  .genre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 4px; }
-  .field-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .field-row label { font-weight: 700; font-size: .85rem; min-width: 130px; }
-  .slider-block { margin-top: 14px; }
-  .slider-block label { font-weight: 700; font-size: .85rem; display: flex; justify-content: space-between; }
-  .slider-block .time-label { color: #ff3b30; }
-  input[type=range] { width: 100%; margin-top: 6px; }
-  .rounds-estimate {
-    margin-top: 14px; padding: 10px 12px; background: #201414; border: 1px solid #ff3b30;
-    border-radius: 8px; font-size: .9rem; text-align: center;
-  }
-  .rounds-estimate .count { font-size: 1.3rem; font-weight: 700; color: #ff3b30; }
   .toast {
     position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
     background: #202024; border: 1px solid #333; border-radius: 8px;
@@ -116,65 +103,9 @@
     </div>
   </div>
 
-  <section>
-    <h2>Crowd-Matching Tags</h2>
-    <div class="tag-grid">
-      <label class="check"><input type="checkbox" id="exclude-explicit"> Exclude explicit lyrics</label>
-      <label class="check"><input type="checkbox" id="exclude-slowdance"> Exclude slow dance / romantic ballads</label>
-      <label class="check"><input type="checkbox" id="exclude-nevercharted"> Exclude deep cuts (never charted)</label>
-    </div>
-    <h2 style="margin-top:16px">Allowed Genres <span style="color:#666;font-weight:400;text-transform:none;letter-spacing:0">(none checked = all genres)</span></h2>
-    <div class="genre-grid" id="genre-grid"></div>
-  </section>
-
-  <section>
-    <h2>Game Settings</h2>
-    <div class="field-row">
-      <label>Points per round</label>
-      <input type="number" id="win-score-input" min="1" step="50" value="1000">
-    </div>
-    <div class="field-row">
-      <label>Intermission (min)</label>
-      <input type="number" id="intermission-minutes-input" min="1" step="1" value="5">
-    </div>
-  </section>
-
-  <section>
-    <h2>Contracted Time</h2>
-    <div class="slider-block">
-      <label>Start <span class="time-label" id="start-time-label">--:--</span></label>
-      <input type="range" id="start-slider" oninput="onStartSlide()">
-    </div>
-    <div class="slider-block">
-      <label>End <span class="time-label" id="end-time-label">--:--</span></label>
-      <input type="range" id="end-slider" oninput="onEndSlide()">
-    </div>
-    <div class="rounds-estimate">
-      <span class="count" id="rounds-count">0</span> rounds estimated
-      <div style="color:#999;font-size:.75rem;margin-top:2px">(~<span id="avg-round-minutes">10</span> min/round + intermission -- a planning estimate, not a hard limit)</div>
-    </div>
-    <label class="check" style="margin-top:12px">
-      <input type="checkbox" id="auto-final-round"> Auto Final Round -- automatically end the night after the estimated last round
-    </label>
-  </section>
-
-  <section>
-    <h2>System Status</h2>
-    <div class="row" id="status-row" style="font-size:.85rem;color:#999">Checking...</div>
-    <button class="btn" style="margin-top:10px" onclick="reconnectGamepad()">RECONNECT GAMEPAD</button>
-    <!-- App / machine controls (2026-11-23): tap once to arm, tap again within 5 s to do it -->
-    <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
-      <button class="btn" data-act="restart-app" data-label="RESTART APP" onclick="sysAction(this)">RESTART APP</button>
-      <button class="btn" data-act="shutdown" data-label="SHUT DOWN APP" onclick="sysAction(this)">SHUT DOWN APP</button>
-      <button class="btn" data-act="reboot" data-label="RESTART MACHINE" onclick="sysAction(this)">RESTART MACHINE</button>
-      <button class="btn" data-act="poweroff" data-label="POWER OFF MACHINE" onclick="sysAction(this)">POWER OFF MACHINE</button>
-    </div>
-    <div style="font-size:.78rem;color:#888;margin-top:6px">Tap twice to confirm. A running show can be picked back up with RESUME LAST SHOW after a restart. Shut down / power off needs someone at the machine to start it again.</div>
-  </section>
-
-  <section>
-    <button class="btn big" id="start-scheduled-btn" onclick="startGameScheduled()">START GAME AT --:--</button>
-  </section>
+  <!-- 2026-11-29 (operator): Crowd-Matching Tags, Game Settings, Contracted Time, System Status and
+       START GAME AT retired -- a show runs with its own saved settings (Show Designer); restart /
+       power / gamepad controls are on the main admin page. -->
   <!-- Backup-Pi failover (2026-11-08): filled by /failover.js -->
   <section id="failover-panel" style="display:none"></section>
   <script src="/failover.js" defer></script>
@@ -201,29 +132,6 @@ function _onApiFailure() {
   }
 }
 
-// App / machine controls (2026-11-23): first tap arms the button for 5 s, the second does it.
-const _SYS_DONE = {'restart-app': 'Restarting the app -- this page reconnects in about 30 s.',
-                   'shutdown': 'Shutting the app down.', 'reboot': 'Restarting the machine.',
-                   'poweroff': 'Powering the machine off.'};
-function sysAction(btn) {
-  if (!btn.dataset.armed) {
-    document.querySelectorAll('[data-act]').forEach(b => { delete b.dataset.armed; b.textContent = b.dataset.label; b.classList.remove('primary'); });
-    btn.dataset.armed = '1';
-    btn.textContent = 'TAP AGAIN TO ' + btn.dataset.label;
-    btn.classList.add('primary');
-    clearTimeout(btn._t);
-    btn._t = setTimeout(() => { delete btn.dataset.armed; btn.textContent = btn.dataset.label; btn.classList.remove('primary'); }, 5000);
-    return;
-  }
-  clearTimeout(btn._t);
-  delete btn.dataset.armed;
-  btn.textContent = btn.dataset.label;
-  btn.classList.remove('primary');
-  api('/api/system/' + btn.dataset.act, { method: 'POST' });
-  if (typeof showToast === 'function') showToast(_SYS_DONE[btn.dataset.act]);
-  if (btn.dataset.act === 'restart-app') setTimeout(() => location.reload(), 30000);
-}
-
 async function api(path, opts) {
   try {
     const res = await fetch(path, opts);
@@ -246,21 +154,6 @@ function showToast(msg) {
   _toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-async function reconnectGamepad() {
-  showToast('Reconnecting gamepad...');
-  const d = await api('/api/system/reconnect-gamepad', { method: 'POST' });
-  if (!d || !d.ok || !d.devices.length) {
-    showToast('No paired Bluetooth gamepad found.');
-    return;
-  }
-  const connected = d.devices.filter((dev) => dev.connected);
-  if (connected.length) {
-    showToast(`Reconnected: ${connected.map((dev) => dev.name).join(', ')}`);
-  } else {
-    showToast('Could not reconnect -- make sure the gamepad is powered on nearby.');
-  }
-}
-
 function toggleNavMenu() {
   document.getElementById('nav-menu').classList.toggle('open');
 }
@@ -271,95 +164,6 @@ document.addEventListener('click', (e) => {
     menu.classList.remove('open');
   }
 });
-
-// ------------------------------------------
-// CONTRACTED-TIME RANGE SLIDER
-// ------------------------------------------
-// Both handles are separate native <input type=range> elements (a true
-// dual-handle slider needs custom drag JS this app's plain-input style
-// doesn't otherwise use) whose value is MINUTES FROM _baseTime -- a "now",
-// captured once on page load and rounded UP to the next half-hour mark, so
-// displayed labels always land on clean clock times ("7:00 PM") per the
-// "snaps to times of day by 1/2 hour" spec.
-let _baseTime = null;
-let _stepMinutes = 30;
-let _maxMinutes = 5 * 60;
-let _avgRoundMinutes = 10;
-
-function _formatClock(date) {
-  let h = date.getHours();
-  const m = date.getMinutes();
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12; if (h === 0) h = 12;
-  return h + ':' + String(m).padStart(2, '0') + ' ' + ampm;
-}
-
-function _timeAtOffset(offsetMinutes) {
-  return new Date(_baseTime.getTime() + offsetMinutes * 60000);
-}
-
-function initTimeSliders() {
-  const now = new Date();
-  const rounded = new Date(now);
-  rounded.setSeconds(0, 0);
-  const remainder = rounded.getMinutes() % _stepMinutes;
-  if (remainder !== 0) rounded.setMinutes(rounded.getMinutes() + (_stepMinutes - remainder));
-  _baseTime = rounded;
-
-  const startSlider = document.getElementById('start-slider');
-  const endSlider = document.getElementById('end-slider');
-  startSlider.min = 0;
-  startSlider.max = _maxMinutes;
-  startSlider.step = _stepMinutes;
-  startSlider.value = 0;
-  endSlider.min = _stepMinutes;
-  endSlider.max = _maxMinutes;
-  endSlider.step = _stepMinutes;
-  endSlider.value = Math.min(_maxMinutes, 3 * 60);
-  onStartSlide();
-  onEndSlide();
-}
-
-function onStartSlide() {
-  const startSlider = document.getElementById('start-slider');
-  const endSlider = document.getElementById('end-slider');
-  const startVal = parseInt(startSlider.value, 10);
-  // End can never be before Start -- push it forward if the operator just
-  // dragged Start past it.
-  endSlider.min = startVal + _stepMinutes;
-  if (parseInt(endSlider.value, 10) < endSlider.min) endSlider.value = endSlider.min;
-  document.getElementById('start-time-label').textContent = _formatClock(_timeAtOffset(startVal));
-  document.getElementById('start-scheduled-btn').textContent =
-    'START GAME AT ' + _formatClock(_timeAtOffset(startVal)).toUpperCase();
-  updateRoundsEstimate();
-}
-
-function onEndSlide() {
-  const endVal = parseInt(document.getElementById('end-slider').value, 10);
-  document.getElementById('end-time-label').textContent = _formatClock(_timeAtOffset(endVal));
-  updateRoundsEstimate();
-}
-
-function updateRoundsEstimate() {
-  const startVal = parseInt(document.getElementById('start-slider').value, 10);
-  const endVal = parseInt(document.getElementById('end-slider').value, 10);
-  const intermission = parseInt(document.getElementById('intermission-minutes-input').value, 10) || 0;
-  const duration = Math.max(0, endVal - startVal);
-  const perRound = _avgRoundMinutes + intermission;
-  const rounds = perRound > 0 ? Math.max(1, Math.floor(duration / perRound)) : 1;
-  document.getElementById('rounds-count').textContent = rounds;
-}
-document.getElementById('intermission-minutes-input').addEventListener('input', updateRoundsEstimate);
-
-// ------------------------------------------
-// GENRE CHECKBOXES
-// ------------------------------------------
-function buildGenreGrid(genres) {
-  const grid = document.getElementById('genre-grid');
-  grid.innerHTML = genres.map((g, i) =>
-    `<label class="check"><input type="checkbox" class="genre-cb" value="${g}"> ${g}</label>`
-  ).join('');
-}
 
 // ------------------------------------------
 // SAVED SHOW PICKER (drivers/show_library.py)
@@ -375,16 +179,6 @@ function showSummary(sh) {
     (songs ? `${songs} song${songs === 1 ? '' : 's'}${spins ? `, ${spins} spin${spins === 1 ? '' : 's'}` : ''}`
            : 'no songs yet — recorded as it plays') +
     (sh.last_played ? ` · last played ${sh.last_played}` : '');
-}
-function fillSettings(st) {
-  if (!st) return;
-  if (st.win_score) document.getElementById('win-score-input').value = st.win_score;
-  if (st.intermission_minutes) document.getElementById('intermission-minutes-input').value = st.intermission_minutes;
-  document.getElementById('exclude-explicit').checked = !!st.exclude_explicit;
-  document.getElementById('exclude-slowdance').checked = !!st.exclude_slow_dance;
-  document.getElementById('exclude-nevercharted').checked = !!st.exclude_never_charted;
-  document.querySelectorAll('.genre-cb').forEach((cb) => { cb.checked = (st.allowed_genres || []).includes(cb.value); });
-  updateRoundsEstimate();
 }
 // ------------------------------------------
 // SHOW LENGTH (2026-11-25)
@@ -433,7 +227,6 @@ function onShowSelect() {
   const name = document.getElementById('show-select').value;
   const sh = _shows.find((x) => x.name === name);
   document.getElementById('show-summary').textContent = showSummary(sh);
-  if (sh) fillSettings(sh.settings);
   renderShowEst();
 }
 async function loadShows(selected) {
@@ -450,26 +243,27 @@ async function loadShows(selected) {
   onShowSelect();
 }
 
-function selectedGenres() {
-  return Array.from(document.querySelectorAll('.genre-cb:checked')).map(cb => cb.value);
-}
-
 // ------------------------------------------
 // SETTINGS PAYLOAD + START ACTIONS
 // ------------------------------------------
+// 2026-11-29 (operator): the setting boxes are retired -- a show starts with its OWN saved settings
+// (passed back unchanged, so starting never edits the show). No saved settings: the app defaults.
 function buildSetupPayload() {
+  const name = document.getElementById('show-select').value;
+  const st = ((_shows.find((x) => x.name === name) || {}).settings) || {};
   return {
-    win_score: parseInt(document.getElementById('win-score-input').value, 10) || 1000,
-    intermission_minutes: parseInt(document.getElementById('intermission-minutes-input').value, 10) || 5,
-    exclude_explicit: document.getElementById('exclude-explicit').checked,
-    exclude_slow_dance: document.getElementById('exclude-slowdance').checked,
-    exclude_never_charted: document.getElementById('exclude-nevercharted').checked,
-    allowed_genres: selectedGenres(),
-    auto_final_round: document.getElementById('auto-final-round').checked,
-    show_name: document.getElementById('show-select').value,
-    rounds_estimate: parseInt(document.getElementById('rounds-count').textContent, 10) || 0,
+    win_score: parseInt(st.win_score, 10) || _defaults.win_score || 1000,
+    intermission_minutes: parseInt(st.intermission_minutes, 10) || _defaults.intermission_minutes || 5,
+    exclude_explicit: !!st.exclude_explicit,
+    exclude_slow_dance: !!st.exclude_slow_dance,
+    exclude_never_charted: !!st.exclude_never_charted,
+    allowed_genres: st.allowed_genres || [],
+    auto_final_round: false,
+    show_name: name,
+    rounds_estimate: 0,
   };
 }
+let _defaults = {};
 
 function startGameNow() {
   api('/api/show/save-and-start-now', {
@@ -481,44 +275,13 @@ function startGameNow() {
   });
 }
 
-function startGameScheduled() {
-  const startVal = parseInt(document.getElementById('start-slider').value, 10);
-  const targetEpoch = _baseTime.getTime() / 1000 + startVal * 60;
-  const payload = buildSetupPayload();
-  payload.target_epoch = targetEpoch;
-  api('/api/show/save-and-schedule', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(payload),
-  }).then((r) => {
-    if (r && r.ok) window.location = '/countdown';
-    else showToast('Could not schedule the show.');
-  });
-}
-
 // ------------------------------------------
 // LOAD CURRENT SETTINGS
 // ------------------------------------------
 async function loadStatus() {
   const d = await api('/api/show/status');
   if (!d) return;
-  _stepMinutes = d.time_slider_step_minutes || 30;
-  _maxMinutes = (d.time_slider_max_hours_ahead || 5) * 60;
-  _avgRoundMinutes = d.avg_round_minutes || 10;
-  document.getElementById('avg-round-minutes').textContent = _avgRoundMinutes;
-
-  buildGenreGrid(d.music_genres || []);
-  document.getElementById('win-score-input').value = d.game_win_score || 1000;
-  document.getElementById('intermission-minutes-input').value = d.intermission_minutes || 5;
-  document.getElementById('exclude-explicit').checked = !!d.exclude_explicit;
-  document.getElementById('exclude-slowdance').checked = !!d.exclude_slow_dance;
-  document.getElementById('exclude-nevercharted').checked = !!d.exclude_never_charted;
-  document.getElementById('auto-final-round').checked = !!d.auto_final_round;
-  (d.allowed_genres || []).forEach((g) => {
-    const cb = document.querySelector(`.genre-cb[value="${g}"]`);
-    if (cb) cb.checked = true;
-  });
-
-  initTimeSliders();
+  _defaults = {win_score: d.game_win_score, intermission_minutes: d.intermission_minutes};
   await loadShows(new URLSearchParams(location.search).get('show'));
 
   // If a game is already live (e.g. this page was reached mid-show via
@@ -534,31 +297,6 @@ async function loadStatus() {
   }
 }
 loadStatus();
-
-// ------------------------------------------
-// SYSTEM STATUS ROW (polled independently of loadStatus() above, which
-// also resets the genre grid and form inputs from server state on every
-// call -- polling that on an interval would stomp on whatever the
-// operator is actively editing).
-// ------------------------------------------
-function _statusChip(label, ok, okText, badText) {
-  const color = ok ? '#4caf50' : '#666';
-  return `<span>${label}=<span style="color:${color}">${ok ? okText : badText}</span></span>`;
-}
-
-async function refreshStatusRow() {
-  const d = await api('/api/show/status');
-  if (!d) return;
-  const el = document.getElementById('status-row');
-  el.innerHTML = [
-    `<span>LED: <span style="color:#f2f2f2">${d.led_transport || '?'}</span></span>`,
-    _statusChip('DMX', !!d.dmx_active, 'Y', 'N'),
-    _statusChip('TUNL', !!d.tunnel_live, 'Y', 'N'),
-    _statusChip('NET', !!d.internet_reachable, 'Y', 'N'),
-  ].join(' &nbsp; ');
-}
-refreshStatusRow();
-setInterval(refreshStatusRow, 3000);
 
 // ------------------------------------------
 // SELF TEST (2026-11-23)

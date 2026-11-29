@@ -1,9 +1,9 @@
 """drivers/honk_engine.py
 The duck-call blower (2026-10-18): a 12 V blower run at 5 V with a bird call
 taped to its hose, on USB relay channel config.HONK_RELAY_CHANNEL (own fully
-isolated supply; 3.5 A at start, 1.75 A running). Honks on every 2nd wrong
-answer in a row (2nd, 4th, 6th...); a right answer resets the count, a timed-out
-round (nobody answered) neither counts nor resets. Losing Simon on the real
+isolated supply; 3.5 A at start, 1.75 A running). Honks every time the whole
+room misses a question (2026-11-29: somebody answered, nobody got it right --
+timed out or not); a question nobody answered stays silent. Losing Simon on the real
 buttons gets the SUPER BLAST (a long solid, then a random staccato tail).
 
 A honk is a Morse-ish on/off pattern, made fresh at random each time
@@ -133,13 +133,14 @@ def honk(reason="", super_blast=False):
 
 
 def note_wrong():
-    """inputs/gamepad.py::trigger_loss() -- a real wrong answer (not a timeout)."""
+    """inputs/gamepad.py::trigger_loss() -- the whole room missed (somebody answered, nobody got it).
+    Every one honks (2026-11-29, operator: it used to be every 2nd in a row, and most rooms have
+    somebody who gets it, so honks almost never happened)."""
     global _wrong_streak
     _wrong_streak += 1
-    if _wrong_streak % 2 == 0:
-        ok, msg = honk(f"({_wrong_streak} wrong in a row)")
-        if not ok:
-            print(f"[HONK] {_wrong_streak} wrong in a row, no honk: {msg}")
+    ok, msg = honk(f"(room missed it, {_wrong_streak} in a row)")
+    if not ok:
+        print(f"[HONK] Room missed it ({_wrong_streak} in a row), no honk: {msg}")
 
 
 def simon_lost():

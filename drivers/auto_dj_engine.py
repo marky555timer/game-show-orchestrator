@@ -222,8 +222,8 @@ def toggle_auto_announce():
     carry over from a prior mute (the old cached-Sound-object volume model
     this replaced didn't have that guarantee, which is why it needed an
     explicit reset step)."""
-    state.auto_announce_enabled = not state.auto_announce_enabled
-    label = "v ON" if state.auto_announce_enabled else "v OFF"
+    state.auto_announce_setting = not state.auto_announce_setting   # the operator's setting (an intermission holds it off)
+    label = "v ON" if state.auto_announce_setting else "v OFF"
     state.auto_announce_overlay_text = label
     state.auto_announce_overlay_until = time.time() + config.AUTO_ANNOUNCE_TOGGLE_OVERLAY_SECONDS
 

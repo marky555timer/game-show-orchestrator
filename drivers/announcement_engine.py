@@ -78,8 +78,8 @@ class AnnouncementEngine:
         that doesn't have one yet. Idempotent -- only writes to disk if
         something actually changed, safe to call any time (e.g. after
         dropping new files in while the app is running)."""
-        paths = (glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, "*.wav"))
-                 + glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, "*.mp3")))
+        paths = [p for pat in ("*.wav", "*.mp3", os.path.join("*", "*.wav"), os.path.join("*", "*.mp3"))
+                 for p in glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, pat))]   # + decade folders (2026-11-29)
         added = 0
         with self._lock:
             for path in paths:

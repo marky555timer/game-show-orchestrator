@@ -330,17 +330,69 @@ def _pick_sweeper():
     return _pick_with_history(paths, _sweeper_history, _SWEEPER_HISTORY_SIZE)
 
 
-def _pick_announcement():
+def _announcement_files(folder):
+    return (glob.glob(os.path.join(folder, "*.wav")) + glob.glob(os.path.join(folder, "*.mp3")))
+
+
+def _decade_announcement_folder(decade):
+    """audio/announcements/70s (or /1970s) for a "1970s" song; None if there's no such folder or it's
+    empty. 2000s and later: /2000s or /00s."""
+    if not decade:
+        return None
+    for name in (decade, decade[2:]):
+        folder = os.path.join(config.ANNOUNCEMENTS_DIR, name)
+        if os.path.isdir(folder) and _announcement_files(folder):
+            return folder
+    return None
+
+
+_decade_decks = {}        # decade folder -> its shuffled clips not yet played this cycle
+_decades_spent = set()    # decade folders used up: their songs take general clips until the general pile reshuffles
+
+
+def _pick_announcement(track=None):
     """Shuffled-deck selection, not independent random.choice(): every
     announcement clip plays exactly once before any of them repeat -- like
     dealing through a shuffled deck of cards and reshuffling once it's
     empty. Plain random re-selection (the old "avoid the last N plays"
     window _pick_with_history uses for sweepers) can still resurface the
     same clip well before every other one has had a turn on a small
-    announcements pool -- a deck guarantees full coverage first."""
+    announcements pool -- a deck guarantees full coverage first.
+
+    Decade clips (2026-11-29, operator's choice A): a song from the 1970s takes the clips in
+    audio/announcements/70s first, each once, in shuffled order; once they're used up its songs take
+    the general clips (the top of audio/announcements) until the general pile has been dealt through,
+    and then the decade clips come back. A decade with no folder uses the general pile only."""
     global _announcement_deck, _last_announcement_played
-    paths = (glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, "*.wav"))
-             or glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, "*.mp3")))
+    folder = None
+    if track is not None:
+        try:
+            from drivers import show_runner
+            folder = _decade_announcement_folder(show_runner.track_decade(track))
+        except Exception as e:
+            print(f"[DECK ORCHESTRATOR] Decade announcement lookup failed: {e}")
+    if folder and folder not in _decades_spent:
+        paths = _announcement_files(folder)
+        deck = [p for p in _decade_decks.get(folder, []) if p in paths]
+        if not deck:
+            deck = list(paths)
+            random.shuffle(deck)
+        choice = deck.pop()
+        if deck:
+            _decade_decks[folder] = deck
+        else:
+            _decade_decks.pop(folder, None)
+            _decades_spent.add(folder)
+            if not _announcement_deck:
+                # Deal the general pile from here: its NEXT reshuffle (a full pass later) brings these back.
+                _announcement_deck = _announcement_files(config.ANNOUNCEMENTS_DIR)
+                random.shuffle(_announcement_deck)
+            print(f"[DECK ORCHESTRATOR] All {len(paths)} {os.path.basename(folder)} announcements played -- "
+                  f"general ones for that decade until the general pile comes round again.")
+        _last_announcement_played = choice
+        return choice
+
+    paths = _announcement_files(config.ANNOUNCEMENTS_DIR)
     if not paths:
         return None
 
@@ -355,6 +407,7 @@ def _pick_announcement():
         # right back out as the first card of the new one.
         if len(_announcement_deck) > 1 and _announcement_deck[-1] == _last_announcement_played:
             _announcement_deck[-1], _announcement_deck[0] = _announcement_deck[0], _announcement_deck[-1]
+        _decades_spent.clear()          # a fresh general pile: the decade clips are back in play
 
     choice = _announcement_deck.pop()
     _last_announcement_played = choice
@@ -376,8 +429,9 @@ def _warm_sound_cache():
     def _load_all():
         _lower_current_thread_priority()
         paths = (glob.glob(os.path.join(config.SWEEPERS_DIR, "*.wav"))
-                  + glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, "*.wav"))
-                  + glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, "*.mp3")))
+                  + _announcement_files(config.ANNOUNCEMENTS_DIR)
+                  + [p for d in glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, "*")) if os.path.isdir(d)
+                     for p in _announcement_files(d)])           # decade folders too (2026-11-29)
         for path in paths:
             _load_cached(path)
         print(f"[DECK ORCHESTRATOR] Warmed {len(paths)} sweeper/announcement files into cache.")
@@ -666,10 +720,14 @@ def _begin_seamless_move(direction, bypass=False):
         _pending["seamless"] = True
 
 
-def trigger_plain_move():
+def trigger_plain_move(fade=None):
     """Plain crossfade with no sweeper/VO (after-show background music) -- and no song-change light
-    transition either: the lights are out."""
+    transition either: the lights are out. `fade`: seconds for the crossfade instead of
+    CROSSFADE_SECONDS (2026-11-29: Cliffhanger's START SONG comes in at once)."""
+    had = _pending is not None
     _begin_seamless_move("next", bypass=True)
+    if fade is not None and not had and _pending is not None:
+        _pending["fade"] = float(fade)
 
 
 def _show_over():
@@ -709,7 +767,13 @@ def update(now):
         # crossfade has no announcement to wait for, so the mystery teaser
         # should arm immediately for it, same as always.
         state.mystery_defer_until = 0.0
-        if _pending.get("dovetail"):
+        if _pending.get("fade") is not None:
+            # Never under 0.3 s: play_deck()/seek_deck() start the channel with the mixer's own 0.1 s
+            # fade-in, which resets the channel to its play-time volume (0) when it ends -- a crossfade
+            # that finishes first is overridden and the song stays silent (Cliffhanger, 2026-11-29).
+            fade_duration = max(0.3, _pending["fade"])
+            dj_engine.crossfade_decks(outgoing_name, incoming_name, fade_duration)
+        elif _pending.get("dovetail"):
             fade_duration = config.SHOW_SONG_DOVETAIL_FADE_SECONDS
             dj_engine.crossfade_decks(outgoing_name, incoming_name, fade_duration)
         elif _pending.get("sweeper_only") and not state.sweepers_enabled:
@@ -739,7 +803,7 @@ def update(now):
             # _load_cached() below is guaranteed to hit cache -- _warm_sound_cache()
             # decoded every sweeper/announcement file at import time -- so this
             # never blocks, unlike before (2026-08-07 fix, see module docstring).
-            sweeper_path, announcement_path = _pick_sweeper(), _pick_announcement()
+            sweeper_path, announcement_path = _pick_sweeper(), _pick_announcement(track)
             if not state.sweepers_enabled:
                 sweeper_path = None  # SWEEPERS checkbox off: the VO without the whoosh
             if announcement_path and (sweeper_path or not state.sweepers_enabled):

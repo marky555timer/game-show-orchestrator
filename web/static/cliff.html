@@ -25,6 +25,10 @@
   #submit { background: #1f8f3a; color: #fff; }
   #submit:disabled { background: #2a2a2e; color: #777; cursor: default; }
   #back { background: #2a2a2e; color: #ddd; font-size: 1.1rem; padding: 14px; }
+  /* START SONG / CUT SONG (2026-11-29): each song waits in silence for START, plays 15 s, then is cut */
+  #startsong { background: #ffd228; color: #111; font-size: 1.6rem; padding: 22px; }
+  #cutsong { background: #c62828; color: #fff; font-size: 1.5rem; padding: 20px; }
+  #startsong:disabled, #cutsong:disabled { opacity: .5; cursor: default; }
   #song { text-align: center; font-size: 1.15rem; color: #8cdcff; min-height: 1.4em; }
   #song .artist { color: #aaa; }
   #msg { text-align: center; color: #ff8a80; min-height: 1.3em; }
@@ -50,7 +54,7 @@
     #year { font-size: 2.1rem; padding: 6px; border-radius: 10px; }
     button { font-size: 1.15rem; padding: 10px; border-radius: 10px; }
     #back { font-size: 1rem; padding: 8px; }
-    #begin { font-size: 1.3rem; padding: 12px; }
+    #begin, #startsong, #cutsong { font-size: 1.3rem; padding: 12px; }
     #team { font-size: 1.05rem; padding: 8px; }
     #pre { gap: 8px; }
     #msg { min-height: 0; }
@@ -74,6 +78,8 @@
   <div id="op">
     <div id="status">Loading…</div>
     <div id="song"></div>
+    <button id="startsong" class="hidden" onclick="songButton('start-song')">START SONG</button>
+    <button id="cutsong" class="hidden" onclick="songButton('cut-song')">CUT SONG</button>
     <input id="year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" autocomplete="off">
     <button id="submit" onclick="submitGuess()">SUBMIT</button>
   </div>
@@ -175,7 +181,17 @@ async function refresh() {
   }
   const head = `${d.team ? d.team + ' · ' : ''}Song ${c.song} of ${c.songs} · ${c.total} of ${c.spaces} spaces`;
   let line = PHASE[c.phase] || '';
-  if (c.phase === 'listen') line = 'Type their guess.';
+  const listening = c.phase === 'listen';
+  if (listening) {
+    if (c.play === 'ready') line = 'Silence. Press START SONG when they\'re ready.';
+    else if (c.play === 'loading' || c.play === 'cut_pending') line = 'Starting the song…';
+    else if (c.play === 'playing') line = `Playing… ${Math.ceil(c.play_left || 0)} s`;
+    else line = 'Type their guess.';
+  }
+  const ss = document.getElementById('startsong'), cs = document.getElementById('cutsong');
+  ss.classList.toggle('hidden', !(listening && c.play === 'ready'));
+  cs.classList.toggle('hidden', !(listening && (c.play === 'playing' || c.play === 'loading')));
+  ss.disabled = cs.disabled = songBusy;
   if (c.phase === 'result') line = c.result === 'win' ? 'SAFE! They win.' : 'He fell. They lose.';
   st.innerHTML = head + '<br>' + line;
   // For the host only (this page is admin-only): which song is playing. Never its year.
@@ -186,12 +202,25 @@ async function refresh() {
     const ar = document.createElement('div'); ar.className = 'artist'; ar.textContent = c.artist || '';
     sg.append(t, ar);
   }
-  const listening = c.phase === 'listen';
   yr.disabled = !listening;
   sb.disabled = !listening || sending;
   const key = c.song + c.phase;
-  if (listening && key !== lastKey) { yr.value = ''; document.getElementById('msg').textContent = ''; yr.focus(); }
+  if (listening && key !== lastKey) { yr.value = ''; document.getElementById('msg').textContent = ''; }
+  if (listening && c.play === 'done' && lastPlay !== 'done') yr.focus();   // the song's cut: their turn
   lastKey = key;
+  lastPlay = listening ? c.play : '';
+}
+let songBusy = false, lastPlay = '';
+async function songButton(what) {
+  if (songBusy) return;
+  songBusy = true;
+  document.getElementById('startsong').disabled = document.getElementById('cutsong').disabled = true;
+  try {
+    const r = await post('/api/solo/cliff/' + what);
+    document.getElementById('msg').textContent = r.ok ? '' : (r.message || 'Could not reach the song.');
+  } catch (e) { document.getElementById('msg').textContent = 'Could not reach the show.'; }
+  songBusy = false;
+  refresh();
 }
 async function submitGuess() {
   const year = parseInt(document.getElementById('year').value, 10);

@@ -109,7 +109,7 @@ init_joysticks()
 # ------------------------------------------
 # GAME SHOW ANSWER-SELECTION HANDLERS
 # ------------------------------------------
-def trigger_loss(play_sfx=True):
+def trigger_loss(play_sfx=True, honk=None):
     """`play_sfx=False`: used whenever a round is graded a loss because it
     timed out (state.round_timed_out), rather than via a real Grade-button
     press (2026-09-18, generalized from two narrower timeout-only cases --
@@ -119,7 +119,10 @@ def trigger_loss(play_sfx=True):
     real loss does, so an audible buzzer over it read as a mismatch between
     what's on screen and what's heard, even when someone HAD armed a
     (wrong) selection before time ran out. Still does the DMX/message
-    bookkeeping either way, just skips the audible SFX."""
+    bookkeeping either way, just skips the audible SFX.
+
+    `honk` (2026-11-29): whether the duck call sounds -- defaults to play_sfx; the phone-team grade
+    passes "somebody answered" so a room-wide miss honks even when the round ran out of time."""
     stop_previous_audio()
     state.active_option = None
     state.set_message("WRONG ANSWER! (LOSS BUZZER)", 1.5)
@@ -127,8 +130,8 @@ def trigger_loss(play_sfx=True):
     if state.sfx_enabled and play_sfx:
         play_processed_sound(raw_buzzer)
         wled_engine.flash(255, 0, 0)
-    if play_sfx:
-        honk_engine.note_wrong()   # every 2nd wrong answer in a row honks (timeouts don't count)
+    if play_sfx if honk is None else honk:
+        honk_engine.note_wrong()   # every room-wide miss honks (2026-11-29)
 
     # Fixture 1 (win/loss indicator lamp): solid red, latched until an
     # explicit reset (board clear / new question / return to DJ mode) --
@@ -504,7 +507,11 @@ def _grade_multiplayer_round():
         # buzzer at that point has no on-screen context and just read as
         # random noise.
         silent_timeout = state.round_timed_out
-        trigger_loss(play_sfx=not silent_timeout)
+        # Honk (2026-11-29, operator): the whole room missed -- somebody answered and nobody got it,
+        # timed out or not (a round only grades early when EVERY team has answered, so most rounds end
+        # on the timer). A question nobody touched stays silent.
+        anyone_answered = bool(results) or state.quiz_selected_index >= 0
+        trigger_loss(play_sfx=not silent_timeout, honk=anyone_answered)
 
 def abort_game_mode_early():
     """Btn7, at ANY point in GAME_MODE (question live, grading, or the
@@ -1520,8 +1527,12 @@ def _sync_panel_leds():
     # during ordinary music play the four run beat-synced patterns.
     now = time.time()
     pressed = panel_led_engine.pressed_mask(now)
-    if (state.quiz_locked and not state.quiz_players and state.factoid_choices
-            and 0 <= state.factoid_correct_index < len(config.SIMON_HW_COLOR_ORDER)):
+    # 2026-11-29 (operator): the correct answer's button flashes on every reveal, phone teams or not
+    # (it used to be solo only); the practice TV's button circles follow (graphics/rig_feed.py sends
+    # simon_hardware.led_states()). Capped so a reveal that never clears can't flash forever.
+    if (state.quiz_locked and not state.intermission_active and state.factoid_choices
+            and 0 <= state.factoid_correct_index < min(len(state.factoid_choices), len(config.SIMON_HW_COLOR_ORDER))
+            and time.time() - state.quiz_graded_at < config.QUIZ_CORRECT_LED_FLASH_MAX_SECONDS):
         flash_on = int(now / _CORRECT_LED_FLASH_PERIOD_SECONDS) % 2 == 0
         for i, color in enumerate(config.SIMON_HW_COLOR_ORDER):
             simon_hardware.set_led(color, (flash_on and i == state.factoid_correct_index) or pressed[i])

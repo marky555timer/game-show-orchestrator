@@ -183,9 +183,12 @@ def _build_snapshot():
         "asked_artists": sorted(state.asked_artists),
         "mystery_asked_songs": sorted(state.mystery_asked_songs),
         "asked_questions": sorted(state.asked_question_texts),
-        "settings": {k: bool(getattr(state, k, False)) for k in (
+        "settings": dict({k: bool(getattr(state, k, False)) for k in (
             "questions_suppressed", "listen_enabled", "show_outro_enabled", "auto_advance_after_quiz",
-            "auto_dj_enabled", "auto_announce_enabled", "sweepers_enabled", "sfx_enabled")},
+            "auto_dj_enabled")},
+            # the operator's settings, not the intermission-held values (state.sound_held_for_intermission)
+            auto_announce_enabled=state.auto_announce_setting, sweepers_enabled=state.sweepers_setting,
+            sfx_enabled=state.sfx_setting),
         "linger_pct": state.autoadv_linger_pct,
     }
 

@@ -487,6 +487,9 @@
             SOUND EFFECTS
           </label>
         </div>
+        <div id="sfx-held" style="display:none;font-size:.78rem;color:#ffb21e;margin-top:6px">
+          Intermission: all three are held off. They return to these settings when the next game starts.
+        </div>
       </details>
       <div class="row" style="align-items:center;margin-top:10px">
         <label style="display:flex;align-items:center;gap:6px;font-weight:700">
@@ -630,18 +633,6 @@
         <input type="number" id="intermission-minutes-input" min="1" step="1" style="width:80px">
         <button class="btn" onclick="intermissionMinutesSave()">Save</button>
       </div>
-      <div id="category-panel" style="margin-top:12px; padding:10px; border:1px solid #333; border-radius:8px; background:#18181b;">
-        <div style="font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:#777; margin-bottom:6px;">Category round</div>
-        <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">
-          <select id="cat-select" style="min-width:150px"></select>
-          <input type="number" id="cat-songs" min="1" max="12" step="1" value="4" style="width:60px" title="songs in the round">
-          <span style="font-size:.8rem;color:#999">songs</span>
-          <button class="btn" onclick="categoryStart()">Start</button>
-          <button class="btn" onclick="categoryStop()">End</button>
-        </div>
-        <label style="display:block;margin-top:8px;font-size:.85rem"><input type="checkbox" id="cat-auto" onchange="categoryAuto()"> Start one automatically every few songs</label>
-        <div id="cat-status" style="margin-top:6px;font-size:.85rem;color:#ffb21e"></div>
-      </div>
       <div id="intermission-live-controls" style="display:none; margin-top:12px; padding:10px; border:1px solid #333; border-radius:8px; background:#18181b;">
         <div class="row" style="align-items:center;gap:8px">
           <span id="intermission-countdown" style="font-weight:700;font-size:1.1rem">--:--</span>
@@ -672,7 +663,6 @@
       <div id="rounds-night" style="font-size:.78rem; color:#aaa; margin-bottom:8px"></div>
       <div class="row">
         <button class="btn" style="flex:1" onclick="roundsEnd()">END ROUND (leader wins)</button>
-        <button class="btn" style="flex:1" id="rounds-next-btn" onclick="roundsNext()">START NEXT ROUND</button>
       </div>
       <!-- Solo challenge (drivers/solo_challenge.py): one team, all or nothing. -->
       <div style="margin-top:12px; font-size:.9rem"><b>Solo challenge</b> <span id="solo-stakes" style="color:#aaa"></span></div>
@@ -2193,7 +2183,7 @@ async function roundsRefresh() {
   if (!d || !d.ok) return;
   const el = document.getElementById('rounds-status');
   const planned = d.planned && d.planned.length ? ' of ' + d.planned.length : '';
-  if (!d.goal) { el.textContent = 'No round yet -- start a show.'; document.getElementById('rounds-night').textContent = ''; document.getElementById('rounds-next-btn').disabled = true; return; }
+  if (!d.goal) { el.textContent = 'No round yet -- start a show.'; document.getElementById('rounds-night').textContent = ''; return; }
   el.innerHTML = d.in_intermission
     ? `<b>Intermission</b> &mdash; next: ${d.name} (${d.type})${d.goal ? ', first to ' + d.goal : ''}`
     : d.type === 'solo_challenge' && d.solo_game === 'cliffhanger'
@@ -2201,7 +2191,6 @@ async function roundsRefresh() {
     : d.type === 'solo_challenge'
       ? `<b>${d.name}${planned}</b> (${d.solo_game === 'simon' ? 'Tipsy Simon' : 'solo challenge'}) &mdash; pick the team below and press START CHALLENGE`
       : `<b>${d.name}${planned}</b> (${d.type}) &mdash; ${d.goal ? 'first to ' + d.goal + 'p' : 'most points wins'} &middot; ${d.unit || 'song'} ${Math.min(d.songs_played, d.song_limit)} of ${d.song_limit}`;
-  document.getElementById('rounds-next-btn').disabled = !d.in_intermission;
   document.getElementById('rounds-night').textContent = d.night.length
     ? 'Night: ' + d.night.map(n => `${n.name} ${n.night}`).join(' · ') : '';
 }
@@ -2337,41 +2326,7 @@ function backToMenu() {
   api('/api/show/back-to-menu', { method: 'POST' }).then(refreshGamepadStatus);
 }
 
-// ---- category rounds (2026-11-15) ----
-let _catBusyUntil = 0;
-async function categoryRefresh() {
-  const d = await api('/api/category/list');
-  if (!d || !d.ok) return;
-  const sel = document.getElementById('cat-select');
-  if (Date.now() > _catBusyUntil && sel.dataset.n !== String(d.categories.length)) {
-    sel.innerHTML = d.categories.map(c => `<option value="${c.key}">${c.label} (${c.count})</option>`).join('');
-    sel.dataset.n = String(d.categories.length);
-    document.getElementById('cat-songs').value = d.default_songs;
-  }
-  const a = d.active;
-  document.getElementById('cat-status').textContent = a
-    ? (a.number > 0 ? `${a.label}: song ${Math.min(a.number, a.songs_total)} of ${a.songs_total}` : `${a.label}: starts with the next song`)
-    : 'No category round running.';
-  if (document.activeElement !== document.getElementById('cat-auto')) document.getElementById('cat-auto').checked = !!d.auto;
-}
-async function categoryStart() {
-  _catBusyUntil = Date.now() + 3000;
-  const key = document.getElementById('cat-select').value;
-  const songs = parseInt(document.getElementById('cat-songs').value, 10) || 4;
-  const d = await api('/api/category/start', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({key, songs}) });
-  showToast(d && d.message ? d.message : 'Could not start the category round.');
-  categoryRefresh();
-}
-async function categoryStop() {
-  await api('/api/category/stop', { method: 'POST' });
-  showToast('Category round ended.');
-  categoryRefresh();
-}
-async function categoryAuto() {
-  await api('/api/category/auto', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({on: document.getElementById('cat-auto').checked}) });
-}
-categoryRefresh();
-setInterval(categoryRefresh, 4000);
+// Category round controls retired 2026-11-29 (operator); the engine stays (rounds can still be categories).
 
 let _winScoreLoaded = false;
 function winScoreSave() {
@@ -2512,6 +2467,7 @@ async function refreshGamepadStatus() {
   }
   document.getElementById('sfx-checkbox').checked = !!d.sfx_enabled;
   document.getElementById('sweepers-checkbox').checked = !!d.sweepers_enabled;
+  document.getElementById('sfx-held').style.display = d.sound_held_for_intermission ? '' : 'none';
 
   const count = d.quiz_player_count || 0;
   document.getElementById('quiz-player-count').textContent =

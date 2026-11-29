@@ -2501,7 +2501,7 @@ if app is not None:
         # Governs BOTH Auto-DJ's automatic transitions and manual "next"/
         # "back" (deck_orchestrator.trigger_track_move checks this same flag).
         auto_dj_engine.toggle_auto_announce()
-        return {"ok": True, "enabled": state.auto_announce_enabled}
+        return {"ok": True, "enabled": state.auto_announce_setting}
 
     @app.post("/api/transport/next")
     def transport_next():
@@ -3321,11 +3321,13 @@ if app is not None:
             "mode": mode_name,
             "ai_suppressed": state.ai_suppressed,
             "auto_dj_enabled": state.auto_dj_enabled,
-            "auto_announce_enabled": state.auto_announce_enabled,
+            # the operator's settings; an intermission holds all three off without changing them
+            "auto_announce_enabled": state.auto_announce_setting,
             "auto_advance_after_quiz": state.auto_advance_after_quiz,
             "autoadv_linger_pct": state.autoadv_linger_pct,
-            "sfx_enabled": state.sfx_enabled,
-            "sweepers_enabled": state.sweepers_enabled,
+            "sfx_enabled": state.sfx_setting,
+            "sweepers_enabled": state.sweepers_setting,
+            "sound_held_for_intermission": state.sound_held_for_intermission,
             "questions_suppressed": state.questions_suppressed,
             "dmx_hold": _dmx_hold_status(),
             "quiz_player_count": len(state.quiz_players),
@@ -3682,6 +3684,19 @@ if app is not None:
         ok, msg = cliffhanger_engine.pregame_begin(body.player_id)
         return {"ok": ok, "message": msg}
 
+    # Silence + START SONG (2026-11-29): each song waits for START SONG, plays 15 s, then is cut.
+    @app.post("/api/solo/cliff/start-song")
+    def solo_cliff_start_song():
+        from drivers import cliffhanger_engine
+        ok, msg = cliffhanger_engine.start_song()
+        return {"ok": ok, "message": msg}
+
+    @app.post("/api/solo/cliff/cut-song")
+    def solo_cliff_cut_song():
+        from drivers import cliffhanger_engine
+        ok, msg = cliffhanger_engine.cut_song()
+        return {"ok": ok, "message": msg}
+
     @app.post("/api/solo/cliff/next")
     def solo_cliff_next():
         from drivers import cliffhanger_engine
@@ -3711,6 +3726,16 @@ if app is not None:
             return {"ok": False, "reason": "No show is live."}
         ok = round_engine.end_round("operator")
         return {"ok": ok, "reason": None if ok else "A round is already ending / in intermission."}
+
+    class RoundGoto(BaseModel):
+        round: int          # 1-based, as the admin card numbers them
+
+    @app.post("/api/rounds/goto")
+    def rounds_goto(body: RoundGoto):
+        # GO TO ROUND (2026-11-29, rehearsal): jump the live show to that round.
+        from drivers import round_engine
+        ok, msg = round_engine.goto_round(int(body.round) - 1)
+        return {"ok": ok, "reason": msg or None}
 
     @app.post("/api/rounds/next")
     def rounds_next():
@@ -3921,19 +3946,19 @@ if app is not None:
         # Operator page "SOUND EFFECTS" checkbox -- the game sounds ding/
         # buzzer/bigwin/coin/buzz_short (inputs/gamepad.py), honk, siren.
         # Sweepers have their own checkbox since 2026-10-27 (below).
-        state.sfx_enabled = not state.sfx_enabled
-        print(f"[WEB REMOTE] Game SFX -> {state.sfx_enabled}")
-        return {"ok": True, "sfx_enabled": state.sfx_enabled}
+        state.sfx_setting = not state.sfx_setting      # the operator's setting (an intermission holds it off)
+        print(f"[WEB REMOTE] Game SFX -> {state.sfx_setting}")
+        return {"ok": True, "sfx_enabled": state.sfx_setting}
 
     @app.post("/api/sweepers/toggle")
     def sweepers_toggle():
         # Operator page "SWEEPERS" checkbox -- song-change and medley whooshes
         # only; the spoken announcements are the ANNOUNCEMENTS checkbox.
-        state.sweepers_enabled = not state.sweepers_enabled
+        state.sweepers_setting = not state.sweepers_setting   # the operator's setting (an intermission holds it off)
         if not state.sweepers_enabled:
             deck_orchestrator.dj_engine.stop_sweeper()
-        print(f"[WEB REMOTE] Sweepers -> {state.sweepers_enabled}")
-        return {"ok": True, "sweepers_enabled": state.sweepers_enabled}
+        print(f"[WEB REMOTE] Sweepers -> {state.sweepers_setting}")
+        return {"ok": True, "sweepers_enabled": state.sweepers_setting}
 
     @app.post("/api/questions/ask")
     def questions_ask():

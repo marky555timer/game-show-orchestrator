@@ -75,7 +75,18 @@ def holds_song():
     from drivers import solo_challenge
     if whm_waiting():
         return True   # "Wait, how much?" before its first question: no song loads (see below)
+    if ff_waiting():
+        return True   # Fastest Finger before its intro: no song change under the jingle (see below)
     return solo_challenge.holds_song()
+
+
+def ff_waiting():
+    """2026-11-29 (operator): a Fastest Finger round, from its start (usually the end of an intermission)
+    until its medley is planned and the intro jingle starts. A song change in those seconds (a song
+    reaching its end) started a new song just before the intro cut it off."""
+    return (state.round_type == "fastest_finger" and state.show_phase == "live"
+            and not state.intermission_active and not state.win_sequence_active
+            and not _sp.get("medley") and not state.ff_intro_started_at)
 
 
 def whm_waiting():
@@ -337,6 +348,42 @@ def end_round(reason):
     from drivers import win_sequence_engine
     win_sequence_engine.start(_leader(), reason=reason)
     return True
+
+
+# GO TO ROUND (2026-11-29, rehearsal): jump the live show to round `index` (0-based). Between rounds it
+# starts at once; mid-round the running round ends (its leader wins it) and the jump skips the break.
+_jump = {"to": None}
+
+
+def goto_round(index):
+    """Returns (ok, message)."""
+    if state.show_phase != "live":
+        return False, "No show is live."
+    if not state.rounds or not (0 <= index < len(state.rounds)):
+        return False, f"This show has rounds 1-{len(state.rounds)}."
+    from drivers import win_sequence_engine
+    try:
+        # A question set still running would keep the next round's pregame from coming up (a normal break
+        # lets it finish; the jump skips the break).
+        from inputs import gamepad
+        gamepad.cancel_question()
+    except Exception as e:
+        print(f"[ROUND] GO TO ROUND: couldn't cancel the question: {e}")
+    if state.intermission_active:
+        state.round_index = index
+        win_sequence_engine._end_intermission(f"operator: go to round {index + 1}")
+        return True, ""
+    _jump["to"] = index
+    if not (state.win_sequence_active or state.game_winner_player_id):
+        win_sequence_engine.start(_leader(), reason="operator")
+    print(f"[ROUND] GO TO ROUND {index + 1}: ending this round, then straight there.")
+    return True, ""
+
+
+def take_jump():
+    """drivers/win_sequence_engine.py, as the break would start: the round GO TO ROUND asked for."""
+    to, _jump["to"] = _jump["to"], None
+    return to
 
 
 def _fall_back_to_trivia(why):

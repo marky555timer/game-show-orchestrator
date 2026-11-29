@@ -90,6 +90,13 @@ def _finish_round(now):
     only when the Setup page's "Auto Final Round" checkbox was on; otherwise only the manual STOP GAME
     button ends the night)."""
     from drivers import round_engine
+    jump = round_engine.take_jump()
+    if jump is not None and state.show_phase == "live":
+        # GO TO ROUND (rehearsal): no break, straight into the asked-for round.
+        _start_intermission(now)
+        state.round_index = jump
+        _end_intermission(f"operator: go to round {jump + 1}")
+        return
     if state.show_phase == "live" and (
             (state.show_final_round_number and state.game_round_number >= state.show_final_round_number)
             or round_engine.rounds_exhausted()):
@@ -153,6 +160,10 @@ def _song_end():
 
 def _fit_intermission(now):
     if not config.INTERMISSION_FIT_ENABLED or state.intermission_finishing or state.intermission_paused:
+        return
+    if _next_round_opens_on_intro():
+        # 2026-11-29: the next round's jingle fades whatever is playing at the timer -- no early song
+        # change to land on it (it put a new song in just before the Fastest Finger intro).
         return
     if not _song_is_playing() or not state.auto_dj_track_key or deck_orchestrator.has_pending_move():
         return

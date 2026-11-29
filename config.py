@@ -421,6 +421,9 @@ QUIZ_TF_CORRECTION_HOLD_SECONDS = 8.0
 # a correct answer, a True/False correction (its own scroll-based hold
 # above), and multiplayer results all use their own hold logic.
 QUIZ_WRONG_ANSWER_HOLD_SECONDS = 5.0
+# Reveal (2026-11-29): the correct answer's panel button (and its circle on the practice TV) flashes
+# from the grade until the next question loads or the set ends -- never longer than this.
+QUIZ_CORRECT_LED_FLASH_MAX_SECONDS = 30.0
 # On the LAST question of a round (nothing queued to advance into) the
 # post-grade hold is at least this long before returning to DJ mode, so people
 # not playing on the app have time to read the right answer (2026-09-30).
@@ -605,8 +608,8 @@ USB_RELAY_RING_ON_SECONDS = 0.05   # 2026-10-27: short hit so the cap isn't drai
 USB_RELAY_RING_OFF_SECONDS = 0.18   # 2026-10-27: a bit more charge time (0.135 a touch short with the lower resistor; 0.5 = all solid at 50 ohm)
 
 # Duck-call blower (2026-10-18, drivers/honk_engine.py): 12 V blower at 5 V on
-# its own isolated supply, relay channel 4. Honks on the 2nd, 4th, 6th... wrong
-# answer in a row. Measured at 30 fps: spins up in ~0.1 s, full-pitch blast at
+# its own isolated supply, relay channel 4. Honks every time the whole room misses a question
+# (2026-11-29; was every 2nd wrong in a row). Measured at 30 fps: spins up in ~0.1 s, full-pitch blast at
 # ~0.33 s, honk dies ~0.77 s after power off -- so open with a long "dash" and
 # keep every off gap short so the motor stays above the honk threshold.
 HONK_ENABLED = True
@@ -1959,12 +1962,24 @@ CLIFF_TV_FADE_SECONDS = 1.2                # ...then fades smoothly to the mount
 # analysed hook (medley_analysis.json); a song with neither starts this far through.
 CLIFF_CHORUS_FALLBACK_FRACTION = 0.40
 CLIFF_CHORUS_MIN_LEFT_SECONDS = 30.0       # a chorus closer than this to the end isn't used (fallback instead)
+# Silence + START SONG (2026-11-29, operator): the game starts in silence and each song waits for the
+# host's START SONG on /cliff, plays this long from its chorus, then is cut off abruptly (CUT SONG cuts
+# it sooner); the player answers in silence.
+CLIFF_PLAY_SECONDS = 15.0
+# START SONG: the song comes straight in. Must stay well above 0.1 s: the mixer starts every song with
+# its own 0.1 s fade-in and, when that ends, puts the channel back to the volume it had at play time
+# (0) -- a 0.1 s crossfade finished at the same moment and lost, leaving the song silent (2026-11-29).
+CLIFF_START_FADE_SECONDS = 0.35
+CLIFF_CUT_SECONDS = 0.1                    # the cut: a dead stop (0.1 s is the mixer's click-free minimum)
+CLIFF_SILENCE_FADE_SECONDS = 0.5           # BEGIN GAME: the round's music drops out this fast
+CLIFF_START_TIMEOUT_SECONDS = 20.0         # a song that hasn't started by then gets START SONG back
 # AUTO HOST (2026-11-23, beta / timing tests with nobody on /cliff): BEGIN GAME this long after the
-# pregame comes up (lowest team), and each song is "guessed" this long after it starts -- the real
-# year off by a random medium-player amount (|normal(0, SD)| years, rounded). Switched on /cliff;
-# the setting is kept in cliff_auto_host.json.
+# pregame comes up (lowest team); each song gets START SONG this long after it's cued and is "guessed"
+# this long after the cut -- the real year off by a random medium-player amount (|normal(0, SD)| years,
+# rounded). Switched on /cliff; the setting is kept in cliff_auto_host.json.
 CLIFF_AUTO_BEGIN_SECONDS = 15.0
-CLIFF_AUTO_GUESS_SECONDS = 25.0
+CLIFF_AUTO_START_SECONDS = 3.0
+CLIFF_AUTO_GUESS_SECONDS = 6.0             # after the cut (was 25 s after the song started)
 CLIFF_AUTO_GUESS_SD_YEARS = 5.0
 CLIFF_AUTO_HOST_FILE = "cliff_auto_host.json"
 SPEED_POINTS_MAX = 100
