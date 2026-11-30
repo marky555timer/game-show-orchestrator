@@ -482,7 +482,8 @@ if app is not None:
     @app.get("/api/remote/question")
     def remote_question():
         """The remote's leaderboard header (2026-11-25): the question being asked, how many teams have
-        locked in, and -- once the last team has answered (or the round is graded) -- the right answer."""
+        locked in, and the right answer with its story -- from the moment it is asked (2026-11-30; host
+        only, behind the admin login). "reveal" still says whether the round is answered."""
         now = time.time()
         ff = _ff_question()
         if ff is not None:
@@ -499,8 +500,8 @@ if app is not None:
                     "question": f"This is {ff['shown']}", "choices": ["TRUE", "FALSE"],
                     "all_right": all_right, "locked": n_in, "teams": len(teams), "reveal": reveal,
                     "left_s": round(ff.get("left", 0.0), 1), "total_s": round(ff.get("total", 0.0), 1), "info": "",
-                    "answer": (("TRUE" if ff["is_true"] else "FALSE") if reveal else ""),
-                    "correction": (("" if ff["is_true"] else f"It's {ff['real']}.") if reveal else "")}
+                    "answer": "TRUE" if ff["is_true"] else "FALSE",
+                    "correction": "" if ff["is_true"] else f"It's {ff['real']}."}
         just_graded = state.quiz_locked and (now - state.quiz_graded_at) < config.QUIZ_TF_CORRECTION_HOLD_SECONDS
         active = bool(state.factoid_choices) and (not state.quiz_locked or just_graded)
         if not active:
@@ -518,9 +519,9 @@ if app is not None:
                 "all_right": all_right,
                 "locked": locked, "teams": len(teams), "reveal": reveal,
                 "left_s": (0.0 if state.quiz_locked else round(max(0.0, state.round_deadline_at - now), 1)),
-                "total_s": state.round_timeout_seconds, "info": _reveal_info(reveal),
-                "answer": (ch[ci] if reveal and 0 <= ci < len(ch) else ""),
-                "correction": _reveal_correction() if reveal else ""}
+                "total_s": state.round_timeout_seconds, "info": _host_info(),
+                "answer": (ch[ci] if 0 <= ci < len(ch) else ""),
+                "correction": _reveal_correction()}
 
     @app.get("/failover.js")
     def failover_js():
@@ -966,10 +967,10 @@ if app is not None:
             })
         return roster
 
-    def _reveal_info(reveal):
-        """The question's longer story, for the host only, once the answer shows. Not the "Who is this?" or
+    def _host_info():
+        """The question's longer story, for the host only, as soon as it is asked. Not the "Who is this?" or
         price questions, whose "full" is empty or just repeats the question."""
-        if not reveal or state.factoid_category in ("identify_band", "price_game"):
+        if state.factoid_category in ("identify_band", "price_game"):
             return ""
         info = (state.factoid_info or "").strip()
         return "" if info.lower() in (state.factoid_question.strip().lower(),
