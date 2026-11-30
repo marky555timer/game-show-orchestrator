@@ -14,6 +14,9 @@
     background: #0b0b0d; color: #f2f2f2;
     font-family: -apple-system, Segoe UI, Roboto, sans-serif;
   }
+  /* Computer (2026-11-30): keep the remote at phone width, centred. pointer:fine leaves a phone held
+     sideways at its full width; the TV and Cliffhanger overlays are position:fixed and stay full-window. */
+  @media (min-width: 600px) and (pointer: fine) { body { max-width: 460px; margin: 0 auto; } }
   h1 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .08em; color: #ff3b30; margin: 0 0 16px; }
   h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: #999; margin: 24px 0 8px; }
   section { background: #17171a; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
