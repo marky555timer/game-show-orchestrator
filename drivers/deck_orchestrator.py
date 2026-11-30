@@ -385,7 +385,9 @@ def _pick_announcement(track=None):
             _decades_spent.add(folder)
             if not _announcement_deck:
                 # Deal the general pile from here: its NEXT reshuffle (a full pass later) brings these back.
-                _announcement_deck = _announcement_files(config.ANNOUNCEMENTS_DIR)
+                _announcement_deck = (_announcement_files(config.ANNOUNCEMENTS_DIR)
+                                      or [p for d in sorted(glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, "*")))
+                                          if os.path.isdir(d) for p in _announcement_files(d)])
                 random.shuffle(_announcement_deck)
             print(f"[DECK ORCHESTRATOR] All {len(paths)} {os.path.basename(folder)} announcements played -- "
                   f"general ones for that decade until the general pile comes round again.")
@@ -393,6 +395,11 @@ def _pick_announcement(track=None):
         return choice
 
     paths = _announcement_files(config.ANNOUNCEMENTS_DIR)
+    if not paths:
+        # 2026-11-29: every clip lives in a decade folder (no general ones at the top) -- the "general
+        # pile" is then all of them, so a decade that's used up (or has no folder) still gets clips.
+        paths = [p for d in sorted(glob.glob(os.path.join(config.ANNOUNCEMENTS_DIR, "*")))
+                 if os.path.isdir(d) for p in _announcement_files(d)]
     if not paths:
         return None
 
