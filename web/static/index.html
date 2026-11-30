@@ -220,6 +220,38 @@
   <img src="/art/logo.webp" alt="Triviacade" width="1106" height="270" style="display:block;height:54px;width:auto;margin:4px auto 2px" onerror="this.remove()">
   <h1>Game Show Orchestrator &mdash; Remote</h1>
 
+  <!-- Both show-start lockdowns sit at the very top, above the banner and leaderboard, so BEGIN / GO TO
+       THE MUSIC never move as teams join (2026-11-30). -->
+  <!-- Dark-phase lockdown (2026-08-18): shown ONLY while show_phase ==
+       "dark" -- the deliberate silent, blank-panel pause entered by
+       "Start Game"/a scheduled countdown reaching zero (see
+       show_engine.enter_dark()). No status, no lighting, nothing for the
+       audience to see yet -- the operator's phone mirrors that with a
+       single control. BEGIN INTRO calls the exact same
+       show_engine.begin_intro() the physical joystick's X- axis already
+       calls during this phase. -->
+  <section id="dark-lockdown" style="display:none">
+    <div class="lockdown-label">Show <span id="dark-show-name"></span> loaded &mdash; holding BLACK</div>
+    <button class="btn primary big" id="begin-intro-btn" onclick="beginIntro()">BEGIN</button>
+    <div class="lockdown-hint" id="begin-intro-hint">Starts the show. Any panel button does the same.</div>
+    <button class="btn big" style="margin-top:10px" onclick="backToMenu()">BACK TO SHOW MENU</button>
+  </section>
+
+  <!-- Show-start lockdown (2026-08-18): shown ONLY while show_phase ==
+       "intro" (see refreshGamepadStatus() below). The deck is silent
+       through the whole intro and ShowStart.mp3/the LED choreography own
+       the moment -- every other control on this page either does nothing
+       useful right now or actively conflicts with that handoff. PLAY
+       TRACK calls the exact same show_engine.skip_intro() the physical
+       joystick's X- axis already calls (inputs/gamepad.py) -- it's the
+       one and only correct way to end the intro, so it's the one and
+       only thing offered here. -->
+  <section id="intro-lockdown" style="display:none">
+    <div class="lockdown-label">Show is starting &mdash; intro playing</div>
+    <button class="btn primary big" onclick="skipIntro()">GO TO THE MUSIC</button>
+    <div class="lockdown-hint">The intro theme loops under the host until this (or any panel button):<br>then the wheel or "Let's Play" and the first song.</div>
+  </section>
+
   <!-- Connection health (2026-10-18, drivers/net_health_engine.py): amber =
        shaky, red = phones can't reach the game reliably. While red, the
        panels blink a warning sign and the next question waits; CONTINUE
@@ -376,36 +408,6 @@
     <div class="now-artist" id="np-artist"></div>
     <div class="now-tags" id="np-tags"></div>
     <div class="now-timer" id="autodj-remaining">--:--</div>
-  </section>
-
-  <!-- Dark-phase lockdown (2026-08-18): shown ONLY while show_phase ==
-       "dark" -- the deliberate silent, blank-panel pause entered by
-       "Start Game"/a scheduled countdown reaching zero (see
-       show_engine.enter_dark()). No status, no lighting, nothing for the
-       audience to see yet -- the operator's phone mirrors that with a
-       single control. BEGIN INTRO calls the exact same
-       show_engine.begin_intro() the physical joystick's X- axis already
-       calls during this phase. -->
-  <section id="dark-lockdown" style="display:none">
-    <div class="lockdown-label">Show <span id="dark-show-name"></span> loaded &mdash; holding BLACK</div>
-    <button class="btn primary big" id="begin-intro-btn" onclick="beginIntro()">BEGIN</button>
-    <div class="lockdown-hint" id="begin-intro-hint">Starts the show. Any panel button does the same.</div>
-    <button class="btn big" style="margin-top:10px" onclick="backToMenu()">BACK TO SHOW MENU</button>
-  </section>
-
-  <!-- Show-start lockdown (2026-08-18): shown ONLY while show_phase ==
-       "intro" (see refreshGamepadStatus() below). The deck is silent
-       through the whole intro and ShowStart.mp3/the LED choreography own
-       the moment -- every other control on this page either does nothing
-       useful right now or actively conflicts with that handoff. PLAY
-       TRACK calls the exact same show_engine.skip_intro() the physical
-       joystick's X- axis already calls (inputs/gamepad.py) -- it's the
-       one and only correct way to end the intro, so it's the one and
-       only thing offered here. -->
-  <section id="intro-lockdown" style="display:none">
-    <div class="lockdown-label">Show is starting &mdash; intro playing</div>
-    <button class="btn primary big" onclick="skipIntro()">GO TO THE MUSIC</button>
-    <div class="lockdown-hint">The intro theme loops under the host until this (or any panel button):<br>then the wheel or "Let's Play" and the first song.</div>
   </section>
 
   <!-- Full panel: only rendered once show_phase == "live" (see
