@@ -2101,11 +2101,13 @@ async function roundsRefresh() {
   document.getElementById('rounds-night').textContent = d.night.length
     ? 'Night: ' + d.night.map(n => `${n.name} ${n.night}`).join(' · ') : '';
 }
-let _soloTeamsKey = '', _soloRoundGame = '';
+let _soloTeamsKey = '', _soloRoundGame = '', _soloTeams = [];
 async function soloRefresh() {
   const d = await api('/api/solo/status');
   if (!d || !d.ok) return;
-  document.getElementById('solo-stakes').textContent = `(win +${d.stakes} / lose -${d.stakes} night points)`;
+  document.getElementById('solo-stakes').textContent =
+    `(Simon: ±${d.stakes} · Cliffhanger: enough to win the night, the same off if lost)`;
+  _soloTeams = d.teams || [];
   const teamSel = document.getElementById('solo-team');
   const key = JSON.stringify(d.teams.map(t => [t.player_id, t.name, t.night]));
   if (key !== _soloTeamsKey && document.activeElement !== teamSel) {
@@ -2183,7 +2185,9 @@ async function soloStart() {
   if (!pid) { alert('Pick the team the player is representing.'); return; }
   const sel = document.getElementById('solo-team');
   const team = sel.options[sel.selectedIndex].text;
-  if (!confirm(`${team} plays ${document.getElementById('solo-game').selectedOptions[0].text} -- win +1500, lose -1500. Start?`)) return;
+  const t = _soloTeams.find(x => x.player_id === pid) || {};
+  const amt = game === 'cliffhanger' ? (t.cliff_stakes || 0) : 1500;
+  if (!confirm(`${team} plays ${document.getElementById('solo-game').selectedOptions[0].text} -- win +${amt}, lose -${amt} (not below 0). Start?`)) return;
   const r = await api('/api/solo/start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
                                           body: JSON.stringify({ player_id: pid, challenge: game }) });
   if (r && !r.ok) alert(r.message || 'Could not start the challenge.');

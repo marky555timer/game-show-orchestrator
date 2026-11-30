@@ -1915,6 +1915,12 @@ WHM_INTRO_MUSIC_BACK_SECONDS = 1.0
 ROUND_END_BEFORE_SONG_END_SECONDS = 25
 # Solo challenges (drivers/solo_challenge.py): all or nothing on the team's night score (floored at 0).
 SOLO_STAKES = 1500
+# Cliffhanger's stakes (2026-11-29, operator): a win is worth ENOUGH TO WIN THE NIGHT -- the gap to the
+# best other team's night score plus one, rounded up to CLIFF_STAKES_ROUND_TO, at least CLIFF_STAKES_MIN
+# (a team already in the lead) -- and a loss takes the same amount off, down to zero. Set when the
+# challenge starts.
+CLIFF_STAKES_ROUND_TO = 100
+CLIFF_STAKES_MIN = 100
 SOLO_SIMON_WIN_ROUNDS = 10      # Simon challenge: clear this many rounds to win
 SOLO_RESULT_SECONDS = 10.0      # the result stays on the LEDs / phones this long
 # Cliffhanger (drivers/cliffhanger_engine.py, TV art in graphics/rig_view.py::_draw_cliff)

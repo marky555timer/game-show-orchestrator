@@ -123,14 +123,15 @@ function renderPregame(p) {
   document.getElementById('vol').textContent = p.faded
     ? `Music at ${p.volume}% (was ${p.volume_before}%)` : `Music at ${p.volume}%`;
   const sel = document.getElementById('team');
-  const key = p.id + '|' + JSON.stringify(p.teams.map(t => [t.player_id, t.name, t.night]));
+  const key = p.id + '|' + JSON.stringify(p.teams.map(t => [t.player_id, t.name, t.night, t.stakes]));
   if (key !== teamsKey && document.activeElement !== sel) {
     const keep = p.id === preId ? sel.value : '';     // a new pregame: back to the lowest score
     teamsKey = key;
     sel.textContent = '';
     p.teams.forEach(t => {
       const o = document.createElement('option');
-      o.value = t.player_id; o.textContent = `${t.name} — ${t.night} pts`;
+      o.value = t.player_id;
+      o.textContent = `${t.name} — ${t.night} pts` + (t.stakes ? ` (plays for ±${t.stakes})` : '');
       sel.append(o);
     });
     if (!p.teams.length) {

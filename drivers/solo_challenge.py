@@ -1,8 +1,9 @@
 """drivers/solo_challenge.py
 Solo challenges (2026-11-20, docs/rounds_design.md build step 4).
 
-One player takes over the device for their team. ALL OR NOTHING: win = +SOLO_STAKES to the team's
-NIGHT score, lose = -SOLO_STAKES (the night score never goes below 0). The host picks the team and
+One player takes over the device for their team. ALL OR NOTHING: win = +stakes to the team's
+NIGHT score, lose = -stakes (the night score never goes below 0). Stakes: SOLO_STAKES, except
+Cliffhanger, which plays for enough to win the night (stakes_for(), 2026-11-29). The host picks the team and
 the challenge on the admin page (Rounds card -> Solo challenge) and starts it; phones show
 "<Team> is taking the challenge!" and then the result.
 
@@ -32,7 +33,24 @@ CHALLENGES = {
 
 # phase: "" (idle) | "playing" | "result"
 _s = {"phase": "", "challenge": "", "player_id": "", "team": "", "result": "", "delta": 0,
-      "started_at": 0.0, "result_until": 0.0, "won": False, "detail": ""}
+      "started_at": 0.0, "result_until": 0.0, "won": False, "detail": "", "stakes": config.SOLO_STAKES}
+
+
+def night_score(pid):
+    p = state.quiz_players.get(pid) or {}
+    return int(state.show_cumulative_scores.get(pid, 0)) + int(p.get("score", 0))
+
+
+def stakes_for(challenge, player_id):
+    """What the challenge is played for. Cliffhanger (2026-11-29): enough to win the night -- the gap to
+    the best other team's night score plus one, rounded up to config.CLIFF_STAKES_ROUND_TO, at least
+    config.CLIFF_STAKES_MIN; a loss takes the same off (down to zero). Others: config.SOLO_STAKES."""
+    if challenge != "cliffhanger":
+        return config.SOLO_STAKES
+    best_other = max((night_score(pid) for pid in state.quiz_players if pid != player_id), default=0)
+    gap = best_other - night_score(player_id) + 1
+    step = max(1, int(config.CLIFF_STAKES_ROUND_TO))
+    return max(int(config.CLIFF_STAKES_MIN), -(-gap // step) * step)
 
 
 def active():
@@ -74,9 +92,10 @@ def start(challenge, player_id):
     if why:
         return False, why
     team = _team_name(player_id)
+    stakes = stakes_for(challenge, player_id)
     _s.update(phase="playing", challenge=challenge, player_id=player_id, team=team, result="", delta=0,
-              started_at=time.time(), result_until=0.0, won=False, detail="")
-    print(f"[SOLO] {team} takes the {spec['name']} challenge for +/-{config.SOLO_STAKES}.")
+              started_at=time.time(), result_until=0.0, won=False, detail="", stakes=stakes)
+    print(f"[SOLO] {team} takes the {spec['name']} challenge for +/-{stakes} (night score {night_score(player_id)}).")
     if challenge == "simon":
         from drivers import simon_engine
         state.trivia_confirm_active = False
@@ -88,7 +107,7 @@ def start(challenge, player_id):
             _s["phase"] = ""
             return False, why
     state.set_message(f"{team.upper()} TAKES THE CHALLENGE!", 3.0)
-    return True, f"{team} is playing {spec['name']} for {config.SOLO_STAKES} points."
+    return True, f"{team} is playing {spec['name']} for {stakes} points."
 
 
 def cancel():
@@ -121,7 +140,7 @@ def apply_stakes(player_id, delta):
 def _finish(won, detail=""):
     if not playing():
         return
-    delta = apply_stakes(_s["player_id"], config.SOLO_STAKES if won else -config.SOLO_STAKES)
+    delta = apply_stakes(_s["player_id"], _s["stakes"] if won else -_s["stakes"])
     _s.update(phase="result", won=won, delta=delta, detail=detail, result="win" if won else "lose",
               result_until=time.time() + config.SOLO_RESULT_SECONDS)
     team = _s["team"]
@@ -132,7 +151,7 @@ def _finish(won, detail=""):
             play_processed_sound(load_sound(config.resource_path("audio", "sound_effects", "bigWin.wav")), volume=1.0)
         except Exception as e:
             print(f"[SOLO] bigWin.wav failed: {e}")
-        state.set_message(f"{team.upper()} WINS {config.SOLO_STAKES}!", config.SOLO_RESULT_SECONDS)
+        state.set_message(f"{team.upper()} WINS {_s['stakes']}!", config.SOLO_RESULT_SECONDS)
     else:
         state.set_message(f"{team.upper()} LOSES {abs(delta)}", config.SOLO_RESULT_SECONDS)
     from drivers import round_engine
@@ -195,7 +214,7 @@ def public_view():
         return None
     spec = CHALLENGES.get(_s["challenge"]) or {}
     return {"phase": _s["phase"], "challenge": spec.get("name", _s["challenge"]), "rule": spec.get("rule", ""),
-            "team": _s["team"], "player_id": _s["player_id"], "stakes": config.SOLO_STAKES,
+            "team": _s["team"], "player_id": _s["player_id"], "stakes": _s["stakes"],
             "result": _s["result"], "delta": _s["delta"], "detail": _s["detail"],
             "round": max(0, state.simon_round - 1) if _s["challenge"] == "simon" and _s["phase"] == "playing" else None,
             "progress": _progress()}
@@ -211,7 +230,8 @@ def _progress():
 def status():
     """Admin page."""
     teams = sorted(({"player_id": pid, "name": _team_name(pid),
-                     "night": state.show_cumulative_scores.get(pid, 0) + p.get("score", 0)}
+                     "night": state.show_cumulative_scores.get(pid, 0) + p.get("score", 0),
+                     "cliff_stakes": stakes_for("cliffhanger", pid)}
                     for pid, p in state.quiz_players.items() if not p.get("idle")), key=lambda t: t["name"].lower())
     from drivers import cliffhanger_engine
     return {"ok": True, "view": public_view(), "can_start": _idle_reason() is None, "why_not": _idle_reason(),

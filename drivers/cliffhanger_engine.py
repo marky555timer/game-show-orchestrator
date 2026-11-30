@@ -497,8 +497,10 @@ def pregame_raise():
 
 def pregame_teams():
     """Tonight's teams, lowest night score first (the default pick is the first)."""
+    from drivers import solo_challenge
     rows = [{"player_id": pid, "name": p.get("name") or p.get("initials") or "???",
-             "night": int(state.show_cumulative_scores.get(pid, 0)) + int(p.get("score", 0))}
+             "night": int(state.show_cumulative_scores.get(pid, 0)) + int(p.get("score", 0)),
+             "stakes": solo_challenge.stakes_for("cliffhanger", pid)}     # what they'd play for
             for pid, p in state.quiz_players.items() if not p.get("idle")]
     rows.sort(key=lambda r: (r["night"], r["name"].lower()))
     return rows
