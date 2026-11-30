@@ -24,6 +24,9 @@
   .btn { padding: 10px 14px; border-radius: 8px; border: 1px solid #333; background: #202024; color: #f2f2f2; font-size: .9rem; }
   .btn.primary { background: #ff3b30; border-color: #ff3b30; color: #fff; font-weight: 700; }
   .btn.big { padding: 16px; font-size: 1.05rem; width: 100%; text-align: center; }
+  .page-head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .page-head h1 { margin: 8px 0 0; white-space: nowrap; }
+  .page-head #listen-slot { min-width: 0; max-width: 270px; }
   .nav-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; position: relative; }
   .hamburger-btn {
     background: none; border: 1px solid #333; border-radius: 8px; color: #f2f2f2;
@@ -56,6 +59,10 @@
 </style>
 </head>
 <body>
+  <!-- Layout 2026-11-30 (operator's mock-up): title left, audio stream tick box top right, then the show
+       with its length, and START GAME under it. -->
+  <div class="page-head">
+  <div>
   <div class="nav-bar">
     <button class="hamburger-btn" onclick="toggleNavMenu()">&#9776;</button>
     <div class="nav-menu" id="nav-menu">
@@ -69,17 +76,18 @@
     </div>
   </div>
   <h1>Show Setup</h1>
-  <section>
-    <button class="btn primary big" onclick="startGameNow()">START GAME</button>
-    <div id="listen-slot" style="margin-top:10px"></div>
-  </section>
+  </div>
+  <div id="listen-slot"></div>
+  </div>
 
   <section>
-    <h2>Show</h2>
+    <h2 style="margin-top:0">Show</h2>
     <select id="show-select" onchange="onShowSelect()" style="width:100%;padding:10px;background:#111;color:#f2f2f2;border:1px solid #333;border-radius:8px;font-size:1rem"></select>
     <div id="show-summary" style="color:#999;font-size:.8rem;margin-top:6px"></div>
     <!-- Show length (2026-11-25): estimate stamped on every save (drivers/show_estimate.py) + self-test results -->
     <div id="show-est" style="margin-top:10px"></div>
+    <button class="btn primary big" style="margin-top:14px" onclick="startGameNow()">START GAME</button>
+    <div id="show-est-note" style="color:#666;font-size:.72rem;margin-top:6px"></div>
     <div style="font-size:.8rem;margin-top:8px"><a href="/designer" style="color:#6cb4ff">Open the Show Designer</a> to edit playlists, intro, questions and decades.</div>
     <!-- Self test (2026-11-23): drivers/selftest_engine.py -- folded away (2026-11-25) -->
     <details id="st-box" style="margin-top:12px;border:1px solid #2a2a2e;border-radius:8px;padding:6px 10px">
@@ -205,6 +213,8 @@ function renderShowEst() {
   const name = document.getElementById('show-select').value;
   const sh = _shows.find((x) => x.name === name);
   const by = sh && sh.est && sh.est.by_linger;
+  const note = document.getElementById('show-est-note');
+  note.textContent = '';
   if (!sh || !by) { el.innerHTML = ''; return; }
   if (!(sh.items || []).some((i) => i.type === 'song')) {
     el.innerHTML = '<div style="color:#888;font-size:.8rem">Show length: add songs and rounds in the Show Designer and save to get an estimate.</div>';
@@ -221,9 +231,9 @@ function renderShowEst() {
     rows.map(([lab, l, bold]) => {
       const e = _estAt(by, l), t = _tested(name, l);
       return `<tr><td ${td}>${lab}</td><td ${tn}>${bold ? `<b style="color:#ffcc00;font-size:1rem">${clock(e)}</b>` : clock(e)}</td><td ${tn}>${fmt(t)}</td></tr>`;
-    }).join('') + '</table>' +
-    `<div style="color:#666;font-size:.72rem;margin-top:3px">Estimate worked out when the show was saved, from its songs and rounds (10 teams). ` +
-    `A small or slow crowd: about a quarter longer.</div>`;
+    }).join('') + '</table>';
+  note.textContent = 'Estimate worked out when the show was saved, from its songs and rounds (10 teams). ' +
+    'A small or slow crowd: about a quarter longer.';
 }
 function onShowSelect() {
   const name = document.getElementById('show-select').value;
