@@ -189,7 +189,8 @@ def _ff_question():
     q = state.medley_q
     if q is not None and medley_game.enabled() and now < q["deadline"]:
         return {"qid": q["qid"], "idx": q["idx"], "shown": q["shown"], "real": q["real"],
-                "is_true": q["is_true"], "answers": dict(q["answers"]), "open": True}
+                "is_true": q["is_true"], "answers": dict(q["answers"]), "open": True,
+                "left": max(0.0, q["deadline"] - now), "total": max(0.1, q["deadline"] - q["started"])}
     rv = state.medley_reveal
     if rv is not None and now < rv["until"]:
         return {"qid": rv["qid"], "idx": None, "shown": rv["shown"], "real": rv["real"],
@@ -203,16 +204,19 @@ def _question_progress():
     this song's remaining questions plus TRACK_QUESTIONS_PER_TRACK for each song still to come -- an
     estimate ("about"). Price and Fastest Finger rounds count exactly."""
     from drivers import round_engine
-    out = {"song_n": 0, "song_of": 0, "round_left": None, "round_approx": False}
+    out = {"song_n": 0, "song_of": 0, "round_left": None, "round_approx": False, "round_n": 0, "round_of": 0}
     rt = state.round_type
     if rt == "fastest_finger":
         tot = state.medley_count or state.round_song_limit
         if tot:
             out["round_left"] = max(0, tot - max(1, state.medley_pos))
+            out["round_n"], out["round_of"] = min(tot, max(1, state.medley_pos)), tot
         return out
     if state.factoid_category == "price_game" or rt == "wait_how_much":
         if state.round_song_limit:
             out["round_left"] = max(0, state.round_song_limit - max(1, state.round_special_count))
+            out["round_n"] = min(state.round_song_limit, max(1, state.round_special_count))
+            out["round_of"] = state.round_song_limit
         return out
     queued = len(state.track_question_queue or [])
     n = state.autoadv_questions_asked if state.autoadv_track_key == state.factoid_track_key else 0
@@ -494,6 +498,7 @@ if app is not None:
                     "kind": "ff", "label": label,
                     "question": f"This is {ff['shown']}", "choices": ["TRUE", "FALSE"],
                     "all_right": all_right, "locked": n_in, "teams": len(teams), "reveal": reveal,
+                    "left_s": round(ff.get("left", 0.0), 1), "total_s": round(ff.get("total", 0.0), 1), "info": "",
                     "answer": (("TRUE" if ff["is_true"] else "FALSE") if reveal else ""),
                     "correction": (("" if ff["is_true"] else f"It's {ff['real']}.") if reveal else "")}
         just_graded = state.quiz_locked and (now - state.quiz_graded_at) < config.QUIZ_TF_CORRECTION_HOLD_SECONDS
@@ -512,6 +517,8 @@ if app is not None:
                 "progress": _question_progress(),
                 "all_right": all_right,
                 "locked": locked, "teams": len(teams), "reveal": reveal,
+                "left_s": (0.0 if state.quiz_locked else round(max(0.0, state.round_deadline_at - now), 1)),
+                "total_s": state.round_timeout_seconds, "info": _reveal_info(reveal),
                 "answer": (ch[ci] if reveal and 0 <= ci < len(ch) else ""),
                 "correction": _reveal_correction() if reveal else ""}
 
@@ -958,6 +965,15 @@ if app is not None:
                 "streak": player.get("streak", 0),
             })
         return roster
+
+    def _reveal_info(reveal):
+        """The question's longer story, for the host only, once the answer shows. Not the "Who is this?" or
+        price questions, whose "full" is empty or just repeats the question."""
+        if not reveal or state.factoid_category in ("identify_band", "price_game"):
+            return ""
+        info = (state.factoid_info or "").strip()
+        return "" if info.lower() in (state.factoid_question.strip().lower(),
+                                      (state.factoid_correction or "").strip().lower()) else info
 
     def _reveal_correction():
         """The explanation shown with the answer: the song itself for the

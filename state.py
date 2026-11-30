@@ -73,6 +73,9 @@ class State:
         # the room what's actually true instead of just "FALSE". Empty for
         # every other question shape (multiple_choice, price game, etc.).
         self.factoid_correction = ""
+        # The ACTIVE question's longer story ("full"), for the host's remote (2026-11-30).
+        # factoid_full is only the prefetch preview of the song's first question.
+        self.factoid_info = ""
         # Category tag of the CURRENTLY active question (e.g.
         # "identify_band", "era", "true_false") -- lets grading logic key
         # off question type without depending on other state that can have

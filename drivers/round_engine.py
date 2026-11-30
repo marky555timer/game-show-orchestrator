@@ -219,6 +219,7 @@ def begin_round():
         _prog["idx"], _prog["began"] = state.round_index, time.time()
         if state.round_index == 0:
             _prog["done"] = {}
+            _prog["show_began"] = _prog["began"]
     state.round_start_transition = state.transition_count
     state.round_wheel_pending = bool(spec.get("wheel")) and rtype == "trivia"
     _apply_decade(spec)
@@ -682,7 +683,7 @@ def status():
 # the show's estimated finish. Rounds already played tonight are the best guide for the ones to come
 # (a small or slow crowd makes trivia rounds longer); before that, the self test's numbers
 # (show_library.preview_estimates). A trivia round in progress is projected from the leader's pace.
-_prog = {"idx": None, "began": 0.0, "done": {}}
+_prog = {"idx": None, "began": 0.0, "done": {}, "show_began": 0.0}
 _TYPE_LABEL = {"trivia": "Trivia", "wait_how_much": "Wait, how much?", "fastest_finger": "Fastest Finger",
                "simon": "Tipsy Simon", "cliffhanger": "Cliffhanger", "solo_challenge": "Solo challenge"}
 
@@ -762,12 +763,28 @@ def progress(now=None):
             basis = "questions so far"
         elif state.medley_active and state.medley_count:
             cur_left = max(15.0, est - el)
+    # Remote's progress bars (2026-11-30): time already spent on the part in hand and on the whole show.
+    if phase == "intro":
+        part_el = 0.0
+    elif in_break:
+        part_el = max(0.0, inter - cur_left)
+    else:
+        part_el = max(0.0, now - _prog["began"]) if _prog["began"] else 0.0
+    if phase == "intro":
+        show_el = 0.0
+    elif _prog["show_began"]:
+        show_el = max(0.0, now - _prog["show_began"])
+    else:                            # app restarted mid-show: what the finished rounds should have taken
+        show_el = part_el + sum(_estimate(_kind(_spec_for(j)), _spec_for(j))[0] + inter for j in range(idx))
+    marks = []                       # seconds from now at which each later round starts
     total = cur_left
     first_future = idx + 1
     if in_break:
+        marks.append(total)
         total += est                 # the round after this break
     for j in range(first_future, len(rounds)):
         sp = _spec_for(j)
+        marks.append(total + inter)
         total += inter + _estimate(_kind(sp), sp)[0]
     if not in_break and phase == "live" and idx < len(rounds) - 1:
         pass                         # (the break after this round is counted with the next round above)
@@ -777,6 +794,7 @@ def progress(now=None):
         "name": str(spec.get("name") or f"Round {idx + 1}"),     # (during a break: the coming round)
         "in_break": in_break, "rounds_left": len(rounds) - (idx + 1),
         "round_left_s": round(cur_left), "show_left_s": round(total), "finish_at": now + total,
+        "part_elapsed_s": round(part_el), "show_elapsed_s": round(show_el), "marks_s": [round(m) for m in marks],
         "basis": basis, "category": _round_category(spec, in_break),
     })
     return out

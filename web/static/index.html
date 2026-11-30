@@ -17,7 +17,7 @@
   /* Computer (2026-11-30): keep the remote at phone width, centred. pointer:fine leaves a phone held
      sideways at its full width; the TV and Cliffhanger overlays are position:fixed and stay full-window. */
   @media (min-width: 600px) and (pointer: fine) { body { max-width: 460px; margin: 0 auto; } }
-  h1 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .08em; color: #ff3b30; margin: 0 0 16px; }
+  h1 { font-size: 1rem; text-transform: uppercase; letter-spacing: .02em; color: #ff3b30; margin: 0 0 16px; }
   h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: #999; margin: 24px 0 8px; }
   section { background: #17171a; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -28,6 +28,27 @@
   .now-tags .flag-explicit { color: #ff8080; }
   .now-tags .flag-slowdance { color: #7ecbff; }
   .now-timer { font-size: 1.4rem; font-variant-numeric: tabular-nums; margin-top: 10px; }
+  /* Progress bars + question box at the top (2026-11-30) */
+  #bars { margin-bottom: 12px; }
+  .pbar { display: grid; grid-template-columns: minmax(0,1fr) 46%; gap: 10px; align-items: center; min-height: 36px; margin-bottom: 4px; }
+  .pbar .track { position: relative; height: 18px; border: 1px solid #555; border-radius: 4px; background: #141417; overflow: hidden; }
+  .pbar .fill { height: 100%; width: 0; transition: width 1s linear; background: #c99a00; }
+  #pb-round .fill { background: #2f9e58; }
+  #pb-round.brk .fill { background: #7a5cc4; }
+  .pbar .marks i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #777; }
+  .pbar .segs { display: flex; gap: 2px; height: 100%; }
+  .pbar .seg { flex: 1; min-width: 0; background: #26262b; }
+  .pbar .seg i { display: block; height: 100%; width: 0; transition: width 1.5s linear; }
+  .pbar .lab { font-size: .85rem; line-height: 1.25; color: #ccc; min-width: 0; overflow-wrap: anywhere; }
+  .pbar .lab b { color: #f2f2f2; }
+  .pbar .lab div { font-size: .78rem; color: #999; }
+  .pbar .lab .fin { color: #ffd400; } .pbar .lab .cat { color: #9cc9ff; }
+  #q-panel { padding: 8px; }
+  #lb-q { padding: 8px 10px; border-radius: 8px; background: #1d2533; border-left: 4px solid #4a90e2; }
+  #lb-q.past { opacity: .8; border-left-color: #555; }
+  #lb-q .q-tag { font-size: .7rem; color: #8fb3e8; text-transform: uppercase; letter-spacing: .06em; }
+  #lb-q .q-info { margin: 8px 0 2px; padding: 8px 10px; border-radius: 6px; background: #0b0b0d; font-size: .88rem; line-height: 1.35; color: #f2f2f2; }
+  #lb-next { padding: 8px 10px 4px; font-size: .88rem; color: #ccc; line-height: 1.4; }
   .question { font-size: 1.05rem; margin-bottom: 10px; }
   .choice { width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px; border-radius: 8px;
             border: 1px solid #333; background: #202024; color: #f2f2f2; font-size: .95rem; }
@@ -262,14 +283,23 @@
     <button class="btn" style="margin-top:10px; display:none" id="net-continue-btn" onclick="netContinue()">CONTINUE ANYWAY</button>
   </div>
 
-  <!-- Leaderboard (2026-11-24): the host's first information, every team. Took the backup-Pi failover
-       panel's place (it is still on the Setup page, where it's needed after a restart). -->
-  <section id="lb-panel">
-    <h2 style="display:flex;justify-content:space-between;align-items:baseline">Leaderboard <span id="lb-sub" style="font-size:.75rem;color:#888;font-weight:400"></span></h2>
-    <div id="lb-q" style="display:none;margin:-2px 0 8px;padding:8px 10px;border-radius:8px;background:#1d2533;border-left:4px solid #4a90e2"></div>
-    <div id="lb-prog" style="display:none;margin:-2px 0 8px;padding:6px 10px;border-radius:8px;background:#202024;font-size:.85rem;color:#ccc;line-height:1.45"></div>
+  <!-- Top area (2026-11-30, operator's sketch): three progress bars, then the question, its answer and
+       story, and what is next -- the leaderboard follows in its own box. -->
+  <div id="bars" style="display:none">
+    <div class="pbar" id="pb-show"><div class="track"><div class="fill"></div><div class="marks"></div></div><div class="lab"></div></div>
+    <div class="pbar" id="pb-round"><div class="track"><div class="fill"></div></div><div class="lab"></div></div>
+    <div class="pbar" id="pb-q" style="display:none"><div class="track"><div class="segs"></div></div><div class="lab"></div></div>
+  </div>
+  <section id="q-panel" style="display:none">
+    <div id="lb-q" style="display:none"></div>
     <!-- Up next (2026-11-28, was the "Upcoming Question (Host Preview)" block lower down) -->
-    <div id="lb-next" style="display:none;margin:-2px 0 8px;padding:6px 10px;border-radius:8px;background:#202024;font-size:.85rem;color:#ccc;line-height:1.4"></div>
+    <div id="lb-next" style="display:none"></div>
+  </section>
+
+  <!-- Leaderboard (2026-11-24): every team. Took the backup-Pi failover panel's place (it is still on
+       the Setup page, where it's needed after a restart). -->
+  <section id="lb-panel">
+    <h2 style="display:flex;justify-content:space-between;align-items:baseline;margin-top:0">Leaderboard <span id="lb-sub" style="font-size:.75rem;color:#888;font-weight:400"></span></h2>
     <div id="lb-rows"><div style="color:#777">No teams yet.</div></div>
     <!-- Bots (2026-11-25): drivers/bot_engine.py -->
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
@@ -309,26 +339,57 @@
       _lbQ = Object.assign(_lbQ, d, keep);
       if (d.all_right && _allRightShown !== d.round_id) { _allRightShown = d.round_id; allRight(); }
     }
+    qBar(d);
     if (!_lbQ) { el.style.display = 'none'; return; }
     const q = _lbQ, live = d.active;
     el.style.display = '';
-    el.style.opacity = live ? '1' : '.55';
-    el.innerHTML = `<div style="font-size:.7rem;color:#8fb3e8;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between">` +
-        `<span>${live ? (q.label || 'Question now') : 'Last question'}</span>${live ? `<span>${q.locked}/${q.teams} answered</span>` : ''}</div>` +
-      (live ? lbProgLine(q.progress) : '') +
-      `<div style="font-size:1rem;font-weight:600;margin:3px 0">${esc(q.question)}</div>` +
-      `<div style="font-size:.8rem;color:#aaa">${(q.choices || []).map(esc).join(' &middot; ')}</div>` +
-      (q.answer ? `<div style="margin-top:5px;font-size:.95rem;color:#4cd964;font-weight:700">&#10003; ${esc(q.answer)}</div>` +
-        (q.correction ? `<div style="font-size:.8rem;color:#bbb">${esc(q.correction)}</div>` : '') : '');
+    el.classList.toggle('past', !live);
+    qPanelShow();
+    const html = (live ? '' : '<div class="q-tag">Last question</div>') +
+      `<div style="font-size:1rem;font-weight:600">${esc(q.question)}</div>` +
+      `<div style="font-size:.8rem;color:#aaa;margin-top:2px">${(q.choices || []).map(esc).join(' &middot; ')}</div>` +
+      (q.answer ? `<div style="margin-top:5px;font-size:1rem;color:#4cd964;font-weight:700">&#10003; ${esc(q.answer)}</div>` +
+        (q.correction ? `<div style="font-size:.85rem;color:#ccc">${esc(q.correction)}</div>` : '') +
+        (q.info ? `<div class="q-info">${esc(q.info)}</div>` : '') : '');
+    if (el._html !== html) { el._html = html; el.innerHTML = html; }
   }
-  // Question progress in the blue box (2026-11-26): "Question 2 of 3 this song · about 8 left this round".
-  function lbProgLine(p) {
-    if (!p) return '';
-    const bits = [];
-    if (p.song_of) bits.push(`Question <b>${p.song_n}</b> of ${p.song_of} this song`);
-    if (p.round_left != null) bits.push(p.round_left === 0 ? 'last one this round'
-      : `${p.round_approx ? 'about ' : ''}<b>${p.round_left}</b> more this round`);
-    return bits.length ? `<div style="font-size:.8rem;color:#cfe0ff;margin-top:3px">${bits.join(' &middot; ')}</div>` : '';
+  function qPanelShow() {        // the box goes away when there is no question and nothing next
+    document.getElementById('q-panel').style.display =
+      ['lb-q', 'lb-next'].some((id) => document.getElementById(id).style.display !== 'none') ? '' : 'none';
+  }
+  const _pb = (id, sel) => document.querySelector('#' + id + ' ' + sel);
+  function barSet(id, done, left, html) {
+    const f = done + left > 0 ? Math.min(1, Math.max(0, done / (done + left))) : 0;
+    _pb(id, '.fill').style.width = (f * 100).toFixed(1) + '%';
+    _pb(id, '.lab').innerHTML = html;
+  }
+  // Question bar: one piece per question (of this song; of the round in Price and Fastest Finger). Pieces
+  // behind are full, the one being asked fills as its answer time runs (red for the last 5 s); green once
+  // every team is in.
+  let _qBarN = -1, _qBarLast = null;
+  function qBar(d) {
+    if (d.active) _qBarLast = d;
+    const q = d.active ? d : _qBarLast;
+    document.getElementById('pb-q').style.display = q ? '' : 'none';
+    if (!q) return;
+    const p = q.progress || {};
+    const n = p.song_of ? p.song_n : (p.round_of ? p.round_n : 1), of = p.song_of || p.round_of || 1;
+    const segs = _pb('pb-q', '.segs');
+    if (_qBarN !== of) { _qBarN = of; segs.innerHTML = '<div class="seg"><i></i></div>'.repeat(of); }
+    const allIn = q.teams > 0 && q.locked >= q.teams;
+    [...segs.children].forEach((s, i) => {
+      const cur = i === n - 1, now = d.active && cur && !q.reveal;
+      const f = i < n - 1 || (cur && !now) ? 1 : (now && q.total_s ? 1 - q.left_s / q.total_s : 0);
+      s.firstChild.style.width = (Math.min(1, Math.max(0, f)) * 100).toFixed(1) + '%';
+      s.firstChild.style.background = now ? (q.left_s > 0 && q.left_s <= 5 ? '#ff453a' : '#4a90e2')
+        : (cur && d.active && allIn ? '#34c759' : '#3a6ea8');
+    });
+    const left = p.round_left == null ? '' : p.round_left === 0 ? 'last of the round'
+      : `${p.round_approx ? 'about ' : ''}${p.round_left} more to go`;
+    const secs = d.active && !q.reveal && q.left_s > 0 ? `<b>${Math.ceil(q.left_s)} s</b>` : '';
+    _pb('pb-q', '.lab').innerHTML = `<b>Question${of > 1 ? ` ${n}/${of}` : ''}</b>` +
+      (d.active ? ` &middot; ${q.locked}/${q.teams} in` : '') +
+      (secs || left ? `<div>${[secs, left].filter(Boolean).join(' &middot; ')}</div>` : '');
   }
   // Everyone got it right (2026-11-26): the page background flashes green three times, quickly, and a
   // bold banner says so for a few seconds.
@@ -383,19 +444,23 @@
   async function progRefresh() {
     let d;
     try { d = await (await fetch('/api/show/progress', {cache: 'no-store'})).json(); } catch (e) { return; }
-    const el = document.getElementById('lb-prog');
-    if (!d || !d.ok || !d.round) { el.style.display = 'none'; return; }
+    const el = document.getElementById('bars');
+    if (!d || !d.ok || !d.round) { el.style.display = 'none'; _qBarLast = null; return; }
+    const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const mins = (s) => s < 90 ? `${Math.max(0, Math.round(s))} s` : `${Math.round(s / 60)} min`;
     const fin = new Date(d.finish_at * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
-    const togo = d.rounds_left === 0 ? 'last round' : `${d.rounds_left} to go`;
-    const what = d.phase === 'intro' ? `Intro, then round ${d.round} of ${d.rounds}: <b>${d.type_label}</b>`
-      : d.in_break ? `Intermission &middot; next: round ${d.round} of ${d.rounds}, <b>${d.type_label}</b>`
-      : `Round <b>${d.round}</b> of ${d.rounds}: <b>${d.type_label}</b>`;
-    const cat = d.category ? ` &middot; category <b style="color:#9cc9ff">${d.category}</b>` : '';
-    el.innerHTML = `${what}${cat} &middot; ${togo}<br>` +
-      `${d.in_break ? 'Break ends in' : 'This round: about'} <b>${mins(d.round_left_s)}</b>${d.in_break ? '' : ' left'} &middot; ` +
-      `show ends about <b style="color:#ffd400">${fin}</b> (${mins(d.show_left_s)}) ` +
-      `<span style="color:#777;font-size:.75rem">from ${d.basis}</span>`;
+    const past = d.show_elapsed_s || 0, all = past + d.show_left_s;
+    barSet('pb-show', past, d.show_left_s, `<b>Show</b> &middot; ${mins(d.show_left_s)} left<div>ends about <b class="fin">${fin}</b></div>`);
+    _pb('pb-show', '.marks').innerHTML = (d.marks_s || []).map((m) =>
+      `<i style="left:${((past + m) / all * 100).toFixed(1)}%"></i>`).join('');
+    const about = `${esc(d.type_label)}${d.category ? ` &middot; <b class="cat">${esc(d.category)}</b>` : ''}`;
+    const rn = `${d.round}/${d.rounds}`;
+    barSet('pb-round', d.part_elapsed_s || 0, d.round_left_s,
+      d.phase === 'intro' ? `<b>Intro</b> &middot; then round ${rn}<div>${about}</div>`
+      : d.in_break ? `<b>Break</b> &middot; ${mins(d.round_left_s)} left<div>next ${rn}: ${about}</div>`
+      : `<b>Round ${rn}</b> &middot; ${mins(d.round_left_s)} left<div>${about}</div>`);
+    document.getElementById('pb-round').classList.toggle('brk', !!d.in_break);
+    document.getElementById('pb-round').title = document.getElementById('pb-show').title = 'Times from ' + (d.basis || '');
     el.style.display = '';
   }
   lbRefresh(); setInterval(lbRefresh, 1000);
@@ -1408,13 +1473,14 @@ async function refreshHostPreview() {
   const d = await api('/api/host/preview');
   const el = document.getElementById('lb-next');
   if (!el) return;
-  if (!d || !d.available) { el.style.display = 'none'; return; }
+  if (!d || !d.available) { el.style.display = 'none'; qPanelShow(); return; }
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tag = [d.type, d.category].filter(Boolean).map(esc).join(' &middot; ');
   el.innerHTML = `<span style="font-size:.7rem;color:#999;text-transform:uppercase;letter-spacing:.06em">Up next${tag ? ' &middot; ' + tag : ''}</span><br>` +
     `${esc(d.prompt || d.headline || '')}` +
     (d.correct_answer ? ` <span style="color:#4cd964;font-weight:700">&rarr; ${esc(d.correct_answer)}</span>` : '');
   el.style.display = '';
+  qPanelShow();
 }
 
 // ------------------------------------------

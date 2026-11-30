@@ -353,6 +353,7 @@ def _apply_active_question(data, source):
     state.factoid_question_started_at = time.time()
     state.factoid_correct_index = data.get("correct_index", -1)
     state.factoid_correction = data.get("correction", "")
+    state.factoid_info = data.get("full", "") or ""
     # Category of the CURRENTLY active question -- lets grading logic
     # single out the mystery/identify question (category "identify_band",
     # see drivers/mystery_band_engine.py::_build_identify_question()) for
