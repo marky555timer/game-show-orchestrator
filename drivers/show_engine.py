@@ -296,6 +296,17 @@ def skip_intro():
     _move_on(time.time(), swell=True)
 
 
+def opening_stage():
+    """Where the opening is, for the remote's GO TO THE MUSIC button (2026-11-30):
+    "waiting" (theme looping under the host), "theme" (its swell), "wheel", "stab" or ""."""
+    if state.show_phase != "intro":
+        return ""
+    if state.show_intro_waiting:
+        return "waiting"
+    stage = (_seq or {}).get("stage", "")
+    return {"pre": "theme"}.get(stage, stage)
+
+
 def _move_on(now, swell):
     """Intro theme swells back up and fades; then the wheel, a stab, or the song."""
     global _intro_moved_on

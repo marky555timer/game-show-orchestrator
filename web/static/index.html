@@ -170,6 +170,13 @@
     color: #999; margin-bottom: 14px;
   }
   #dark-lockdown .btn.primary.big, #intro-lockdown .btn.primary.big { font-size: 1.4rem; padding: 28px 14px; }
+  /* The press shows at once (2026-11-30): a host listening to the stream hears the result seconds later */
+  #begin-intro-btn:active, #go-music-btn:active { transform: scale(.97); filter: brightness(1.3); }
+  #begin-intro-btn.sent, #go-music-btn.sent { background: #1f7a43; border-color: #3ba55c; opacity: 1; cursor: default; }
+  #begin-intro-btn.failed, #go-music-btn.failed { background: #b35c00; border-color: #ff9a3c; }
+  .btn .spin { display: inline-block; width: .8em; height: .8em; margin-right: .5em; vertical-align: -.08em; border: 3px solid rgba(255,255,255,.35);
+               border-top-color: #fff; border-radius: 50%; animation: btnspin .8s linear infinite; }
+  @keyframes btnspin { to { transform: rotate(360deg); } }
   #dark-lockdown .lockdown-hint, #intro-lockdown .lockdown-hint { font-size: .8rem; color: #777; margin-top: 14px; }
 
   /* Advanced/Show Configuration (2026-08-18): the rarely-touched, easy-to-
@@ -346,8 +353,8 @@
        only thing offered here. -->
   <section id="intro-lockdown" style="display:none">
     <div class="lockdown-label">Show is starting &mdash; intro playing</div>
-    <button class="btn primary big" onclick="skipIntro()">GO TO THE MUSIC</button>
-    <div class="lockdown-hint">The intro theme loops under the host until this (or any panel button):<br>then the wheel or "Let's Play" and the first song.</div>
+    <button class="btn primary big" id="go-music-btn" onclick="skipIntro()">GO TO THE MUSIC</button>
+    <div class="lockdown-hint" id="go-music-hint">The intro theme loops under the host until this (or any panel button):<br>then the wheel or "Let's Play" and the first song.</div>
   </section>
 
   <!-- Connection health (2026-10-18, drivers/net_health_engine.py): amber =
@@ -2214,9 +2221,53 @@ function sfxToggle() {
 // Show-start safety (2026-08-18): the one and only action available while
 // show_phase == "dark" -- see #dark-lockdown above. Calls the same
 // show_engine.begin_intro() the physical joystick's X- axis already calls.
-function beginIntro() {
-  api('/api/show/begin-intro', { method: 'POST' }).then(refreshGamepadStatus);
+// BEGIN / GO TO THE MUSIC answer the press at once, then follow what the machine is really doing
+// (opening_stage). A press that never reached it says so and can be pressed again (repeats are harmless).
+const _START_LABEL = {'begin-intro-btn': 'BEGIN', 'go-music-btn': 'GO TO THE MUSIC'};
+const _startSent = {};   // button id -> when it was pressed; a status fetched before the press must not undo it
+function _startBtn(id, cls, text) {
+  const b = document.getElementById(id), key = cls + '|' + text;
+  if (b.dataset.look === key) return;   // redrawing would restart the spinner
+  b.dataset.look = key;
+  b.classList.toggle('sent', cls === 'sent');
+  b.classList.toggle('failed', cls === 'failed');
+  b.disabled = cls === 'sent';
+  b.innerHTML = (cls === 'sent' ? '<span class="spin"></span>' : '') + text;
 }
+async function _startPress(id, path, text) {
+  const at = Date.now();
+  _startSent[id] = at;
+  _startBtn(id, 'sent', text);
+  // A dead connection can hang for a minute; give up on it sooner
+  const late = new Promise((r) => setTimeout(() => r(null), 8000));
+  const d = await Promise.race([api(path, { method: 'POST' }), late]);
+  if (_startSent[id] !== at) return;
+  if (!d || !d.ok) {
+    delete _startSent[id];
+    _startBtn(id, 'failed', 'DID NOT GO THROUGH &mdash; PRESS AGAIN');
+    return;
+  }
+  _startSent[id] = Date.now();
+  refreshGamepadStatus();
+}
+function startButtonsRender(d) {
+  const busy = (id) => _startSent[id] && Date.now() - _startSent[id] < 4000;
+  const failed = (id) => document.getElementById(id).classList.contains('failed');
+  if (d.show_phase !== 'dark' || (!busy('begin-intro-btn') && !failed('begin-intro-btn'))) {
+    if (d.show_phase !== 'dark') delete _startSent['begin-intro-btn'];
+    _startBtn('begin-intro-btn', '', _START_LABEL['begin-intro-btn']);
+  }
+  const go = 'go-music-btn', moving = d.show_phase === 'intro' && d.opening_stage && d.opening_stage !== 'waiting';
+  if (moving) {   // also when a panel button, or another remote, did it
+    const t = {theme: 'INTRO FINISHING', wheel: 'WHEEL SPINNING', stab: 'FIRST SONG COMING IN'}[d.opening_stage] || 'ON THE WAY';
+    _startBtn(go, 'sent', t);
+  } else if (d.show_phase !== 'intro' || (!busy(go) && !failed(go))) {
+    if (d.show_phase !== 'intro') delete _startSent[go];
+    _startBtn(go, '', _START_LABEL[go]);
+  }
+  document.getElementById('go-music-hint').style.visibility = document.getElementById(go).classList.contains('sent') ? 'hidden' : '';
+}
+function beginIntro() { _startPress('begin-intro-btn', '/api/show/begin-intro', 'STARTING'); }
 
 // Show-start safety (2026-08-18): the one and only action available while
 // show_phase == "intro" -- see #intro-lockdown above. Calls the same
@@ -2224,7 +2275,8 @@ function beginIntro() {
 // NOT the general transport/next route (which just moves the silent DJ
 // deck and does nothing useful mid-intro).
 function skipIntro() {
-  api('/api/show/skip-intro', { method: 'POST' }).then(refreshGamepadStatus);
+  _startPress('go-music-btn', '/api/show/skip-intro', 'GOING TO THE MUSIC');
+  document.getElementById('go-music-hint').style.visibility = 'hidden';
 }
 
 function stopShow() { document.getElementById('stop-modal').classList.add('open'); }
@@ -2496,6 +2548,7 @@ async function refreshGamepadStatus() {
   document.getElementById('dark-lockdown').style.display = (d.show_phase === 'dark') ? '' : 'none';
   document.getElementById('dark-show-name').textContent = d.show_selected || '';
   showSign(d.show_selected);
+  startButtonsRender(d);
   document.getElementById('intro-lockdown').style.display = (d.show_phase === 'intro') ? '' : 'none';
   document.getElementById('live-panel').style.display = (d.show_phase === 'live') ? '' : 'none';
 

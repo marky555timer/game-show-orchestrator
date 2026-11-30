@@ -3356,6 +3356,7 @@ if app is not None:
             "intermission_paused": state.intermission_paused,
             "intermission_remaining_seconds": win_sequence_engine.get_intermission_remaining_seconds(time.time()),
             "show_phase": state.show_phase,
+            "opening_stage": show_engine.opening_stage(),
             "show_selected": state.show_selected,
             "show_running": show_runner.running_name(),
             "show_mode": show_runner.mode(),
