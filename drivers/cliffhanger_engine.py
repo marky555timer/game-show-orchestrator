@@ -384,17 +384,22 @@ def view():
 
 
 def host_view():
-    """/cliff, the simple host page: the song's title and artist (for the host only), never its year."""
+    """/cliff, the simple host page: the song's title and artist (for the host only). Its year only once
+    the guess is in ("answer", 2026-12-01) -- kept up through the wait for the next START SONG."""
     if not active():
         return None
     play = _c.get("play", "")
     left = (max(0.0, config.CLIFF_PLAY_SECONDS - (time.time() - _c.get("play_at", 0.0)))
             if play == "playing" else None)
+    answer = None
+    if _c.get("history") and (_c["phase"] != "listen" or play == "ready"):
+        h = _c["history"][-1]
+        answer = {"song": h["song"], "title": h["title"], "guess": h["guess"], "year": h["year"], "off": h["off"]}
     return {"phase": _c["phase"], "song": _c.get("song", 0) + 1, "songs": config.CLIFF_SONGS,
             "total": _c.get("total", 0), "spaces": config.CLIFF_SPACES, "result": _c.get("result", ""),
             "title": _c.get("title", ""), "artist": _c.get("artist", ""),
             # START SONG / CUT SONG (2026-11-29): which button the page shows, and the seconds left
-            "play": play, "play_left": left}
+            "play": play, "play_left": left, "answer": answer}
 
 
 def admin_view():

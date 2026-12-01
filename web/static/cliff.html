@@ -6,7 +6,7 @@
 <title>Cliffhanger Host</title>
 <link rel="icon" type="image/png" href="/art/icon-48.png">
 <!-- Simple Cliffhanger host screen (drivers/cliffhanger_engine.py). Opened by the admin page's START
-     CHALLENGE. Only the year box, SUBMIT and BACK: it never shows the song or its year.
+     CHALLENGE. Only the year box, SUBMIT and BACK. The song's year shows only once the guess is in (2026-12-01).
      2026-11-22: a Cliffhanger ROUND opens this page on its PREGAME panel first -- FADE MUSIC / RAISE
      VOLUME, the team (lowest night score first) and BEGIN GAME -- which then turns into the guess screen. -->
 <style>
@@ -31,6 +31,10 @@
   #startsong:disabled, #cutsong:disabled { opacity: .5; cursor: default; }
   #song { text-align: center; font-size: 1.15rem; color: #8cdcff; min-height: 1.4em; }
   #song .artist { color: #aaa; }
+  /* The right year, once the guess is in */
+  #answer { text-align: center; padding: 10px; border-radius: 14px; background: #16161a; border: 2px solid #ffd228; color: #ccc; }
+  #answer .yr { font-size: 2.6rem; line-height: 1.1; font-weight: 800; color: #ffd228; }
+  #answer.exact { border-color: #34d058; } #answer.exact .yr { color: #34d058; }
   #msg { text-align: center; color: #ff8a80; min-height: 1.3em; }
   .hidden { display: none !important; }
   #pre { display: flex; flex-direction: column; gap: 14px; }
@@ -51,6 +55,7 @@
     h1 { font-size: 1rem; }
     #status { font-size: .95rem; min-height: 0; }
     #song { font-size: 1rem; min-height: 0; }
+    #answer { padding: 4px; font-size: .9rem; } #answer .yr { font-size: 1.8rem; }
     #year { font-size: 2.1rem; padding: 6px; border-radius: 10px; }
     button { font-size: 1.15rem; padding: 10px; border-radius: 10px; }
     #back { font-size: 1rem; padding: 8px; }
@@ -78,6 +83,7 @@
   <div id="op">
     <div id="status">Loading…</div>
     <div id="song"></div>
+    <div id="answer" class="hidden"></div>
     <button id="startsong" class="hidden" onclick="songButton('start-song')">START SONG</button>
     <button id="cutsong" class="hidden" onclick="songButton('cut-song')">CUT SONG</button>
     <input id="year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" autocomplete="off">
@@ -177,6 +183,7 @@ async function refresh() {
   if (!c) {
     st.textContent = 'No Cliffhanger running.';
     document.getElementById('song').textContent = '';
+    document.getElementById('answer').classList.add('hidden');
     yr.disabled = sb.disabled = true;
     return;
   }
@@ -195,13 +202,23 @@ async function refresh() {
   ss.disabled = cs.disabled = songBusy;
   if (c.phase === 'result') line = c.result === 'win' ? 'SAFE! They win.' : 'He fell. They lose.';
   st.innerHTML = head + '<br>' + line;
-  // For the host only (this page is admin-only): which song is playing. Never its year.
+  // For the host only (this page is admin-only): which song is playing. Its year only after the guess.
   const sg = document.getElementById('song');
   sg.textContent = '';
   if (c.title) {
     const t = document.createElement('div'); t.textContent = `“${c.title}”`;
     const ar = document.createElement('div'); ar.className = 'artist'; ar.textContent = c.artist || '';
     sg.append(t, ar);
+  }
+  const an = document.getElementById('answer'), a = c.answer;
+  an.classList.toggle('hidden', !a);
+  an.classList.toggle('exact', !!a && a.off === 0);
+  an.textContent = '';
+  if (a) {
+    const line = (cls, text) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; an.append(e); };
+    line('', listening ? `Last song: “${a.title}”` : 'Correct answer');   // the next song is waiting for START
+    line('yr', a.year);
+    line('', `They said ${a.guess} · ` + (a.off === 0 ? 'EXACTLY RIGHT' : `${a.off} year${a.off === 1 ? '' : 's'} off`));
   }
   yr.disabled = !listening;
   sb.disabled = !listening || sending;
