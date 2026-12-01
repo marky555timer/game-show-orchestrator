@@ -2094,6 +2094,11 @@ PRICE_GAME_QUESTION_TIMEOUT_SECONDS = 8.0
 MYSTERY_REVEAL_TIMEOUT_SECONDS = MYSTERY_QUESTION_TIMEOUT_SECONDS
 MYSTERY_REVEAL_BLINK_SECONDS = 3.0
 MYSTERY_REVEAL_BLINK_PERIOD_SECONDS = 0.8
+# Out-of-era wrong answers (2026-12-01): on this share of "Who is this?" questions one wrong choice
+# (sometimes two) is a famous act that could not have made the song -- dead before its decade, or not
+# yet recording (often not yet born). The acts are in drivers/era_decoys.py. 0.0 = never, 1.0 = always.
+MYSTERY_ERA_DECOY_CHANCE = 0.35
+MYSTERY_ERA_DECOY_SECOND_CHANCE = 0.3   # of those questions, how many get two of them
 
 # "Who is this?" reveal timing rewrite (2026-09-16): rather than the flat
 # qmark-cycle above, panels 3-6 now cascade in one option at a time, in

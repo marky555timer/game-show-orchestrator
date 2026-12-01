@@ -177,6 +177,23 @@ def build_identify_fallback_question(artist_display):
     return _build_identify_question(artist_display)
 
 
+def _era_decoys(correct_artist):
+    """Now and then (config.MYSTERY_ERA_DECOY_CHANCE): one or two wrong answers from the wrong era
+    altogether (drivers/era_decoys.py). Needs the song's decade; [] without it."""
+    if random.random() >= config.MYSTERY_ERA_DECOY_CHANCE:
+        return []
+    from drivers import era_decoys
+    from drivers.light_prefs_engine import decade_for
+    decade = decade_for(state.factoid_track_key)
+    if not decade:
+        return []
+    count = 2 if random.random() < config.MYSTERY_ERA_DECOY_SECOND_CHANCE else 1
+    names = era_decoys.pick(decade, count, correct_artist)
+    if names:
+        print(f"[MYSTERY BAND] Out-of-era choice(s) for a {decade}s song: {', '.join(names)}")
+    return names
+
+
 def _build_identify_question(correct_artist):
     """Builds the "identify this band" question entirely locally from the
     loaded rekordbox.xml library -- no AI call, so it's instantly ready the
@@ -185,7 +202,10 @@ def _build_identify_question(correct_artist):
     pool = {a.strip() for a in music_library.all_artists()
             if a and a.strip() and a.strip().lower() != correct_lower}
 
-    decoys = random.sample(list(pool), min(3, len(pool)))
+    era = _era_decoys(correct_artist)
+    era_lower = {d.lower() for d in era}
+    pool = {a for a in pool if a.lower() not in era_lower}
+    decoys = era + random.sample(list(pool), min(3 - len(era), len(pool)))
 
     fallback_pool = list(_GENERIC_DECOY_POOL)
     seen_lower = {correct_lower} | {d.lower() for d in decoys}
