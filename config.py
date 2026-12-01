@@ -2094,6 +2094,9 @@ PRICE_GAME_QUESTION_TIMEOUT_SECONDS = 8.0
 MYSTERY_REVEAL_TIMEOUT_SECONDS = MYSTERY_QUESTION_TIMEOUT_SECONDS
 MYSTERY_REVEAL_BLINK_SECONDS = 3.0
 MYSTERY_REVEAL_BLINK_PERIOD_SECONDS = 0.8
+# Ordinary wrong answers (2026-12-01): library artists with a song in the right answer's own decade; this
+# share of them from the decade before or after instead, for variety.
+MYSTERY_NEIGHBOR_DECADE_CHANCE = 0.25
 # Out-of-era wrong answers (2026-12-01): on this share of "Who is this?" questions one wrong choice
 # (sometimes two) is a famous act that could not have made the song -- dead before its decade, or not
 # yet recording (often not yet born). The acts are in drivers/era_decoys.py. 0.0 = never, 1.0 = always.

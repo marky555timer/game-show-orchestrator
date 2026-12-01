@@ -1,9 +1,10 @@
 import random
+import re
 import time
 
 import config
 from state import state
-from drivers.music_library import music_library
+from drivers.music_library import music_library, sanitize_track_key
 from drivers.factoid_engine import apply_mystery_identify_question
 from drivers import lighting_engine
 from drivers import net_health_engine
@@ -177,6 +178,48 @@ def build_identify_fallback_question(artist_display):
     return _build_identify_question(artist_display)
 
 
+def _name_words(artist):
+    return set(re.findall(r"\w+", str(artist).lower())) - {"the", "and", "feat", "ft", "featuring", "with"}
+
+
+def _same_act(a, b):
+    """"Queen" and "Queen & David Bowie": one name is inside the other, so both could be right."""
+    wa, wb = _name_words(a), _name_words(b)
+    return wa <= wb or wb <= wa
+
+
+def _library_decoys(correct_artist, count, taken=()):
+    """Ordinary wrong answers: library artists with a song tagged with this song's decade, some from
+    the decade on either side (2026-12-01). Further decades only if those run out, or the song's own
+    decade isn't known."""
+    from drivers import music_metadata_engine
+    from drivers.light_prefs_engine import decade_for
+    decade = decade_for(state.factoid_track_key)
+    distance = {}   # artist -> decades between their nearest song and this one
+    for t in music_library.all_tracks():
+        artist = (t.get("artist") or "").strip()
+        if not artist:
+            continue
+        label = (music_metadata_engine.get_metadata_for(sanitize_track_key(t["title"], artist)) or {}).get("decade") or ""
+        d = abs(int(label[:4]) - decade) // 10 if decade and label[:4].isdigit() else 99
+        distance[artist] = min(d, distance.get(artist, 99))
+    tiers = {}
+    for artist, d in distance.items():
+        if not _same_act(artist, correct_artist):
+            tiers.setdefault(d, []).append(artist)
+    for names in tiers.values():
+        random.shuffle(names)
+    out = []
+    while len(out) < count and any(tiers.values()):
+        order = sorted(d for d, names in tiers.items() if names)
+        if order[:2] == [0, 1] and random.random() < config.MYSTERY_NEIGHBOR_DECADE_CHANCE:
+            order[0] = 1
+        name = tiers[order[0]].pop()
+        if not any(_same_act(name, o) for o in list(taken) + out):
+            out.append(name)
+    return out
+
+
 def _era_decoys(correct_artist):
     """Now and then (config.MYSTERY_ERA_DECOY_CHANCE): one or two wrong answers from the wrong era
     altogether (drivers/era_decoys.py). Needs the song's decade; [] without it."""
@@ -199,13 +242,8 @@ def _build_identify_question(correct_artist):
     loaded rekordbox.xml library -- no AI call, so it's instantly ready the
     moment Game Mode is entered anywhere inside the 10s teaser window."""
     correct_lower = correct_artist.strip().lower()
-    pool = {a.strip() for a in music_library.all_artists()
-            if a and a.strip() and a.strip().lower() != correct_lower}
-
     era = _era_decoys(correct_artist)
-    era_lower = {d.lower() for d in era}
-    pool = {a for a in pool if a.lower() not in era_lower}
-    decoys = era + random.sample(list(pool), min(3 - len(era), len(pool)))
+    decoys = era + _library_decoys(correct_artist, 3 - len(era), era)
 
     fallback_pool = list(_GENERIC_DECOY_POOL)
     seen_lower = {correct_lower} | {d.lower() for d in decoys}
