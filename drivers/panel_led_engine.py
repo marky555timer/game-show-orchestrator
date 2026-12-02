@@ -48,15 +48,19 @@ def pressed_mask(now):
 
 def music_fx_wanted():
     """Ordinary music play: DJ mode, live show, nothing else using the
-    buttons or taking over the lights. The medley is excluded (its game uses
-    green/red as TRUE/FALSE, and lit buttons would suggest an answer)."""
+    buttons or taking over the lights. A Dance Medley is excluded (its game uses
+    green/red as TRUE/FALSE, and lit buttons would suggest an answer) -- but not
+    a Fastest Finger round (2026-12-02, operator)."""
     if not state.panel_leds_fx:
         return False
     if state.mode != state.MODE_DJ or state.show_phase != "live":
         return False
     # Intermission runs the patterns too (2026-11-29, operator): the buttons answer nothing then. The
     # round's last question can stay "locked" into the break, so that doesn't count during one.
-    if (state.trivia_confirm_active or state.medley_active
+    # Fastest Finger keeps the patterns (2026-12-02, operator), though it's a medley whose panel answers are
+    # green = TRUE / red = FALSE: the patterns cycle all four colours on the beat, so they don't point at one.
+    medley_dark = state.medley_active and state.round_type != "fastest_finger"
+    if (state.trivia_confirm_active or medley_dark
             or state.price_game_active or state.westminster_active or state.win_sequence_active
             or (state.quiz_locked and not state.intermission_active)):
         return False
