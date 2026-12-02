@@ -755,6 +755,8 @@ def _reveal_sweeper(now):
     if not at or now < at:
         return
     state.reveal_sweeper_at = 0.0
+    if not config.SHOW_REVEAL_SWEEPER_ENABLED:
+        return              # off (2026-12-02): sweeper + announcement only
     from drivers import cliffhanger_engine, round_engine
     if state.show_background or state.show_phase == "outro":
         return              # the show is over and the lights are out: no sweeper in the dark

@@ -2788,6 +2788,10 @@ SHOW_INTRO_CADE_AT_SECONDS = 10.4        # panel 4, flush left
 # panels 3/4, the outer + bottom edges of panels 5/6); every inner/seam bulb stays dark.
 SHOW_INTRO_SWEEPER_MAX_SECONDS = 2.0     # a sweeper on each intro wipe-out plays at most this long...
 SHOW_INTRO_SWEEPER_FADE_SECONDS = 0.3    # ...fading out over the last bit of it if it is longer
+# Song changes play sweeper -> announcement -> a second sweeper as the GET READY banner clears and the
+# first question wipes in (show_engine._reveal_sweeper). Off 2026-12-02 (operator: "heavy-handed");
+# True brings the second one back.
+SHOW_REVEAL_SWEEPER_ENABLED = False
 SHOW_WHEEL_EASE_POWER = 4.0              # wheel spin ease-out: 3 = old, higher = faster start, longer crawl at the end
 SHOW_INTRO_CHASE_SPACING = 4             # a lit bulb every ~4th bulb around the ring
 SHOW_INTRO_CHASE_STEP_SECONDS = 0.09     # time per 1-bulb shift of the whole ring
