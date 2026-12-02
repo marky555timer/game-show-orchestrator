@@ -40,6 +40,14 @@ def _ensure_viewer(mono):
     global _proc, _spawned_at
     if _proc is not None and _proc.poll() is None:
         return
+    if _proc is not None and config.DEMO_MODE:
+        # Demo (2026-12-02): the board was closed (Esc) -- that ends the demo, app and all
+        from state import state
+        if not state.shutdown_requested:
+            print("[RIG VIEW] Demo board closed -- shutting the demo down.")
+            state.shutdown_reason = "demo board closed"
+            state.shutdown_requested = True
+        return
     if mono - _spawned_at < 10.0:
         return
     _spawned_at = mono

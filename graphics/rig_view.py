@@ -1002,6 +1002,8 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and os.environ.get("TRIVIACADE_DEMO") == "1":
+                return      # demo (2026-12-02): Esc closes the board, and the app follows (rig_feed)
         data = None
         try:
             data = sock.recv(4096)

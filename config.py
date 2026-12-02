@@ -3245,3 +3245,22 @@ SHOW_EST_INTRO_MINUTES = 0.5
 SHOW_EST_OUTRO_MINUTES = 0.7
 MEDLEY_DRY_WAIT_SECONDS = 8.0   # a medley deck that ran dry waits this long for its next clip (2026-11-23)
 MEDLEY_DRY_CONFIRM_SECONDS = 0.6   # a medley deck must stay silent this long before it counts as dry
+
+
+# ==========================================
+# DEMO MODE (2026-12-02): the Windows laptop's "Triviacade Demo" desktop shortcut
+# (tools/demo_launcher.pyw) runs a copy of the app that plays shows by itself with bot teams.
+# TRIVIACADE_DEMO=1 keeps that copy to itself: no public link (the guests' QR / triviacade.com
+# redirector stay on the real rig), no Show Designer / question / results / failover traffic, no AI.
+# ==========================================
+DEMO_MODE = os.environ.get("TRIVIACADE_DEMO") == "1"
+if DEMO_MODE:
+    TUNNEL_REDIRECT_UPDATE_URL = ""
+    RESULTS_PUBLIC_URL = ""
+    FAILOVER_ENABLED = False
+    FAILOVER_URL = ""
+    WEB_DESIGNER_API_URL = ""
+    QUESTION_SYNC_API_URL = ""
+    ANTHROPIC_API_KEY = ""
+    AI_CLEANUP_ENABLED = False
+    FACTOID_AI_ENABLED = False
