@@ -3766,7 +3766,7 @@ if app is not None:
 
     @app.post("/api/show/new-game")
     def show_new_game():
-        # Admin START NEW GAME: stop everything, fade the music, blank panels, back to Setup.
+        # Admin START NEW GAME: stop the game, blank panels, back to Setup; the music plays on (2026-12-02).
         show_engine.new_game_setup()
         return {"ok": True}
 

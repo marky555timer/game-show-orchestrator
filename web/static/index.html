@@ -2439,11 +2439,11 @@ setInterval(roundsRefresh, 3000);
 roundsRefresh();
 
 async function startNewGame() {
-  // Already at the menu / setup: just open Setup. Otherwise stop the current game (music fades,
+  // Already at the menu / setup: just open Setup. Otherwise stop the current game (music plays on,
   // panels go blank) and then open Setup -- Setup bounces back here while a show is live.
   const st = await api('/api/show/status');
   if (st && st.show_phase && st.show_phase !== 'setup') {
-    if (!confirm('End the current game and go to Setup? The music fades out and the panels go blank.')) return;
+    if (!confirm('End the current game and go to Setup? The music keeps playing and the panels go blank.')) return;
     await api('/api/show/new-game', { method: 'POST' });
   }
   window.location = '/setup';

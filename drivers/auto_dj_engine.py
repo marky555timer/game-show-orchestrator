@@ -395,8 +395,32 @@ def _quiz_done_advance_due():
     return not factoid_engine.has_next_queued_question()
 
 
+def _setup_music(now):
+    """START NEW GAME (2026-12-02): music plays on while the next show is set up -- each song runs to
+    its cue-out, then a plain crossfade into the next. No announcements, questions or light changes."""
+    track_key = state.factoid_track_key
+    if not track_key:
+        return
+    if track_key != state.auto_dj_track_key:
+        title, _artist = get_rekordbox_track()
+        _start_timer(track_key, title)
+        return
+    if deck_orchestrator.has_pending_move():
+        return
+    if now - state.auto_dj_track_started_at < max(0.0, state.auto_dj_track_duration - config.AUTODJ_PRE_SWITCH_SECONDS):
+        return
+    global _last_fired_cycle
+    if _last_fired_cycle == _transition_cycle:
+        return
+    _last_fired_cycle = _transition_cycle
+    print("[AUTO-DJ] Setup music: song over -- plain crossfade to the next one.")
+    deck_orchestrator.trigger_plain_move()
+
+
 def update(now):
     if state.show_phase in ("setup", "countdown"):
+        if state.show_phase == "setup" and state.setup_music:
+            _setup_music(now)
         return  # no show running (2026-11-26): the decks stay clear -- no timers, no song changes
     if state.medley_active:
         return  # Dance Medley owns transitions until it hands back (drivers/medley_engine.py)

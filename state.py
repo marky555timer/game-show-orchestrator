@@ -618,6 +618,7 @@ class State:
         # "live" -- this only owns the bookends. See drivers/show_engine.py.
         self.reveal_sweeper_at = 0.0  # time.time() when a song-change wipe clears the banner and reveals the question: play a sweeper then
         self.setup_blank = False   # admin START NEW GAME: panels/HDMI stay blank in "setup" until the show starts or a panel button is pressed
+        self.setup_music = False   # admin START NEW GAME (2026-12-02): the music plays on through Setup, song after song, until the next show goes to BLACK
         self.show_phase = "setup"  # "setup" | "countdown" | "dark" | "intro" | "live" | "outro"
         self.show_phase_started_at = 0.0
         # Decade wheel of the scripted open (drivers/show_engine.py): the

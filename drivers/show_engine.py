@@ -108,7 +108,20 @@ def _enter_dark():
         _show_music_channel.fadeout(config.SHOW_DARK_ENTRY_FADE_MS)
         _show_music_channel = None
     show_bed.stop_all(config.SHOW_DARK_ENTRY_FADE_MS)
-    deck_orchestrator.dj_engine.stop_decks()
+    if state.setup_music:
+        # Music played on through Setup (START NEW GAME, 2026-12-02): fade it into BLACK, then stop the
+        # decks (update()), and forget it -- the new show must not count it as its first song
+        state.setup_music = False
+        deck_orchestrator.cancel_pending_move()
+        midi_driver.tween_channel_faders_to(0, config.SHOW_DARK_ENTRY_FADE_MS / 1000.0)
+        _pending_deck_stop[0] = time.time() + config.SHOW_DARK_ENTRY_FADE_MS / 1000.0 + 0.1
+        state.factoid_track_key = ""
+        state.auto_dj_track_key = ""
+        state.deck1_track = ("", "")
+        state.deck2_track = ("", "")
+        state.now_playing_path = ""
+    else:
+        deck_orchestrator.dj_engine.stop_decks()
     _seq = None
 
     # A previous show's question or mystery round must not carry over: it
@@ -617,10 +630,12 @@ def start_encore():
     print("[SHOW] Encore! Energy up.")
 
 
-def _clear_decks():
+def _clear_decks(keep_music=False):
     """BACK TO SHOW MENU / START NEW GAME / STOP GAME (2026-11-26): stop every bit of music and clear
     the decks. They used to fade to silence but keep going underneath -- the auto-DJ timer still fired
-    song changes (transitions, wipes, sweepers) on the silent decks, and a medley ran on."""
+    song changes (transitions, wipes, sweepers) on the silent decks, and a medley ran on.
+    keep_music (START NEW GAME, 2026-12-02): the song plays on, so its track details stay; the next
+    show's _enter_dark() stops it and clears them."""
     try:
         from drivers import medley_engine
         if medley_engine._run is not None:
@@ -638,6 +653,8 @@ def _clear_decks():
     state.game_winner_player_id = ""
     state.reveal_sweeper_at = 0.0
     state.show_song_ending = ""
+    if keep_music:
+        return
     state.factoid_track_key = ""         # the auto-DJ has no song to time any more
     state.auto_dj_track_key = ""
     state.deck1_track = ("", "")
@@ -648,12 +665,12 @@ def _clear_decks():
     state.now_playing_path = ""
 
 
-def back_to_menu():
+def back_to_menu(keep_music=False):
     """Admin remote: full reset -- stop everything and bring the panel menu
-    back (Load Show)."""
+    back (Load Show). keep_music: START NEW GAME -- see new_game_setup()."""
     global _seq, _show_music_channel
     show_runner.stop()
-    _clear_decks()
+    _clear_decks(keep_music)
     show_bed.stop_all(400)
     _seq = None
     if _show_music_channel is not None:
@@ -662,7 +679,9 @@ def back_to_menu():
     from inputs import gamepad
     gamepad.abort_game_mode_early()
     _stop_background()
-    midi_driver.tween_channel_faders_to(0, 0.5)
+    state.setup_music = False
+    if not keep_music:
+        midi_driver.tween_channel_faders_to(0, 0.5)
     state.show_spin_active = False
     state.show_wheel_started_at = 0.0
     state.show_intro_waiting = False
@@ -670,6 +689,8 @@ def back_to_menu():
     state.show_phase_started_at = time.time()
     from drivers import panel_menu
     panel_menu.reset(touched=True)
+    if keep_music:
+        return
     _pending_deck_stop[0] = time.time() + 0.6     # a quick fade, then the decks are stopped outright
     print("[SHOW] Back to the panel menu (music stopped, decks cleared).")
 
@@ -687,18 +708,42 @@ def stop_game_now():
         results_archive.snapshot()
     except Exception as exc:
         print(f"[SHOW] Stop: saving the results failed: {exc}")
-    new_game_setup()
+    new_game_setup(keep_music=False)
     print("[SHOW] STOP GAME: stopped now, decks cleared, back to Setup.")
     return True
 
 
-def new_game_setup():
-    """Admin START NEW GAME: same full stop + music fade as back_to_menu(), but the panels and HDMI
+def new_game_setup(keep_music=True):
+    """Admin START NEW GAME / STOP GAME (keep_music=False): the game stops like back_to_menu(), and the panels and HDMI
     board stay BLANK while the operator sets the next game up on the admin page (a physical panel
-    button press brings the panel menu back)."""
-    back_to_menu()
+    button press brings the panel menu back).
+    2026-12-02: the music no longer fades -- the room shouldn't go quiet while the next show is picked.
+    The song plays on and the auto-DJ crossfades plainly into the next one (state.setup_music) until
+    the next show goes to BLACK. If nothing was playing on the decks (the outro, the intro theme, BLACK),
+    a background song starts instead."""
+    if not keep_music:     # STOP GAME: music off too
+        back_to_menu()
+        state.setup_blank = True
+        print("[SHOW] Stopped, music off, panels blank for setup.")
+        return
+    was_background = state.show_background
+    back_to_menu(keep_music=True)
     state.setup_blank = True
-    print("[SHOW] New game: stopped, music fading, panels blank for setup.")
+    state.setup_music = True
+    deck = deck_orchestrator.dj_engine._channels["deck1" if state.active_deck == 1 else "deck2"]
+    audible = deck.get_busy() and midi_driver._current_fader_pct >= 5   # not mid-spin / outro fade
+    if audible and not was_background:
+        midi_driver.tween_channel_faders_to(state.music_volume, 1.0)   # undo any question duck left behind
+    if not audible:
+        path = _pick_energy(high=config.SHOW_BACKGROUND_ENERGY_MAX)
+        if path:
+            deck_orchestrator.set_cued_track(path)
+        deck_orchestrator.trigger_plain_move()
+        midi_driver.tween_channel_faders_to(
+            state.music_volume * config.SHOW_BACKGROUND_VOLUME_PCT / 100.0, 3.0)
+        print("[SHOW] New game: stopped, panels blank for setup; background music starting.")
+    else:
+        print("[SHOW] New game: stopped, panels blank for setup; the music plays on.")
 
 
 _pending_deck_stop = [0.0]
@@ -746,7 +791,7 @@ def update(now):
 
     if _pending_deck_stop[0] and now >= _pending_deck_stop[0]:
         _pending_deck_stop[0] = 0.0
-        if state.show_phase == "setup":
+        if state.show_phase in ("setup", "dark") or (state.show_phase == "intro" and not _intro_moved_on):
             deck_orchestrator.dj_engine.stop_decks()
 
     if (state.show_phase == "countdown"
