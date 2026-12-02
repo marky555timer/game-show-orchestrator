@@ -1793,6 +1793,7 @@ IDLE_LEADERBOARD_PAGE_SIZE = 8
 # score on the panel beside it).
 IDLE_GOAL_PAGE_SECONDS = 10.0
 IDLE_GOAL_PAGE_SIZE = 2
+IDLE_GOAL_PAGES_ENABLED = False   # retired 2026-12-02 (operator: too slow); the rank leaderboard stays
 
 # Idle-animation theming (Beta-Fix Feature Set, 2026-08-12): the "dancing"
 # phase's panels 3-6 pool splits into a GENERAL set (dots/lines/critters --

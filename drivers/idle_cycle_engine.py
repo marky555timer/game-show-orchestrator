@@ -103,7 +103,9 @@ def update(now):
             next_page = state.idle_cycle_leaderboard_page + 1
             if page_count == 0 or next_page >= page_count:
                 state.autoadv_leaderboard_reviewed = state.autoadv_questions_asked > 0
-                _enter_phase("goal", now)
+                # The points scorecard ("goal" pages) is retired (2026-12-02, operator: it "takes forever
+                # to go through"); config.IDLE_GOAL_PAGES_ENABLED = True brings it back.
+                _enter_phase("goal" if config.IDLE_GOAL_PAGES_ENABLED else "dancing", now)
             else:
                 state.idle_cycle_leaderboard_page = next_page
                 state.idle_cycle_phase_started_at = now
