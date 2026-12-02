@@ -48,6 +48,8 @@ def get_admin_url():
     instant it comes online (drivers/tunnel_engine.py's reader thread)."""
     if config.TUNNEL_REDIRECT_ADMIN_URL and tunnel_engine.get_current_tunnel_url():
         return config.TUNNEL_REDIRECT_ADMIN_URL
+    if config.DEMO_MODE and tunnel_engine.get_current_tunnel_url():
+        return tunnel_engine.get_current_tunnel_url()          # the demo's own public link (2026-12-02)
     return f"http://{get_lan_ip()}:{config.WEB_REMOTE_PORT}"
 
 
@@ -56,4 +58,6 @@ def get_play_url():
     fallback logic as get_admin_url() above."""
     if config.TUNNEL_REDIRECT_PLAY_URL and tunnel_engine.get_current_tunnel_url():
         return config.TUNNEL_REDIRECT_PLAY_URL
+    if config.DEMO_MODE and tunnel_engine.get_current_tunnel_url():
+        return tunnel_engine.get_current_tunnel_url().rstrip("/") + "/play"
     return f"http://{get_lan_ip()}:{config.WEB_REMOTE_PORT}/play"

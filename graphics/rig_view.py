@@ -74,6 +74,43 @@ SIGN_BAND_FRACTION = 0.14     # left band (name sign), share of the screen width
 QR_COLUMN_FRACTION = 0.225      # right column (button lights + SCAN TO PLAY QR code)
 _GOLD = (235, 205, 80)
 _ip_text = {"v": "IP: looking..."}
+# Demo laptop (2026-12-02, config.DEMO_MODE): the QR code follows the demo's own public link (asked of the
+# show app every few seconds -- it changes each launch), the admin address goes where the IP line was,
+# any key moves the intro on, Esc ends the demo.
+DEMO = os.environ.get("TRIVIACADE_DEMO") == "1"
+if DEMO and sys.stdout is None:     # pythonw: no console -- keep the board's notes (demo folder)
+    sys.stdout = sys.stderr = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                                "rig_view.log"), "w", encoding="utf-8", buffering=1)
+_demo = {"play": "", "admin": ""}
+_scan_box = None   # (w, h) of the QR block, to redraw it for a new address
+
+
+def _demo_worker():
+    import urllib.request
+    while True:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{config.WEB_REMOTE_PORT}/api/demo/links", timeout=3) as r:
+                d = json.load(r)
+            _demo["play"], _demo["admin"] = d.get("play") or "", d.get("admin") or ""
+            _ip_text["v"] = "ADMIN: " + _demo["admin"] if _demo["admin"] else "ADMIN: starting..."
+        except Exception:
+            pass
+        time.sleep(5)
+
+
+def _demo_key():
+    """Any key on the demo board = the host moving the intro on (GO TO THE MUSIC)."""
+    import threading
+    import urllib.request
+
+    def go():
+        try:
+            req = urllib.request.Request(f"http://127.0.0.1:{config.WEB_REMOTE_PORT}/api/show/skip-intro",
+                                         data=b"{}", method="POST", headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=5).read()
+        except Exception as ex:
+            print(f"[RIG VIEW] Key: moving the intro on failed: {ex}")
+    threading.Thread(target=go, daemon=True).start()
 _scan = None       # "SCAN TO PLAY" + arrow + QR code, bottom of the right column (2026-11-29)
 _scan_pos = (0, 0)
 
@@ -378,7 +415,12 @@ def _init(screen):
     _scan = None
     try:
         top = by + gap + _btn_r + 14
-        _scan = _scan_block(col_w, ry1 + t // 2 - top, config.TUNNEL_REDIRECT_PLAY_URL)
+        global _scan_box
+        _scan_box = (col_w, ry1 + t // 2 - top)
+        if DEMO:
+            _scan = None             # drawn once the demo's own link is known (_draw)
+        else:
+            _scan = _scan_block(col_w, ry1 + t // 2 - top, config.TUNNEL_REDIRECT_PLAY_URL)
         _scan_pos = (col_l, top)
     except Exception as ex:
         print(f"[RIG VIEW] No QR code: {ex}")
@@ -396,13 +438,15 @@ def _init(screen):
     _ip_font = pygame.font.Font(None, fsize)
     _label_pos = (rx0, text_top)   # bottom left, level with the JOIN strip
     import threading
-    threading.Thread(target=_ip_worker, name="rig-view-ip", daemon=True).start()
+    threading.Thread(target=_demo_worker if DEMO else _ip_worker, name="rig-view-ip", daemon=True).start()
     # Join strip (2026-11-17, from a competitor's always-visible join code):
     # the stable redirector address, bottom right of the board, drawn once.
     global _join, _join_pos
     try:
         jf = _ip_font
         url = config.TUNNEL_REDIRECT_PLAY_URL.replace("https://", "").rstrip("/")
+        if not url:
+            raise ValueError("no fixed join address (demo)")
         _join = jf.render("JOIN: " + url, True, (235, 205, 80), _BG)
         _join_pos = (rx1 - _join.get_width(), text_top)
     except Exception as ex:
@@ -771,7 +815,7 @@ def draw(screen, lit, px, view, leds):
     """One frame. lit: bool array [x, y] of the LED matrix; px: the marquee's
     RGB bytes; view: accent_engine.view_state(); leds: color -> lit."""
     global _prev_lit, _prev_bulbs, _prev_strip, _prev_buttons, _prev_label, _first
-    global _stat_n, _stat_sum, _stat_max, _stat_at, _prev_view_label
+    global _stat_n, _stat_sum, _stat_max, _stat_at, _prev_view_label, _scan
     if not _ready:
         _init(screen)
     c = view.get("cliff")
@@ -817,6 +861,15 @@ def draw(screen, lit, px, view, leds):
             screen.blit(_join, _join_pos)
         if _scan is not None:
             screen.blit(_scan, _scan_pos)
+    if DEMO and _scan_box and _demo["play"] and _demo["play"] != _demo.get("drawn"):
+        _demo["drawn"] = _demo["play"]          # the demo's link is known / changed: a new QR code
+        try:
+            _scan = _scan_block(*_scan_box, _demo["play"])
+            screen.blit(_scan, _scan_pos)
+            dirty.append(pygame.Rect(_scan_pos, _scan.get_size()))
+            print(f"[RIG VIEW] Demo QR code: {_demo['play']}")
+        except Exception as ex:
+            print(f"[RIG VIEW] Demo QR code failed: {ex}")
 
     # 1. LED panels: only the LEDs that changed since the last draw
     diff = (_cell_x >= 0) if _prev_lit is None else (lit != _prev_lit) & (_cell_x >= 0)
@@ -1002,8 +1055,11 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
-            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and os.environ.get("TRIVIACADE_DEMO") == "1":
-                return      # demo (2026-12-02): Esc closes the board, and the app follows (rig_feed)
+            if event.type == pygame.KEYDOWN and DEMO:
+                if event.key == pygame.K_ESCAPE:
+                    return      # demo (2026-12-02): Esc closes the board, and the app follows (rig_feed)
+                print(f"[RIG VIEW] Key {pygame.key.name(event.key)!r}: moving the intro on.")
+                _demo_key()     # any other key: on from the intro
         data = None
         try:
             data = sock.recv(4096)

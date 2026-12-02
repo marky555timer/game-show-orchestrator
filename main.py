@@ -1,4 +1,17 @@
 import os
+import sys as _sys
+
+# 2026-12-02: run without a console (pythonw -- the Windows "Triviacade Demo" shortcut), every child
+# process (ping every few seconds, decoders, bots, cloudflared) used to flash its own console window.
+if os.name == "nt" and (os.environ.get("TRIVIACADE_DEMO") == "1" or _sys.executable.lower().endswith("pythonw.exe")):
+    import subprocess as _sp
+    _popen_init = _sp.Popen.__init__
+
+    def _quiet_popen_init(self, *args, **kwargs):
+        if not kwargs.get("creationflags"):
+            kwargs["creationflags"] = _sp.CREATE_NO_WINDOW
+        _popen_init(self, *args, **kwargs)
+    _sp.Popen.__init__ = _quiet_popen_init
 
 # Background Input (Feature Update): let joystick button/axis events keep
 # flowing even when the orchestrator window lacks OS focus, so a physical

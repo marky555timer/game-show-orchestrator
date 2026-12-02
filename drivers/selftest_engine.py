@@ -471,6 +471,9 @@ def _watchdog(now):
             round_engine.end_round("selftest")
         return
     _rt["solo_wait"] = 0.0
+    if config.DEMO_MODE and state.show_phase == "intro" and state.show_intro_waiting:
+        _rt["sig"], _rt["sig_at"] = None, now    # demo: the intro waits for the presenter's key, however long
+        return
     sig = _signature()
     if sig != _rt["sig"]:
         _rt["sig"], _rt["sig_at"], _rt["stalls"] = sig, now, 0

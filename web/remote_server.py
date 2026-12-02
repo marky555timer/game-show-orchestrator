@@ -591,6 +591,12 @@ if app is not None:
     def play_page():
         return FileResponse(_PLAY_HTML_PATH)
 
+    @app.get("/api/demo/links")
+    def demo_links():
+        # The demo laptop's board (graphics/rig_view.py, 2026-12-02): where its QR code and admin line point
+        from web.net_info import get_admin_url
+        return {"ok": True, "play": get_play_url(), "admin": get_admin_url()}
+
     @app.get("/api/quiz/qr")
     def quiz_qr():
         # Renders fresh per request rather than caching -- this is hit

@@ -118,6 +118,8 @@ def publish_now():
 def _post_update(url):
     if requests is None or not config.TUNNEL_REDIRECT_UPDATE_URL:
         return
+    if config.DEMO_MODE:
+        return   # the demo laptop (2026-12-02): its QR points at its own tunnel; triviacade.com/play stays put
     from drivers import failover_engine
     if not failover_engine.may_publish_tunnel():
         return   # the other Pi runs the show: its tunnel owns the QR redirect

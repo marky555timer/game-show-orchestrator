@@ -1,12 +1,17 @@
 """Triviacade Demo (2026-12-02): the Windows laptop's desktop shortcut runs this.
 
-Plays saved shows by themselves for a demonstration: the full game board fills the screen, bot teams
-answer, the show runs intro -> wheel spins -> rounds -> intermissions -> outro, then the next show.
-Press Esc on the board to stop everything.
+Plays saved shows for a demonstration: the full game board fills the screen with a live QR code --
+phones that scan it join the game for real, alongside bot teams. Each show waits at its intro (theme
+looping, as for a host) until any key is pressed, then runs wheel spins -> rounds -> intermissions ->
+outro by itself, then the next show waits at its intro. Esc on the board stops everything.
 
   * Runs a COPY of the program in %LOCALAPPDATA%\\TriviacadeDemo (refreshed from this project folder on
     every launch; the songs are linked, not copied), so the demo never changes the project's own files.
-  * TRIVIACADE_DEMO=1 (config.DEMO_MODE): no public link, nothing synced to triviacade.com or the rigs.
+  * TRIVIACADE_DEMO=1 (config.DEMO_MODE): its OWN public link (the board's QR code and the admin
+    address shown under the board point at it); triviacade.com/play stays with the real rig. Nothing is
+    synced to triviacade.com or the rigs. Admin pages over the public link use the usual password
+    (the copy's web_auth.json, taken from the Lenovo); on this laptop http://localhost:8765 needs none.
+  * This is only a starter: the program itself runs from its source with Python -- no .exe to build.
   * The shows come from the copy's shows.json (taken from the Lenovo when the demo was set up).
   * The show playing is drivers/selftest_engine.py's SELF TEST: no host, bots on this machine.
 
@@ -57,8 +62,9 @@ def api(path, body=None, timeout=5):
 
 def kill_leftovers():
     """A demo app or its bots left over from an earlier run (only processes running from the demo copy)."""
-    ps = ("Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'python*' -and "
-          "($_.CommandLine -like '*TriviacadeDemo*' -or $_.CommandLine -like '*-m graphics.rig_view*') } | "
+    ps = ("Get-CimInstance Win32_Process | Where-Object { ($_.Name -like 'python*' -and "
+          "($_.CommandLine -like '*TriviacadeDemo*' -or $_.CommandLine -like '*-m graphics.rig_view*')) -or "
+          "($_.Name -eq 'cloudflared.exe' -and $_.CommandLine -like '*localhost:8765*') } | "
           "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
     subprocess.run(["powershell", "-NoProfile", "-Command", ps], creationflags=NO_WINDOW,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

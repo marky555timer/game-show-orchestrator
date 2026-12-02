@@ -3250,12 +3250,18 @@ MEDLEY_DRY_CONFIRM_SECONDS = 0.6   # a medley deck must stay silent this long be
 # ==========================================
 # DEMO MODE (2026-12-02): the Windows laptop's "Triviacade Demo" desktop shortcut
 # (tools/demo_launcher.pyw) runs a copy of the app that plays shows by itself with bot teams.
-# TRIVIACADE_DEMO=1 keeps that copy to itself: no public link (the guests' QR / triviacade.com
-# redirector stay on the real rig), no Show Designer / question / results / failover traffic, no AI.
+# TRIVIACADE_DEMO=1: its own public link (not triviacade.com/play, which stays on the real rig), no Show
+# Designer / question / results / failover traffic, no AI.
 # ==========================================
 DEMO_MODE = os.environ.get("TRIVIACADE_DEMO") == "1"
 if DEMO_MODE:
-    TUNNEL_REDIRECT_UPDATE_URL = ""
+    # Live (2026-12-02, operator): the demo gets its own public link, and its QR codes (board, admin
+    # page) point straight at it -- triviacade.com/play stays with the real rig / the Lenovo, which keep
+    # re-claiming it every minute. drivers/tunnel_engine.py skips the redirector in demo mode.
+    TUNNEL_REDIRECT_PLAY_URL = ""
+    TUNNEL_REDIRECT_ADMIN_URL = ""
+    # The intro waits for the presenter: any key on the board (graphics/rig_view.py) moves it on.
+    SELFTEST_INTRO_PAUSE_SECONDS = 10 ** 9
     RESULTS_PUBLIC_URL = ""
     FAILOVER_ENABLED = False
     FAILOVER_URL = ""
