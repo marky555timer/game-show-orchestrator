@@ -597,6 +597,24 @@ if app is not None:
         from web.net_info import get_admin_url
         return {"ok": True, "play": get_play_url(), "admin": get_admin_url()}
 
+    @app.post("/api/demo/space")
+    def demo_space():
+        # The demo laptop's spacebar (graphics/rig_view.py, 2026-12-02): whatever comes next --
+        # the intro moves on, an intermission ends (START NEXT ROUND), else the next song.
+        if state.show_phase == "intro":
+            show_engine.skip_intro()
+            return {"ok": True, "did": "intro"}
+        if state.show_phase != "live" or state.show_background:
+            return {"ok": False, "did": ""}
+        if state.intermission_active:
+            from drivers import win_sequence_engine
+            win_sequence_engine._end_intermission("operator")
+            return {"ok": True, "did": "intermission"}
+        if state.win_sequence_active:
+            return {"ok": False, "did": ""}      # a round's winner celebration: let it finish
+        transport_next()
+        return {"ok": True, "did": "next song"}
+
     @app.get("/api/quiz/qr")
     def quiz_qr():
         # Renders fresh per request rather than caching -- this is hit

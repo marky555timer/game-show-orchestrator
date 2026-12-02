@@ -4,6 +4,7 @@ Plays saved shows for a demonstration: the full game board fills the screen with
 phones that scan it join the game for real, alongside bot teams. Each show waits at its intro (theme
 looping, as for a host) until any key is pressed, then runs wheel spins -> rounds -> intermissions ->
 outro by itself, then the next show waits at its intro. Esc on the board stops everything.
+Spacebar: whatever comes next -- the intro moves on, an intermission ends, or the next song.
 
   * Runs a COPY of the program in %LOCALAPPDATA%\\TriviacadeDemo (refreshed from this project folder on
     every launch; the songs are linked, not copied), so the demo never changes the project's own files.
@@ -70,6 +71,21 @@ def kill_leftovers():
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def port_busy():
+    import socket
+    with socket.socket() as s:
+        s.settimeout(0.5)
+        return s.connect_ex(("127.0.0.1", 8765)) == 0
+
+
+def wait_port_free(seconds=20):
+    """A demo just closed can hold the web port for a few seconds (2026-12-02: a relaunch right after
+    one died at once, the port still taken)."""
+    end = time.time() + seconds
+    while port_busy() and time.time() < end:
+        time.sleep(0.5)
+
+
 def refresh_copy():
     os.makedirs(DEMO, exist_ok=True)
     r = subprocess.run(["robocopy", SRC, DEMO, "/E", "/R:1", "/W:1", "/NFL", "/NDL", "/NJH", "/NJS", "/NP",
@@ -112,21 +128,26 @@ def main():
     if not os.path.exists(python):
         python = sys.executable
     env = dict(os.environ, TRIVIACADE_DEMO="1", PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
-    log = open(LOG, "w", encoding="utf-8")
-    app = subprocess.Popen([python, "-u", os.path.join(DEMO, "main.py")], cwd=DEMO, env=env,
-                           stdout=log, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
-    note(f"app started, pid {app.pid}")
-
-    # Wait for the app's web server, then start a show playing by itself
-    shows = None
-    for _ in range(120):
-        if app.poll() is not None:
+    shows = app = None
+    for attempt in (1, 2):                   # one more go if it dies at once
+        wait_port_free()
+        log = open(LOG, "w", encoding="utf-8")
+        app = subprocess.Popen([python, "-u", os.path.join(DEMO, "main.py")], cwd=DEMO, env=env,
+                               stdout=log, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
+        note(f"app started, pid {app.pid} (try {attempt})")
+        # Wait for the app's web server, then start a show playing by itself
+        for _ in range(120):
+            if app.poll() is not None:
+                note(f"the app stopped at once (exit {app.returncode})")
+                break
+            try:
+                shows = api("/api/shows")
+                break
+            except Exception:
+                time.sleep(1)
+        if shows is not None:
             break
-        try:
-            shows = api("/api/shows")
-            break
-        except Exception:
-            time.sleep(1)
+        kill_leftovers()
     if shows is None:
         note("the app never came up")
         say(f"The demo didn't start. Details are in\n{LOG}", error=True)

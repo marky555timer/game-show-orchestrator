@@ -98,18 +98,21 @@ def _demo_worker():
         time.sleep(5)
 
 
-def _demo_key():
-    """Any key on the demo board = the host moving the intro on (GO TO THE MUSIC)."""
+def _demo_key(space=False):
+    """A key on the demo board: any key moves the intro on (GO TO THE MUSIC); the spacebar also
+    ends an intermission or changes to the next song (/api/demo/space decides which)."""
     import threading
     import urllib.request
+    path = "/api/demo/space" if space else "/api/show/skip-intro"
 
     def go():
         try:
-            req = urllib.request.Request(f"http://127.0.0.1:{config.WEB_REMOTE_PORT}/api/show/skip-intro",
+            req = urllib.request.Request(f"http://127.0.0.1:{config.WEB_REMOTE_PORT}{path}",
                                          data=b"{}", method="POST", headers={"Content-Type": "application/json"})
-            urllib.request.urlopen(req, timeout=5).read()
+            with urllib.request.urlopen(req, timeout=5) as r:
+                print(f"[RIG VIEW] Key -> {path}: {r.read().decode()[:120]}")
         except Exception as ex:
-            print(f"[RIG VIEW] Key: moving the intro on failed: {ex}")
+            print(f"[RIG VIEW] Key -> {path} failed: {ex}")
     threading.Thread(target=go, daemon=True).start()
 _scan = None       # "SCAN TO PLAY" + arrow + QR code, bottom of the right column (2026-11-29)
 _scan_pos = (0, 0)
@@ -1058,8 +1061,8 @@ def main():
             if event.type == pygame.KEYDOWN and DEMO:
                 if event.key == pygame.K_ESCAPE:
                     return      # demo (2026-12-02): Esc closes the board, and the app follows (rig_feed)
-                print(f"[RIG VIEW] Key {pygame.key.name(event.key)!r}: moving the intro on.")
-                _demo_key()     # any other key: on from the intro
+                print(f"[RIG VIEW] Key {pygame.key.name(event.key)!r}.")
+                _demo_key(space=event.key == pygame.K_SPACE)   # space: next thing; any other: on from the intro
         data = None
         try:
             data = sock.recv(4096)
