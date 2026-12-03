@@ -2267,7 +2267,11 @@ async function _startPress(id, path, text) {
   _startSent[id] = Date.now();
   refreshGamepadStatus();
 }
+// The show opens with the practice round (2026-12-03): the intro button starts that instead of the music.
+let _practiceNext = false;
+function _goLabel() { return _practiceNext ? 'PLAY PRACTICE ROUND' : _START_LABEL['go-music-btn']; }
 function startButtonsRender(d) {
+  _practiceNext = !!d.practice_next;
   const busy = (id) => _startSent[id] && Date.now() - _startSent[id] < 4000;
   const failed = (id) => document.getElementById(id).classList.contains('failed');
   if (d.show_phase !== 'dark' || (!busy('begin-intro-btn') && !failed('begin-intro-btn'))) {
@@ -2276,13 +2280,18 @@ function startButtonsRender(d) {
   }
   const go = 'go-music-btn', moving = d.show_phase === 'intro' && d.opening_stage && d.opening_stage !== 'waiting';
   if (moving) {   // also when a panel button, or another remote, did it
-    const t = {theme: 'INTRO FINISHING', wheel: 'WHEEL SPINNING', stab: 'FIRST SONG COMING IN'}[d.opening_stage] || 'ON THE WAY';
+    const t = {theme: 'INTRO FINISHING', practice: 'PRACTICE ROUND PLAYING', wheel: 'WHEEL SPINNING', stab: 'FIRST SONG COMING IN'}[d.opening_stage] || 'ON THE WAY';
     _startBtn(go, 'sent', t);
   } else if (d.show_phase !== 'intro' || (!busy(go) && !failed(go))) {
     if (d.show_phase !== 'intro') delete _startSent[go];
-    _startBtn(go, '', _START_LABEL[go]);
+    _startBtn(go, '', _goLabel());
   }
-  document.getElementById('go-music-hint').style.visibility = document.getElementById(go).classList.contains('sent') ? 'hidden' : '';
+  const hint = document.getElementById('go-music-hint');
+  hint.style.visibility = document.getElementById(go).classList.contains('sent') ? 'hidden' : '';
+  const hintText = _practiceNext
+    ? 'The intro theme loops under the host until this (or any panel button):<br>then the practice question (not scored), the wheel or "Let\'s Play" and the first song.'
+    : 'The intro theme loops under the host until this (or any panel button):<br>then the wheel or "Let\'s Play" and the first song.';
+  if (hint.dataset.text !== hintText) { hint.dataset.text = hintText; hint.innerHTML = hintText; }
 }
 function beginIntro() { _startPress('begin-intro-btn', '/api/show/begin-intro', 'STARTING'); }
 
@@ -2292,7 +2301,7 @@ function beginIntro() { _startPress('begin-intro-btn', '/api/show/begin-intro', 
 // NOT the general transport/next route (which just moves the silent DJ
 // deck and does nothing useful mid-intro).
 function skipIntro() {
-  _startPress('go-music-btn', '/api/show/skip-intro', 'GOING TO THE MUSIC');
+  _startPress('go-music-btn', '/api/show/skip-intro', _practiceNext ? 'STARTING THE PRACTICE ROUND' : 'GOING TO THE MUSIC');
   document.getElementById('go-music-hint').style.visibility = 'hidden';
 }
 

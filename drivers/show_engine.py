@@ -322,7 +322,7 @@ def opening_stage():
     if state.show_intro_waiting:
         return "waiting"
     stage = (_seq or {}).get("stage", "")
-    return {"pre": "theme"}.get(stage, stage)
+    return {"pre": "theme"}.get(stage, stage)       # "practice" while the practice round runs
 
 
 def _move_on(now, swell):
@@ -471,6 +471,16 @@ def _end_practice(now):
 
 def practice_active():
     return bool(state.show_practice_started_at)
+
+
+def practice_next():
+    """The admin page's intro button (2026-12-03): True while the open will go into the practice round
+    next -- the button then reads PLAY PRACTICE ROUND instead of GO TO THE MUSIC."""
+    if state.show_phase not in ("dark", "intro") or state.show_practice_started_at:
+        return False
+    if (_seq or {}).get("practice_done"):
+        return False
+    return _practice_wanted()
 
 
 def _start_song(now):
