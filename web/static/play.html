@@ -413,6 +413,18 @@ emoji-picker { width: 100%; height: min(62vh, 460px); --num-columns: 8; --emoji-
 #still-here .q { font-size: 1.7rem; font-weight: 800; color: var(--amber); }
 #still-here .sub { color: #cfc8f0; max-width: 300px; line-height: 1.4; }
 #still-here .btn { font-size: 1.4rem; padding: 18px 48px; }
+  /* Practice question (2026-12-03): a chomping Pac-Man eating dots above the question */
+  .pac-row { display:flex; align-items:center; justify-content:center; gap:10px; height:56px; margin:6px 0 2px; overflow:hidden; }
+  .pac { position:relative; width:48px; height:48px; flex:none; }
+  .pac-top, .pac-bot { position:absolute; left:0; width:48px; height:24px; background:#ffd21e; }
+  .pac-top { top:0; border-radius:48px 48px 0 0; transform-origin:50% 100%; animation:pacTop .28s ease-in-out infinite alternate; }
+  .pac-bot { bottom:0; border-radius:0 0 48px 48px; transform-origin:50% 0; animation:pacBot .28s ease-in-out infinite alternate; }
+  .pac-top::after { content:''; position:absolute; width:6px; height:6px; border-radius:50%; background:#130f2a; left:24px; top:9px; }
+  @keyframes pacTop { from { transform:rotate(-38deg); } to { transform:rotate(0deg); } }
+  @keyframes pacBot { from { transform:rotate(38deg); } to { transform:rotate(0deg); } }
+  .pac-dots { display:flex; gap:18px; width:140px; overflow:hidden; }
+  .pac-dots i { flex:none; width:9px; height:9px; border-radius:50%; background:#ffd21e; animation:pacDots .56s linear infinite; }
+  @keyframes pacDots { from { transform:translateX(0); } to { transform:translateX(-27px); } }
 </style>
 </head>
 <body>
@@ -513,6 +525,7 @@ emoji-picker { width: 100%; height: min(62vh, 460px); --num-columns: 8; --emoji-
     <div id="question-block" class="hidden">
       <div class="timer-track"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
       <div class="pts-row" id="pts-row"><span id="pts-min">25p</span><span>worth <b id="pts-now">100p</b> now</span><span id="pts-max">100p</span></div>
+      <div id="q-pac" class="pac-row hidden" aria-hidden="true"><div class="pac"><div class="pac-top"></div><div class="pac-bot"></div></div><div class="pac-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="question" id="question-text"></div>
       <div id="streak-message" class="streak-message hidden"></div>
       <div id="correct-message" class="correct-message hidden"></div>
@@ -1676,6 +1689,7 @@ function renderQuestion(d) {
   if (!d || !d.active) return;
   const practice = !!d.practice;                    // the show's warm-up question: nothing counts
   document.getElementById('question-text').textContent = practice ? `Practice: ${d.question}` : d.question;
+  document.getElementById('q-pac').classList.toggle('hidden', !practice);   // the Pac-Man hint (2026-12-03)
   const graded = !!d.locked_globally;               // the Pi has graded: its word is final
   const revealed = questionRevealed(d);
   const correctIdx = graded ? d.correct_index : d.answer_index;

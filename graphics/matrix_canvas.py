@@ -1152,10 +1152,19 @@ def _render_quiz_mode(t):
         # then the 30s countdown bar as a single pixel row along the bottom
         # of the top banner (2026-10-19: was 2px, no gap).
         row_h = LINE_H - 1
-        line1, line2 = _quiz_banner_lines(tw)
-        no_scroll = _is_price_question()
-        draw_marquee(matrix_surface, "quiz_q1", line1, (tx, ty, tw, row_h), scroll=not no_scroll)
-        draw_marquee(matrix_surface, "quiz_q2", line2, (tx, ty + row_h, tw, row_h), scroll=not no_scroll)
+        if state.factoid_category == "practice":
+            # Practice question (2026-12-03, operator): short wording on panel 1 (config.PRACTICE_PANEL_LINES
+            # -- "fever?" is 33 px, so its "?" may overhang panel 2 by a pixel) and a chomping Pac-Man on
+            # panel 2, an extra-obvious hint for "Pac Man". Phones keep the full question.
+            _draw_pacman(PANELS[2], t, th - 1)
+            for i, line in enumerate(config.PRACTICE_PANEL_LINES[:2]):
+                draw_bitmap_text(matrix_surface, line, tx, ty + i * row_h,
+                                 clip_rect=(tx, ty + i * row_h, PANELS[1][2] + 2, row_h))
+        else:
+            line1, line2 = _quiz_banner_lines(tw)
+            no_scroll = _is_price_question()
+            draw_marquee(matrix_surface, "quiz_q1", line1, (tx, ty, tw, row_h), scroll=not no_scroll)
+            draw_marquee(matrix_surface, "quiz_q2", line2, (tx, ty + row_h, tw, row_h), scroll=not no_scroll)
         _draw_countdown_bar((tx, ty + th - 1, tw, 1))
     else:
         line1, line2 = _quiz_banner_lines(tw)
@@ -1194,6 +1203,37 @@ def _render_quiz_mode(t):
             _draw_answer_choice_cascade(choices, revealed)
         else:
             _draw_answer_choice_panels(choices, correct, sel, locked, t)
+
+
+def _draw_pacman(rect, t, height):
+    """A chomping Pac-Man crossing `rect` left to right, eating a row of dots (practice question,
+    2026-12-03). 1-bit like everything on the panels; `height` = rows to use (the countdown bar has the
+    bottom one)."""
+    x0, y0, w, _ = rect
+    r = 6                                   # 13 px across
+    cy = y0 + height // 2
+    travel = w + r
+    period = 2.6                            # seconds per crossing
+    cx = x0 - r // 2 + int(((t % period) / period) * travel)
+    mouth = abs(math.sin(t * math.pi * 4)) * 0.8   # radians, half-angle: open/close 4x a second
+    clip = pygame.Rect(x0, y0, w, height)
+    for dx in range(4, w, 6):               # the dots he hasn't eaten yet on this crossing
+        px = x0 + dx
+        if px > cx + 1:
+            for ox, oy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                if clip.collidepoint(px + ox, cy + oy - 1):
+                    matrix_surface.set_at((px + ox, cy + oy - 1), RED_FULL)
+    for yy in range(-r, r + 1):
+        for xx in range(-r, r + 1):
+            if xx * xx + yy * yy > r * r + r:
+                continue
+            if xx > 0 and abs(math.atan2(yy, xx)) < mouth:
+                continue                    # the open mouth (facing right)
+            if (xx, yy) in ((0, -3), (1, -3)):
+                continue                    # his eye
+            p = (cx + xx, cy + yy)
+            if clip.collidepoint(p):
+                matrix_surface.set_at(p, RED_FULL)
 
 
 def _is_price_question():

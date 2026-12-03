@@ -2825,6 +2825,7 @@ PRACTICE_QUESTION = {
     "category": "practice",
 }
 PRACTICE_MESSAGE = "This one doesn't count, but the next ones will!"
+PRACTICE_PANEL_LINES = ("What", "fever?")   # the board's wording: panel 1 only, Pac-Man has panel 2
 PRACTICE_MUSIC_FADE_MS = 1200            # the music fades as the show moves on to the wheel / first song
 PRACTICE_MAX_SECONDS = 90.0              # safety: never hold the show longer than this
 SHOW_INTRO_PUDDLES_SPEED = 128           # WLED "sx" for the outline's Puddles
