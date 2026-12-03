@@ -484,7 +484,7 @@ emoji-picker { width: 100%; height: min(62vh, 460px); --num-columns: 8; --emoji-
     <div id="goal-message" class="status hidden"></div>
 
     <div id="intermission-block" class="hidden">
-      <div class="win-message">Intermission</div>
+      <div class="win-message" id="intermission-title">Intermission</div>
       <div id="intermission-countdown" class="score" style="margin-bottom:10px">5:00</div>
       <div id="intermission-next" class="intermission-next hidden">Next game begins after this song</div>
       <div id="intermission-board" class="leaderboard"></div>
@@ -1068,10 +1068,10 @@ function renderLeaderboard(leaderboard, winScore) {
 
 // Last round's final standings, shown while the intermission clock runs.
 let _imKey = '';
-function renderIntermissionBoard(board, roundNo) {
+function renderIntermissionBoard(board, roundNo, showName) {
   const box = document.getElementById('intermission-board');
   if (!board || !board.length) { box.innerHTML = ''; _imKey = ''; return; }
-  const key = JSON.stringify(board) + '|' + playerId;
+  const key = JSON.stringify(board) + '|' + playerId + '|' + (showName || '');
   if (key === _imKey) return;   // render() runs 5x a second; only redraw on change
   _imKey = key;
   const top = Math.max(1, ...board.map(p => p.score));
@@ -1081,7 +1081,8 @@ function renderIntermissionBoard(board, roundNo) {
       <span class="lb-init">${esc(p.name)}</span>
       <span class="lb-score">${p.score}p</span>
     </div>`).join('');
-  box.innerHTML = `<div class="leaderboard-title">${roundNo ? 'Round ' + roundNo + ' final scores' : 'Last round'}</div>${rows}`;
+  const title = showName ? esc(showName) + ' final scores' : (roundNo ? 'Round ' + roundNo + ' final scores' : 'Last round');
+  box.innerHTML = `<div class="leaderboard-title">${title}</div>${rows}`;
 }
 
 let _nightKey = '';
@@ -1637,9 +1638,13 @@ function render() {
     const fin = !!d.intermission_finishing;
     document.getElementById('intermission-countdown').classList.toggle('hidden', fin);
     document.getElementById('intermission-next').classList.toggle('hidden', !fin);
-    renderIntermissionBoard(d.last_round_board, d.last_round_number);
+    const nb = d.night && d.night.break ? d.night : null;   // between two shows of a night (2026-12-03)
+    document.getElementById('intermission-title').textContent = nb ? 'Next show in' : 'Intermission';
+    renderIntermissionBoard(d.last_round_board, d.last_round_number, nb ? nb.prev : '');
     renderNightBoard(d.night_board);
-    document.getElementById('intermission-note').textContent = d.last_round_reason === 'songs'
+    document.getElementById('intermission-note').textContent = nb
+      ? (nb.next ? `Up next: ${nb.next}. New show, new scores -- your team carries on.` : 'New show, new scores -- your team carries on.')
+      : d.last_round_reason === 'songs'
       ? 'Out of songs -- the round goes to the leader on points. Scores are reset -- next round starts soon.'
       : d.last_round_reason === 'solo'
         ? 'Challenge over. Round scores are reset; night scores carry on -- next round starts soon.'

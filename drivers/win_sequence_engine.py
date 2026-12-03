@@ -106,6 +106,12 @@ def _finish_round(now):
 
 
 def _update_intermission(now):
+    if state.night_break:
+        # Between two shows of a night (2026-12-03): a plain countdown, then the next show.
+        _watchdog_auto_next(now)
+        if not state.intermission_paused and now >= state.intermission_ends_at:
+            show_engine.next_night_show()
+        return
     if state.intermission_paused:
         # The dead-air watchdog stays live even while the countdown itself
         # is frozen -- pausing is about giving the crowd more time, not

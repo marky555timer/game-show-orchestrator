@@ -57,6 +57,12 @@
     pointer-events: none; z-index: 200; max-width: 90vw; text-align: center;
   }
   .toast.show { opacity: 1; }
+  /* A night of shows (2026-12-03) */
+  .night-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  .night-row .num { color: #888; font-size: .8rem; width: 4.2em; flex: none; }
+  .night-row select { flex: 1; min-width: 0; padding: 9px; background: #111; color: #f2f2f2; border: 1px solid #333; border-radius: 8px; font-size: .95rem; }
+  .night-row .x { flex: none; padding: 8px 10px; }
+  .break-line { color: #777; font-size: .75rem; margin: 6px 0 0 4.6em; }
 </style>
 </head>
 <body>
@@ -82,12 +88,16 @@
   </div>
 
   <section>
-    <h2 style="margin-top:0">Show</h2>
+    <h2 style="margin-top:0" id="show-heading">Show</h2>
     <select id="show-select" onchange="onShowSelect()" style="width:100%;padding:10px;background:#111;color:#f2f2f2;border:1px solid #333;border-radius:8px;font-size:1rem"></select>
     <div id="show-summary" style="color:#999;font-size:.8rem;margin-top:6px"></div>
     <!-- Show length (2026-11-25): estimate stamped on every save (drivers/show_estimate.py) + self-test results -->
     <div id="show-est" style="margin-top:10px"></div>
-    <button class="btn primary big" style="margin-top:14px" onclick="startGameNow()">START GAME</button>
+    <!-- A night (2026-12-03): more shows after the first, each after a break once its winner is crowned -->
+    <div id="night-list"></div>
+    <button class="btn" style="margin-top:10px;width:100%" onclick="nightAdd()">+ ADD ANOTHER SHOW</button>
+    <div id="night-total" style="font-size:.85rem;margin-top:8px"></div>
+    <button class="btn primary big" id="start-btn" style="margin-top:14px" onclick="startGameNow()">START GAME</button>
     <div id="show-est-note" style="color:#666;font-size:.72rem;margin-top:6px"></div>
     <div style="font-size:.8rem;margin-top:8px"><a href="/designer" style="color:#6cb4ff">Open the Show Designer</a> to edit playlists, intro, questions and decades.</div>
     <!-- Self test (2026-11-23): drivers/selftest_engine.py -- folded away (2026-11-25) -->
@@ -241,7 +251,62 @@ function onShowSelect() {
   const sh = _shows.find((x) => x.name === name);
   document.getElementById('show-summary').textContent = showSummary(sh);
   renderShowEst();
+  renderNight();
 }
+
+// ------------------------------------------
+// A NIGHT OF SHOWS (2026-12-03): the shows after the first, in order. When a show's winner has been
+// crowned, phones show the intermission page with a 10-minute countdown, then the next show starts.
+// ------------------------------------------
+let _night = [];          // names of show 2, 3, ...
+const _NIGHT_KEY = 'setupNight';
+const _BREAK_MIN = 10;
+function _saveNight() { try { localStorage.setItem(_NIGHT_KEY, JSON.stringify(_night)); } catch (e) {} }
+function nightAdd() {
+  const first = document.getElementById('show-select').value;
+  const used = [first, ..._night];
+  const next = (_shows.find((x) => !used.includes(x.name)) || _shows[0] || {}).name;
+  if (!next) { showToast('No saved shows to add.'); return; }
+  _night.push(next); _saveNight(); renderNight();
+}
+function nightSet(i, name) { _night[i] = name; _saveNight(); renderNight(); }
+function nightRemove(i) { _night.splice(i, 1); _saveNight(); renderNight(); }
+function nightMove(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= _night.length) return;
+  [_night[i], _night[j]] = [_night[j], _night[i]]; _saveNight(); renderNight();
+}
+function _shortest(name) {
+  const sh = _shows.find((x) => x.name === name);
+  const by = sh && sh.est && sh.est.by_linger;
+  return by ? _estAt(by, 0) : null;
+}
+function renderNight() {
+  _night = _night.filter((n) => _shows.some((x) => x.name === n));
+  const opts = (sel) => _shows.map((x) => `<option value="${_esc(x.name)}"${x.name === sel ? ' selected' : ''}>${_esc(x.name)}</option>`).join('');
+  document.getElementById('night-list').innerHTML = _night.map((n, i) =>
+    `<div class="break-line">then a ${_BREAK_MIN}-minute break</div>` +
+    `<div class="night-row"><span class="num">Show ${i + 2}</span>` +
+    `<select onchange="nightSet(${i}, this.value)">${opts(n)}</select>` +
+    `<button class="btn x" title="Earlier" onclick="nightMove(${i},-1)" ${i ? '' : 'disabled'}>&#8593;</button>` +
+    `<button class="btn x" title="Later" onclick="nightMove(${i},1)" ${i < _night.length - 1 ? '' : 'disabled'}>&#8595;</button>` +
+    `<button class="btn x" title="Remove" onclick="nightRemove(${i})">&#10005;</button></div>`).join('');
+  const many = _night.length > 0;
+  document.getElementById('show-heading').textContent = many ? `Tonight: ${_night.length + 1} shows` : 'Show';
+  document.getElementById('start-btn').textContent = many ? `START NIGHT (${_night.length + 1} SHOWS)` : 'START GAME';
+  const tot = document.getElementById('night-total');
+  if (!many) { tot.innerHTML = ''; return; }
+  const all = [document.getElementById('show-select').value, ..._night].map(_shortest);
+  if (all.some((m) => m == null)) {
+    tot.innerHTML = '<span style="color:#888">Night length: some shows have no estimate yet.</span>';
+    return;
+  }
+  const m = all.reduce((a, b) => a + b, 0) + _BREAK_MIN * _night.length;
+  const h = Math.floor(m / 60), mm = Math.round(m % 60);
+  tot.innerHTML = `Night length (shortest): <b style="color:#ffcc00">${h ? h + ' h ' + mm + ' m' : mm + ' min'}</b>` +
+    ` <span style="color:#888">including ${_night.length} break${_night.length === 1 ? '' : 's'}</span>`;
+}
+try { _night = JSON.parse(localStorage.getItem(_NIGHT_KEY) || '[]') || []; } catch (e) { _night = []; }
 async function loadShows(selected) {
   const d = await api('/api/shows');
   if (!d) return;
@@ -273,6 +338,7 @@ function buildSetupPayload() {
     allowed_genres: st.allowed_genres || [],
     auto_final_round: false,
     show_name: name,
+    night: _night.length ? [name, ..._night] : [],
     rounds_estimate: 0,
   };
 }

@@ -762,7 +762,8 @@
           <input type="number" id="intermission-set-remaining-input" min="0" step="0.5" style="width:80px">
           <button class="btn" onclick="intermissionSetRemaining()">Set</button>
         </div>
-        <button class="btn primary" style="width:100%;margin-top:10px" onclick="intermissionEndNow()">END INTERMISSION &rarr; START NEXT ROUND</button>
+        <div id="night-next-line" style="display:none;margin-top:8px;font-size:.85rem;color:#ffcc00"></div>
+        <button class="btn primary" id="intermission-end-btn" style="width:100%;margin-top:10px" onclick="intermissionEndNow()">END INTERMISSION &rarr; START NEXT ROUND</button>
       </div>
       <div style="margin-top:12px; text-align:center;">
         <img src="/api/quiz/qr" style="width:200px; height:200px; border-radius:8px; background:#fff; padding:6px;">
@@ -2435,8 +2436,9 @@ async function roundsEnd() {
   if (r && !r.ok) alert(r.reason || 'Could not end the round.');
   roundsRefresh();
 }
+let _nightBreak = false;
 async function intermissionEndNow() {
-  if (!confirm('End the intermission now and start the next round?')) return;
+  if (!confirm(_nightBreak ? 'End the break now and start the next show?' : 'End the intermission now and start the next round?')) return;
   await roundsNext();
   refreshGamepadStatus();
 }
@@ -2637,6 +2639,14 @@ async function refreshGamepadStatus() {
     document.getElementById('intermission-countdown').textContent = mm + ':' + ss;
     document.getElementById('intermission-paused-badge').style.display = _intermissionPaused ? '' : 'none';
     document.getElementById('intermission-pause-btn').textContent = _intermissionPaused ? 'Resume' : 'Pause';
+    // A night of shows (2026-12-03): the break between two shows
+    const nb = d.night && d.night.break ? d.night : null;
+    _nightBreak = !!nb;
+    const nl = document.getElementById('night-next-line');
+    nl.style.display = nb ? '' : 'none';
+    if (nb) nl.textContent = `Show ${nb.index + 1} of ${nb.shows.length} (${nb.prev}) is over. Next: ${nb.next}.`;
+    document.getElementById('intermission-end-btn').innerHTML = nb
+      ? 'END BREAK &rarr; START NEXT SHOW' : 'END INTERMISSION &rarr; START NEXT ROUND';
   } else {
     introControls.style.display = 'none';
   }

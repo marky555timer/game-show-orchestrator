@@ -517,7 +517,7 @@ def _render_intermission_countdown(pid, rect):
                          (x, y + LINE_H, 64, LINE_H), align="center")
         return
     if pid == 5:
-        label = "PAUSED" if state.intermission_paused else "NEXT GAME"
+        label = "PAUSED" if state.intermission_paused else ("NEXT SHOW" if state.night_break else "NEXT GAME")
         draw_marquee(matrix_surface, "intermission_label", label, rect, align="center")
         return
     remaining = win_sequence_engine.get_intermission_remaining_seconds(time.time())

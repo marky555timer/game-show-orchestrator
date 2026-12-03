@@ -379,6 +379,7 @@ if app is not None:
         auto_final_round: bool = False
         rounds_estimate: int = 0  # computed client-side from the time-range slider
         show_name: str = ""       # saved show to run (drivers/show_library.py); "" = last played
+        night: list[str] = []     # a night (2026-12-03): shows to play in a row, show_name first
 
     class ShowSchedule(ShowSetupSave):
         target_epoch: float
@@ -1235,7 +1236,8 @@ if app is not None:
             "intermission_remaining_seconds": intermission_remaining,
             "intermission_finishing": bool(state.intermission_active and state.intermission_finishing),
             "last_round_board": (state.last_round_board[:10] if state.intermission_active else []),
-            "night_board": (_night_board() if state.intermission_active else []),
+            "night_board": (_night_board() if state.intermission_active and not state.night_break else []),
+            "night": show_engine.night_view(),
             "last_round_number": state.last_round_number,
             "last_round_reason": state.last_round_reason,
             "solo": _solo_view(),
@@ -3385,6 +3387,7 @@ if app is not None:
             "show_phase": state.show_phase,
             "opening_stage": show_engine.opening_stage(),
             "practice_next": show_engine.practice_next(),
+            "night": show_engine.night_view(),
             "show_selected": state.show_selected,
             "show_running": show_runner.running_name(),
             "show_mode": show_runner.mode(),
@@ -3534,7 +3537,8 @@ if app is not None:
     @app.post("/api/show/save-and-start-now")
     def show_save_and_start_now(body: ShowSetupSave):
         _apply_show_setup(body)
-        ok = show_engine.start_show(state.show_selected)
+        night = [state.show_selected] + [n for n in body.night[1:] if n] if len(body.night) > 1 else None
+        ok = show_engine.start_show(state.show_selected, night=night)
         return {"ok": ok}
 
     # Self test (2026-11-23): plays every show back to back at 0-100% linger (drivers/selftest_engine.py).
@@ -3788,6 +3792,8 @@ if app is not None:
         # START NEXT ROUND: ends the intermission now.
         if not state.intermission_active:
             return {"ok": False, "reason": "Not in an intermission."}
+        if state.night_break:     # between two shows of a night: START NEXT SHOW
+            return {"ok": show_engine.next_night_show("operator")}
         from drivers import win_sequence_engine
         win_sequence_engine._end_intermission("operator")
         return {"ok": True}

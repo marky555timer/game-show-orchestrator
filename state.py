@@ -655,6 +655,12 @@ class State:
         self.show_practice_started_at = 0.0
         self.show_practice_wipe = False     # the open's "Let's Play" is up and slides away first
         self.show_practice_done = False     # practice over, the wheel / first song not in yet
+        # A night (2026-12-03): several saved shows in a row (Setup page). Between shows the
+        # intermission runs with night_break set (config.NIGHT_BREAK_MINUTES), then the next show loads.
+        self.night_shows = []               # show names in order; [] = a single show
+        self.night_index = 0                # which of night_shows is running
+        self.night_break = False            # the intermission between two shows
+        self.night_prev_show = ""           # the show that just ended (phones' board title)
         self.show_song_ending = ""         # saved ending of the playing song: "" | "full" | "quiz" | "cut"
         self.show_spin_active = False      # a wheel spin (or the fade/stab around it) owns the show right now
         self.show_wheel_started_at = 0.0   # when the wheel began spinning (0 = not spinning)

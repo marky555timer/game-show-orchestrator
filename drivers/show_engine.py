@@ -75,18 +75,24 @@ def resolve_show(name=None):
     return show_library.last_played() or show_library.create()
 
 
-def start_show(name=None, hands_off=False):
+def start_show(name=None, hands_off=False, night=None, _night_next=False):
     """Panel menu / web: load a saved show and go to BLACK (dark). A hands-off
-    start goes straight on into the intro."""
+    start goes straight on into the intro.
+    night: the Setup page's list of shows to play in a row (2026-12-03) -- `name` is its first.
+    Any other start is a single show and forgets a night. _night_next: next_night_show()."""
     if state.show_phase not in ("setup", "countdown", "outro", "live"):
         return False
-    if state.show_phase == "live" and not state.show_background:
+    if state.show_phase == "live" and not state.show_background and not _night_next:
         return False
     from drivers import failover_engine
     if not failover_engine.start_allowed():
         print("[SHOW] Start refused -- the other Pi is running the show (TAKE CONTROL on this Pi's remote).")
         return False
     _stop_background()
+    if night is not None:
+        set_night(night)
+    elif not _night_next:
+        set_night([])
     _prepare(resolve_show(name))
     state.show_hands_off = hands_off
     _enter_dark()
@@ -97,7 +103,105 @@ def start_show(name=None, hands_off=False):
 
 def enter_dark():
     """Web Setup page "Start Game" / a scheduled countdown reaching zero."""
-    return start_show()
+    return start_show(night=state.night_shows or None)
+
+
+# ------------------------------------------------------------- a night
+def set_night(names):
+    """The night's shows in order (2026-12-03). One show or none = an ordinary single show."""
+    names = [n for n in (names or []) if show_library.get(n)]
+    state.night_shows = names if len(names) > 1 else []
+    state.night_index = 0
+    state.night_break = False
+    state.night_prev_show = ""
+    if state.night_shows:
+        print(f"[SHOW] Night of {len(names)} shows: {' -> '.join(names)}.")
+
+
+def night_next_name():
+    """The show that follows the one running (or the break), "" if this is the night's last."""
+    i = state.night_index + 1
+    return state.night_shows[i] if state.night_shows and i < len(state.night_shows) else ""
+
+
+def night_view():
+    """For the remote and the phones."""
+    if not state.night_shows:
+        return None
+    return {"shows": list(state.night_shows), "index": state.night_index,
+            "break": bool(state.night_break), "next": night_next_name(),
+            "prev": state.night_prev_show}
+
+
+def _start_night_break(now):
+    """A show of the night is over and its champion has had the outro: the intermission page with
+    config.NIGHT_BREAK_MINUTES on the clock, music playing, then next_night_show()."""
+    global _seq
+    _seq = None
+    show_bed.stop_all(400)
+    state.night_prev_show = state.show_selected
+    state.night_break = True
+    state.show_spin_active = False
+    state.show_wheel_started_at = 0.0
+    state.show_background = False
+    state.show_phase = "live"
+    state.show_phase_started_at = now
+    state.questions_suppressed = True
+    state.mode = state.MODE_DJ
+    state.show_energy_max = 0
+    state.show_require_decade = False
+    state.show_allowed_decades = []
+    # the finished show's final standings for the phones' intermission page
+    try:
+        from drivers import player_profile
+        rows = sorted(((pid, p, s) for pid, s in state.show_cumulative_scores.items()
+                       for p in [state.quiz_players.get(pid)] if p and s > 0),
+                      key=lambda r: r[2], reverse=True)
+        state.last_round_board = [{
+            "player_id": pid, "rank": i + 1, "score": s,
+            "name": p.get("name") or p.get("initials", "???"),
+            "emoji": p.get("emoji") or player_profile.DEFAULT_EMOJI,
+            "avatar_color": p.get("avatar_color", state.AVATAR_COLORS[0]),
+        } for i, (pid, p, s) in enumerate(rows[:10])]
+    except Exception as exc:
+        print(f"[SHOW] Night break: couldn't build the final board: {exc}")
+        state.last_round_board = []
+    for player in state.quiz_players.values():
+        player["score"] = 0
+    state.game_winner_player_id = ""
+    state.intermission_paused = False
+    state.intermission_paused_remaining = 0.0
+    state.intermission_finishing = False
+    state.intermission_active = True
+    state.intermission_ends_at = now + config.NIGHT_BREAK_MINUTES * 60.0
+    path = _pick_energy()
+    if path:
+        deck_orchestrator.set_cued_track(path)
+    deck_orchestrator.trigger_plain_move()
+    midi_driver.tween_channel_faders_to(state.music_volume, 3.0)
+    print(f"[SHOW] Night break: {config.NIGHT_BREAK_MINUTES} min, then '{night_next_name()}'.")
+
+
+def next_night_show(why="countdown"):
+    """The break between shows is over (its clock ran out, or the remote's START NEXT SHOW): the next
+    show loads -- the break music fades into BLACK -- and its intro starts. Players keep their teams;
+    scores start again for the new show."""
+    nxt = night_next_name()
+    state.night_break = False
+    state.intermission_active = False
+    state.intermission_finishing = False
+    state.intermission_paused = False
+    state.intermission_ends_at = 0.0
+    state.last_round_board = []
+    if not nxt:
+        return False
+    state.night_index += 1
+    state.setup_music = True        # _enter_dark() fades the break music instead of cutting it
+    print(f"[SHOW] Night: break over ({why}) -- show {state.night_index + 1} of {len(state.night_shows)}, '{nxt}'.")
+    ok = start_show(nxt, hands_off=state.show_hands_off, _night_next=True)
+    if ok:
+        begin_intro()
+    return ok
 
 
 def _enter_dark():
@@ -130,7 +234,7 @@ def _enter_dark():
     from inputs import gamepad
     gamepad.cancel_question()
 
-    _reset_asked_tracking()
+    _reset_asked_tracking(keep_asked=state.night_index > 0)   # a night: no question twice
 
     now = time.time()
     state.show_phase = "dark"
@@ -162,18 +266,22 @@ def _enter_dark():
           f"{' (hands-off)' if state.show_hands_off else ', waiting for a button'}.")
 
 
-def _reset_asked_tracking():
+def _reset_asked_tracking(keep_asked=False):
     """New show = nobody has heard anything yet. The "already asked" memory
     used to last the whole app session, so a restarted show skipped the
     "Who is this?" teaser (the thing that starts each song's questions) for
     every artist asked about in the earlier run, and the first song kept
     last run's half-used question queue."""
     from drivers import mystery_band_engine, ask_questions
-    print(f"[SHOW] New show -- forgetting {len(state.asked_artists)} asked artist(s) and "
-          f"{len(state.asked_question_texts)} asked question(s).")
-    state.asked_artists.clear()
-    state.mystery_asked_songs.clear()
-    state.asked_question_texts.clear()
+    if keep_asked:
+        # The next show of a night (2026-12-03): same room, so nothing asked earlier tonight comes again.
+        print(f"[SHOW] Next show of the night -- keeping {len(state.asked_question_texts)} asked question(s).")
+    else:
+        print(f"[SHOW] New show -- forgetting {len(state.asked_artists)} asked artist(s) and "
+              f"{len(state.asked_question_texts)} asked question(s).")
+        state.asked_artists.clear()
+        state.mystery_asked_songs.clear()
+        state.asked_question_texts.clear()
     state.mystery_track_key = ""          # re-evaluate the teaser even on the same song
     mystery_band_engine._pending_mystery = None
     ask_questions._pending = None
@@ -408,7 +516,8 @@ def _update_seq(now):
 def _practice_wanted():
     """The show's "practice" option (default on) -- and only when the show asks questions at all."""
     show = show_library.get(state.show_selected) or {}
-    return bool(show.get("practice", True)) and not state.questions_suppressed
+    return (bool(show.get("practice", True)) and not state.questions_suppressed
+            and state.night_index == 0)      # a night's later shows: the room already knows how
 
 
 def _start_practice(now):
@@ -779,6 +888,7 @@ def back_to_menu(keep_music=False):
     state.show_intro_waiting = False
     state.show_phase = "setup"
     state.show_phase_started_at = time.time()
+    set_night([])
     from drivers import panel_menu
     panel_menu.reset(touched=True)
     if keep_music:
@@ -913,4 +1023,7 @@ def update(now):
 
     if (state.show_phase == "outro" and _outro_music_started
             and now >= state.show_outro_music_ends_at + 1.0):
-        _start_background(now)
+        if night_next_name():
+            _start_night_break(now)      # a night: the break, then the next show
+        else:
+            _start_background(now)

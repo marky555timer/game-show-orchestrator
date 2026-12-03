@@ -2828,6 +2828,8 @@ PRACTICE_MESSAGE = "This one doesn't count, but the next ones will!"
 PRACTICE_PANEL_LINES = ("What", "fever?")   # the board's wording: panel 1 only, Pac-Man has panel 2
 PRACTICE_MUSIC_FADE_MS = 1200            # the music fades as the show moves on to the wheel / first song
 PRACTICE_MAX_SECONDS = 90.0              # safety: never hold the show longer than this
+# A night of several shows (2026-12-03): the intermission between one show's champion and the next show
+NIGHT_BREAK_MINUTES = 10
 SHOW_INTRO_PUDDLES_SPEED = 128           # WLED "sx" for the outline's Puddles
 SHOW_INTRO_PUDDLES_PALETTE = 0           # index into ACCENT_PALETTE_NAMES; 0 = Default (the white color slot)
 # Animation period fed into drivers/lighting_engine.py::_dj_theme_frame() for
