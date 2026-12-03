@@ -10,11 +10,22 @@
 //   GET   ?r=<session>[&p=<player id>]&json=1     -> its data
 //         The board is public (team names, emoji, totals). A team's own
 //         answers are only returned when its 32-hex player id is supplied.
+//   GET   ?r=<session>&card=1                     -> the link-preview picture
+//
+// Sharing (2026-12-03): the POST may carry "card", a base64 JPEG made by the show
+// machine (drivers/share_card.py: tonight's champion, the top five and "Book at
+// triviacade.com"). The page names it as its og:image, so a link shared to
+// Facebook, iMessage, X etc. previews as that picture; nights without one use
+// share_default.jpg. Everything share-related points at the main site for booking.
 require __DIR__ . '/config.php';
 
 define('RESULTS_DIR', STATE_DIR . '/results');
 define('RESULTS_KEEP_DAYS', 30);
-define('RESULTS_MAX_BYTES', 400000);
+define('RESULTS_MAX_BYTES', 1600000);
+define('CARD_MAX_BYTES', 900000);
+define('SITE_URL', 'https://triviacade.com');
+define('BOOK_URL', 'https://triviacade.com/#book');
+define('RESULTS_URL', SITE_URL . '/play/results.php');
 
 function res_id_ok($s) { return is_string($s) && preg_match('/^[a-z0-9]{6,32}$/', $s) === 1; }
 function res_pid_ok($s) { return is_string($s) && preg_match('/^[0-9a-f]{32}$/', $s) === 1; }
@@ -52,8 +63,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode(['ok' => false, 'error' => 'could not write']);
         exit;
     }
+    // The link-preview picture, if the show machine sent one (a bad one never fails the upload).
+    $card = is_string($data['card'] ?? null) ? base64_decode($data['card'], true) : false;
+    if ($card !== false && strlen($card) <= CARD_MAX_BYTES && strncmp($card, "\xFF\xD8\xFF", 3) === 0) {
+        @file_put_contents(RESULTS_DIR . '/' . $res['session'] . '.jpg', $card, LOCK_EX);
+    }
     $cutoff = time() - RESULTS_KEEP_DAYS * 86400;
-    foreach (glob(RESULTS_DIR . '/*.json') ?: [] as $f) {
+    foreach (array_merge(glob(RESULTS_DIR . '/*.json') ?: [], glob(RESULTS_DIR . '/*.jpg') ?: []) as $f) {
         if (@filemtime($f) < $cutoff) @unlink($f);
     }
     echo json_encode(['ok' => true]);
@@ -62,6 +78,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $sid = $_GET['r'] ?? '';
 $pid = $_GET['p'] ?? '';
+
+if (isset($_GET['card'])) {
+    $img = res_id_ok($sid) ? RESULTS_DIR . '/' . $sid . '.jpg' : '';
+    if ($img === '' || !is_file($img)) $img = __DIR__ . '/share_default.jpg';
+    header('Content-Type: image/jpeg');
+    header('Cache-Control: public, max-age=86400');
+    header('Content-Length: ' . filesize($img));
+    readfile($img);
+    exit;
+}
 
 if (isset($_GET['json'])) {
     header('Content-Type: application/json; charset=utf-8');
@@ -109,16 +135,53 @@ if (isset($_GET['json'])) {
     exit;
 }
 
+// Link-preview tags, filled in here because Facebook's and the others' link readers don't run the
+// page's script. Always the public board (never a team's private ?p= link).
+$h = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
+$og_title = 'Triviacade Results';
+$og_desc = 'Live music trivia, played on every phone in the room. Want Triviacade at your bar? Book a night at triviacade.com.';
+$og_url = SITE_URL . '/play/';
+$og_img = RESULTS_URL . '?card=1';
+$file = res_id_ok($sid) ? RESULTS_DIR . '/' . $sid . '.json' : '';
+$night = ($file !== '' && is_file($file)) ? json_decode(file_get_contents($file), true) : null;
+if (is_array($night) && is_array($night['players'] ?? null) && $night['players']) {
+    $ps = array_values($night['players']);
+    usort($ps, function ($a, $b) { return ($a['rank'] ?? 0) <=> ($b['rank'] ?? 0); });
+    date_default_timezone_set('America/New_York');
+    $when = date('l, M j', (int)($night['ended_at'] ?? time()));
+    $n = count($ps);
+    $og_title = trim((string)($ps[0]['name'] ?? '')) . ' won Triviacade!';
+    $og_desc = $n . ' team' . ($n === 1 ? '' : 's') . ' played live music trivia on ' . $when
+             . '. Want Triviacade at your bar? Book a night at triviacade.com.';
+    $og_url = RESULTS_URL . '?r=' . $sid;
+    $jpg = RESULTS_DIR . '/' . $sid . '.jpg';
+    $og_img = RESULTS_URL . '?r=' . $sid . '&card=1' . (is_file($jpg) ? '&v=' . filemtime($jpg) : '');
+}
+
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');
-echo <<<'HTML'
-<!doctype html>
+echo '<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Triviacade Results</title>
+<title>' . $h($og_title) . '</title>
+<meta name="description" content="' . $h($og_desc) . '">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Triviacade">
+<meta property="og:title" content="' . $h($og_title) . '">
+<meta property="og:description" content="' . $h($og_desc) . '">
+<meta property="og:url" content="' . $h($og_url) . '">
+<meta property="og:image" content="' . $h($og_img) . '">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Triviacade final scores. Want Triviacade at your bar? Book at triviacade.com">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="' . $h($og_url) . '">
+';
+echo <<<'HTML'
 <style>
   :root { color-scheme: dark; --ink:#130F2A; --stage-inset:#241D52; --rail:#3A3080; --text:#F1EEFF; --muted:#B9B2DE; --faint:#7D75B0; --amber:#FFB21E; --pink:#FF4D94; --green:#5BE38A; }
   * { box-sizing: border-box; }
@@ -144,6 +207,11 @@ echo <<<'HTML'
   .ans.right .mark { color:var(--green); } .ans.wrong .mark { color:var(--pink); }
   .cat { font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--amber); }
   .hidden { display:none; }
+  .share { margin:18px 0 6px; }
+  .book { margin:22px 0 4px; padding:18px 16px 20px; border-radius:16px; background:linear-gradient(135deg, var(--amber), var(--pink)); color:var(--ink); }
+  .book b { display:block; font-size:1.2rem; margin-bottom:4px; }
+  .book span { font-size:.92rem; font-weight:600; }
+  .book .btn { background:var(--ink); color:var(--text); margin-top:12px; }
 </style>
 </head>
 <body>
@@ -204,6 +272,34 @@ echo <<<'HTML'
       out.appendChild(ans);
     }
     out.appendChild(el('div', 'small', 'Thank you for playing! ❤️'));
+    // Share the public board (never this team's private ?p= link); the preview picture and the
+    // text both point at the main site for booking.
+    var pub = location.origin + location.pathname + '?r=' + encodeURIComponent(r);
+    var shareText = 'We just played Triviacade, live music trivia! Want it at your bar? Book at triviacade.com';
+    var sh = el('div', 'share');
+    var sb = el('button', 'btn', 'Share results');
+    sb.onclick = function () {
+      if (navigator.share) {
+        navigator.share({title: 'Triviacade results', text: shareText, url: pub}).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(pub + '\n' + shareText).then(function () { sb.textContent = 'Link copied'; });
+      } else {
+        window.prompt('Copy this link:', pub);
+      }
+    };
+    sh.appendChild(sb);
+    var fb = el('a', 'btn ghost', 'Facebook');
+    fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pub);
+    fb.target = '_blank'; fb.rel = 'noopener';
+    sh.appendChild(fb);
+    out.appendChild(sh);
+    var book = el('div', 'book');
+    book.appendChild(el('b', '', 'Want Triviacade at your bar?'));
+    book.appendChild(el('span', '', 'Music, lights and a live game show on every phone. We bring everything.'));
+    book.appendChild(document.createElement('br'));
+    var bk = el('a', 'btn', 'Book a night'); bk.href = 'https://triviacade.com/#book';
+    book.appendChild(bk);
+    out.appendChild(book);
     var home = el('a', 'btn ghost', 'Play at the next show'); home.href = '/play/';
     out.appendChild(home);
   }

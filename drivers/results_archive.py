@@ -123,12 +123,22 @@ def _upload(session_id, data):
             return
     except Exception:
         return
+    body = {"secret": config.TUNNEL_REDIRECT_SECRET, "results": data}
+    # The link-preview picture (2026-12-03): results.php names it as the page's og:image, so a shared
+    # link shows tonight's champion + "Book at triviacade.com" on Facebook etc.
+    try:
+        import base64
+        from drivers import share_card
+        card = share_card.render(data)
+        if card:
+            body["card"] = base64.b64encode(card).decode("ascii")
+    except Exception as exc:
+        print(f"[RESULTS] share picture for {session_id} failed: {exc}")
     # WiFi at a venue can be flaky: a few tries over about ten minutes.
     for delay in (0, 15, 60, 180, 360):
         time.sleep(delay)
         try:
-            r = requests.post(config.RESULTS_PUBLIC_URL,
-                              json={"secret": config.TUNNEL_REDIRECT_SECRET, "results": data}, timeout=10)
+            r = requests.post(config.RESULTS_PUBLIC_URL, json=body, timeout=20)
             if r.status_code == 200 and (r.json() or {}).get("ok"):
                 try:
                     os.makedirs(_DIR, exist_ok=True)
