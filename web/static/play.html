@@ -184,6 +184,13 @@ button { cursor: pointer; font-family: var(--body); }
   width: 100%; margin-top: 12px;
 }
 a.btn { display: block; text-align: center; text-decoration: none; box-sizing: border-box; }   /* link buttons sat inline, overlapping */
+/* Share row on question results + intermission (2026-12-03) */
+.share-row { display: flex; gap: 10px; justify-content: center; margin: 14px 0 2px; }
+.share-row .sbtn { flex: 1; max-width: 170px; padding: 10px 12px; border-radius: 999px; border: 2px solid var(--rail);
+  background: transparent; color: var(--text); font: inherit; font-size: .95rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.share-row .sbtn.fb { border-color: #1877F2; }
+.share-book { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+.share-book a { color: var(--amber); font-weight: 700; }
 .btn.primary { background: var(--amber); border-color: var(--amber); color: var(--ink); }
 .btn.primary:hover, .btn.primary:active { background: #ffc54d; border-color: #ffc54d; }
 
@@ -472,6 +479,8 @@ emoji-picker { width: 100%; height: min(62vh, 460px); --num-columns: 8; --emoji-
       <div id="intermission-night" class="leaderboard" style="margin-top:14px"></div>
       <button class="btn primary hidden" id="intermission-review" onclick="openRecap()" style="margin:12px 0">Review tonight's questions &amp; answers</button>
       <div class="status" id="intermission-note">Scores are reset -- next game starts soon.</div>
+      <div class="share-row"><button type="button" class="sbtn" onclick="shareNow(this)">Share</button><a class="sbtn fb" href="#" onclick="return shareFacebook()">Facebook</a></div>
+      <div class="share-book">Want Triviacade at your bar? <a href="https://triviacade.com/#book" target="_blank" rel="noopener">Book a night</a></div>
     </div>
 
     <div id="medley-block" class="hidden">
@@ -512,6 +521,10 @@ emoji-picker { width: 100%; height: min(62vh, 460px); --num-columns: 8; --emoji-
       <div id="choices"></div>
       <button class="btn primary hidden" id="lock-btn" onclick="lockAnswer()">Lock Answer</button>
       <div class="status hidden" id="locked-status">Locked in! Waiting for the round to end&hellip;</div>
+      <div id="q-share" class="hidden">
+        <div class="share-row"><button type="button" class="sbtn" onclick="shareNow(this)">Share</button><a class="sbtn fb" href="#" onclick="return shareFacebook()">Facebook</a></div>
+        <div class="share-book">Want Triviacade at your bar? <a href="https://triviacade.com/#book" target="_blank" rel="noopener">Book a night</a></div>
+      </div>
     </div>
   </section>
 
@@ -1351,6 +1364,27 @@ function linkBlock(link, myLink) {
     <button class="btn" data-link="${esc(link)}" onclick="shareResults(this)">Share</button>
     <a class="btn" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}" target="_blank" rel="noopener">Facebook</a>${book}`;
 }
+// Mid-game sharing (question results, intermission): a brag line + the main site for booking.
+function liveShareText() {
+  const d = lastD || {};
+  const rank = d.my_rank, teams = d.team_count;
+  const who = d.name ? `Team ${d.name}` : 'We';
+  const standing = (rank && teams > 1) ? ` ${d.name ? 'is' : 'are'} #${rank} of ${teams} teams` : (d.name ? ' is playing' : ' are playing');
+  return `${who}${standing} at Triviacade, live music trivia! Want it at your bar? Book at triviacade.com`;
+}
+async function shareNow(btn) {
+  const text = liveShareText();
+  if (navigator.share) {
+    try { await navigator.share({title: 'Triviacade', text, url: SITE_URL}); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text + '\n' + SITE_URL); btn.textContent = 'Copied'; return; } catch (e) {}
+  window.prompt('Copy this:', text + ' ' + SITE_URL);
+}
+function shareFacebook() {
+  window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(SITE_URL), '_blank', 'noopener');
+  return false;
+}
 async function shareResults(btn) {
   const url = btn.dataset.link;
   if (navigator.share) {
@@ -1659,6 +1693,7 @@ function renderQuestion(d) {
     : Object.assign({}, p, {status: answered ? (right ? 'correct' : 'incorrect') : 'no_answer', score: p.score + pendingPts}))
     : d.round_roster);
   document.getElementById('question-block').classList.toggle('qopen', !revealed);
+  document.getElementById('q-share').classList.toggle('hidden', !revealed);   // share once the answer is out
   const rr = d.round_roster || [];
   document.getElementById('locked-count').textContent =
     rr.length ? `${rr.filter(p => p.status !== 'thinking').length} of ${rr.length} locked in` : '';
