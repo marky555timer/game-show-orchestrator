@@ -1739,9 +1739,16 @@ def _render_show_intro(t):
     el = t - state.show_phase_started_at
     slide = c.SHOW_INTRO_SLIDE_SECONDS
 
+    if state.show_practice_started_at:
+        _render_practice(t)
+        return
+
     if state.show_wheel_started_at:
         _render_spin(t)
         return
+
+    if state.show_practice_done:
+        return      # practice is over: dark until the wheel / the first song
 
     if el >= c.SHOW_INTRO_LETS_PLAY_AT_SECONDS:
         _draw_intro_text("Let's Play")
@@ -1766,6 +1773,28 @@ def _render_show_intro(t):
         p = (el - (c.SHOW_INTRO_LINE2_OUT_AT_SECONDS - slide)) / slide
         _draw_intro_text(line2, _slide_out_shift(p))
     # else: 8s -> 9s blank, the beat before "Let's Play" cuts in
+
+
+def _render_practice(t):
+    """Practice round (2026-12-03, drivers/show_engine.py): the open's "Let's Play" slides away (the
+    "Trivia" / "cade" words go with it), "PRACTICE!" slides in on the top strip, and once the question
+    is asked it is drawn exactly like any other question."""
+    if state.mode == state.MODE_GAME:
+        _render_quiz_mode(t)
+        return
+    el = t - state.show_practice_started_at
+    if el >= config.PRACTICE_QUESTION_AT_SECONDS:
+        return      # the question has been and gone: dark while the show moves on
+    slide = config.SHOW_INTRO_SLIDE_SECONDS
+    if state.show_practice_wipe:
+        if el < slide:
+            _draw_intro_text("Let's Play", _slide_out_shift(el / slide))
+            return
+        el -= slide
+    if el < slide:
+        _draw_intro_text("PRACTICE!", _slide_in_shift(el / slide))
+    else:
+        _draw_intro_text("PRACTICE!")
 
 
 def _render_show_outro(t):

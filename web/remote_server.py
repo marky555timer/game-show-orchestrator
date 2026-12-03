@@ -1184,6 +1184,9 @@ if app is not None:
             "answer_index": state.factoid_correct_index if active else -1,
             "reveal_text": _reveal_correction() if active else "",
             "bonus_round": active and state.factoid_category == "identify_band",
+            # the show's practice question (2026-12-03): no points; the phone says so with the answer
+            "practice": active and state.factoid_category == "practice",
+            "practice_message": config.PRACTICE_MESSAGE,
             "my_first": player_id_is_first(player_id),
             "listen_enabled": state.listen_enabled,
             "round_id": state.quiz_round_id,
@@ -3815,6 +3818,7 @@ if app is not None:
         outro: Optional[bool] = None
         questions: Optional[bool] = None
         listen: Optional[bool] = None
+        practice: Optional[bool] = None
         low: Optional[str] = None
         high: Optional[str] = None
         items: Optional[list[dict]] = None

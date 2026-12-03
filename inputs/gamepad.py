@@ -362,6 +362,10 @@ def _grade_multiplayer_round():
     if state.price_game_audio_active:
         price_game_engine.end_price_game_audio_on_answer()
 
+    if state.factoid_category == "practice":
+        _grade_practice_round()
+        return
+
     results = []
     winning_player_id = None
     # Speed-scaled points (2026-11-15): a right answer is worth more the sooner
@@ -512,6 +516,32 @@ def _grade_multiplayer_round():
         # on the timer). A question nobody touched stays silent.
         anyone_answered = bool(results) or state.quiz_selected_index >= 0
         trigger_loss(play_sfx=not silent_timeout, honk=anyone_answered)
+
+def _grade_practice_round():
+    """The show's practice question (2026-12-03, drivers/show_engine.py): graded and celebrated like any
+    other so the room sees how it works, but nothing counts -- no points, no streaks, not in the recap,
+    no misses toward "Still playing?"."""
+    results = []
+    for player_id, player in state.quiz_players.items():
+        player["last_points"] = 0
+        player["streak_lost"] = 0
+        if player["locked"]:
+            results.append({"player_id": player_id, "initials": player["initials"],
+                            "correct": player["selected_index"] == state.factoid_correct_index})
+    state.quiz_last_round_results = results
+    state.round_bonus_player_id = ""
+    correct_count = sum(1 for r in results if r["correct"])
+    operator_correct = (state.quiz_selected_index >= 0
+                        and state.quiz_selected_index == state.factoid_correct_index)
+    print(f"[PRACTICE] GRADE -> {correct_count}/{len(results)} locked-in players correct (not scored).")
+    state.round_any_correct = correct_count > 0 or operator_correct
+    if state.round_any_correct:
+        trigger_big_win()
+    else:
+        if not state.round_timed_out:
+            strobe_engine.flash(config.STROBE_NO_WINNERS_SECONDS, "(no winners)")
+        trigger_loss(play_sfx=not state.round_timed_out, honk=False)
+
 
 def abort_game_mode_early():
     """Btn7, at ANY point in GAME_MODE (question live, grading, or the

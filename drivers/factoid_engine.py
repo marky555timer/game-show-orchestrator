@@ -519,8 +519,8 @@ def has_next_queued_question():
     """Non-mutating twin of advance_to_next_queued_question()'s "is there
     anything to advance to?" check -- lets the post-grade hold know whether
     this is the LAST question of the round before it's actually popped."""
-    if state.factoid_category == "price_game":
-        return False  # Price Game is a one-off, never a segue into the queue
+    if state.factoid_category in ("price_game", "practice"):
+        return False  # Price Game / the show's practice question: one-offs, never a segue into the queue
     queue = state.track_question_queue
     if not queue:
         return False
@@ -540,7 +540,7 @@ def advance_to_next_queued_question():
     unconditionally -- left in place (not discarded) in case a player
     joins mid-track and the full multiplayer queue becomes relevant again.
     Returns False if every remaining queued question is excluded."""
-    if not state.track_question_queue:
+    if not state.track_question_queue or state.factoid_category == "practice":
         return False
     _maybe_promote_era_question(state.track_question_queue)
     queue = state.track_question_queue

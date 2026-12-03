@@ -746,9 +746,17 @@ def poll_hardware(now):
         return
 
     if state.show_phase == "intro":
+        from drivers import live_round_engine, show_engine
+        if state.show_practice_started_at:
+            # Practice question (2026-12-03): the panel buttons answer / skip the answer hold as usual.
+            if live_round_engine.is_round_active():
+                from inputs import gamepad
+                gamepad.select_and_grade_quiz_answer(config.SIMON_HW_COLOR_ORDER.index(pressed_colors[0]))
+            elif state.mode == state.MODE_GAME and state.quiz_locked:
+                state.quiz_skip_wait_requested = True
+            return
         # Intro theme looping under the host: ANY button moves the show on
         # (wheel / stab / first song). Ignored once it is already moving.
-        from drivers import show_engine
         show_engine.skip_intro()
         return
 

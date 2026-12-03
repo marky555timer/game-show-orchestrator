@@ -277,7 +277,8 @@ def _pick_game_music():
     global _game_music_deck, _last_game_music_played
     # 2026-11-20: the round jingles (Fastest Finger intro, Cliffhanger climb, yodel) live here too.
     paths = [p for p in glob.glob(os.path.join(config.GAME_MUSIC_DIR, "*.wav"))
-             if not any(k in os.path.basename(p).lower() for k in ("simon", "fastestfinger", "cliffhanger", "yodel", "waithowmuch"))]
+             if not any(k in os.path.basename(p).lower() for k in ("simon", "fastestfinger", "cliffhanger", "yodel", "waithowmuch",
+                                                                      "pacmanfever"))]
     if not paths:
         return None
 

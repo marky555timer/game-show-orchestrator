@@ -138,6 +138,11 @@ def _enter_dark():
     state.show_scheduled_start_at = 0.0
     state.show_spin_active = False
     state.show_wheel_started_at = 0.0
+    state.show_practice_done = False
+    if state.show_practice_started_at:
+        state.show_practice_started_at = 0.0
+        from audio.audio_engine import fade_out_game_music
+        fade_out_game_music(600)
     state.trivia_confirm_active = False
     state.game_round_number = 1
     state.show_cumulative_scores = {}
@@ -381,7 +386,9 @@ def _update_seq(now):
         deck_orchestrator.dj_engine.stop_decks()
         _start_wheel(now)
     elif stage == "pre":
-        if _seq["decade"]:
+        if _seq["context"] == "intro" and not _seq.get("practice_done") and _practice_wanted():
+            _start_practice(now)
+        elif _seq["decade"]:
             _start_wheel(now)
         elif _seq["context"] == "intro" and (show_library.get(state.show_selected) or {}).get("intro", True):
             length = show_bed.play_lets_play()
@@ -389,10 +396,81 @@ def _update_seq(now):
             _seq["at"] = now + max(0.0, length - config.SHOW_STAB_LEAD_SECONDS)
         else:
             _start_song(now)
+    elif stage == "practice":
+        _update_practice(now)
     elif stage == "wheel":
         _land_wheel(now)
     elif stage == "stab":
         _start_song(now)
+
+
+# ---------------------------------------------------------- practice
+def _practice_wanted():
+    """The show's "practice" option (default on) -- and only when the show asks questions at all."""
+    show = show_library.get(state.show_selected) or {}
+    return bool(show.get("practice", True)) and not state.questions_suppressed
+
+
+def _start_practice(now):
+    """Practice round (2026-12-03): the open's lettering slides away, "PRACTICE!" takes the top strip
+    (graphics/matrix_canvas.py::_render_practice) and pacManFever.wav plays as game music; the question
+    follows at config.PRACTICE_QUESTION_AT_SECONDS."""
+    from audio.audio_engine import play_random_game_music
+    state.show_practice_started_at = now
+    state.show_practice_done = False
+    show = show_library.get(state.show_selected) or {}
+    state.show_practice_wipe = bool(show.get("intro", True))
+    _seq["stage"] = "practice"
+    _seq["at"] = 0.0
+    _seq["practice_asked"] = False
+    if os.path.exists(config.PRACTICE_MUSIC_PATH):
+        play_random_game_music(config.PRACTICE_MUSIC_PATH)
+    else:
+        print(f"[SHOW] Practice music missing ({config.PRACTICE_MUSIC_PATH}) -- practice runs silent.")
+    print("[SHOW] Practice round: one question, not scored.")
+
+
+def _update_practice(now):
+    from drivers import factoid_engine
+    el = now - state.show_practice_started_at
+    if not _seq["practice_asked"]:
+        if el < config.PRACTICE_QUESTION_AT_SECONDS:
+            return
+        _seq["practice_asked"] = True
+        factoid_engine._apply_active_question(dict(config.PRACTICE_QUESTION), "PRACTICE")
+        state.mode = state.MODE_GAME
+        return
+    # The question runs the normal way (live_round_engine grades it, the board holds the answer, then
+    # graphics/matrix_canvas.py returns to DJ mode) -- that return is the cue to move on.
+    if state.mode == state.MODE_GAME and el < config.PRACTICE_MAX_SECONDS:
+        return
+    if state.mode == state.MODE_GAME:
+        print("[SHOW] Practice round ran too long -- moving on.")
+        state.mode = state.MODE_DJ
+        state.factoid_choices = []
+        state.factoid_question = ""
+        state.round_deadline_at = 0.0
+        state.quiz_locked = False
+    _end_practice(now)
+
+
+def _end_practice(now):
+    from audio.audio_engine import fade_out_game_music
+    fade_out_game_music(config.PRACTICE_MUSIC_FADE_MS)
+    state.show_practice_started_at = 0.0
+    state.show_practice_done = True
+    state.factoid_category = ""
+    # Practice answers never count toward idle-team detection or anything else.
+    for p in state.quiz_players.values():
+        p["last_points"] = 0
+    _seq["practice_done"] = True
+    _seq["stage"] = "pre"
+    _seq["at"] = now + config.PRACTICE_MUSIC_FADE_MS / 1000.0 * 0.5
+    print("[SHOW] Practice round over -- on with the show.")
+
+
+def practice_active():
+    return bool(state.show_practice_started_at)
 
 
 def _start_song(now):
@@ -643,6 +721,10 @@ def _clear_decks(keep_music=False):
     except Exception as exc:
         print(f"[SHOW] Stop: ending the medley failed: {exc}")
     _end_questions()
+    if state.show_practice_started_at:     # stopped mid-practice: its music goes too
+        state.show_practice_started_at = 0.0
+        from audio.audio_engine import fade_out_game_music
+        fade_out_game_music(600)
     deck_orchestrator.cancel_pending_move()
     state.win_sequence_active = False
     state.win_sequence_phase = ""

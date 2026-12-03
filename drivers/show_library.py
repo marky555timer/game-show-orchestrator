@@ -45,7 +45,10 @@ ENDINGS = ("full", "quiz", "cut")
 # Ascending, for the designer's LOW / HIGH decade pages and the web page.
 DECADES = ["1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"]
 
-DEFAULTS = {"intro": True, "outro": True, "questions": True, "listen": False, "low": "1950s", "high": "1980s"}
+# "practice" (2026-12-03): a one-question, non-scored warm-up round after the open (drivers/show_engine.py).
+# Shows saved before it existed have no key and count as on.
+DEFAULTS = {"intro": True, "outro": True, "questions": True, "listen": False, "practice": True,
+            "low": "1950s", "high": "1980s"}
 _SETTING_KEYS = ("win_score", "intermission_minutes", "exclude_explicit",
                  "exclude_slow_dance", "exclude_never_charted", "allowed_genres")
 
@@ -196,6 +199,7 @@ def _blank(name):
             "updated_ts": round(time.time(), 3), "last_played": "",
             "intro": DEFAULTS["intro"], "outro": DEFAULTS["outro"],
             "questions": DEFAULTS["questions"], "listen": DEFAULTS["listen"],
+            "practice": DEFAULTS["practice"],
             "low": DEFAULTS["low"], "high": DEFAULTS["high"],
             "settings": current_settings(), "items": []}
 
@@ -374,6 +378,8 @@ def update(name, fields):
             s["questions"] = bool(fields["questions"])
         if "listen" in fields:
             s["listen"] = bool(fields["listen"])
+        if "practice" in fields:
+            s["practice"] = bool(fields["practice"])
         for key in ("low", "high"):
             if fields.get(key) in DECADES:
                 s[key] = fields[key]
@@ -572,6 +578,7 @@ def _from_remote(r):
     s["outro"] = bool(r.get("outro", s["outro"]))
     s["questions"] = bool(r.get("questions", s["questions"]))
     s["listen"] = bool(r.get("listen", s["listen"]))
+    s["practice"] = bool(r.get("practice", s["practice"]))
     for key in ("low", "high"):
         if r.get(key) in DECADES:
             s[key] = r[key]
@@ -606,6 +613,7 @@ def preview_estimates():
             "ff_min": config.SHOW_EST_FF_MINUTES, "cliff_min": config.SHOW_EST_CLIFF_MINUTES,
             "simon_min": config.SHOW_EST_SIMON_MINUTES,
             "intro_min": config.SHOW_EST_INTRO_MINUTES, "outro_min": config.SHOW_EST_OUTRO_MINUTES,
+            "practice_min": config.SHOW_EST_PRACTICE_MINUTES,
             "cliff_songs": config.CLIFF_SONGS, "intermission_min": int(state.intermission_minutes),
             "linger": int(state.autoadv_linger_pct),
             "max_overrun_s": config.INTERMISSION_MAX_OVERRUN_SECONDS,

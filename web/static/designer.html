@@ -171,6 +171,7 @@
         </div>
         <div class="settings">
           <label>Intro <span class="seg" id="seg-intro"><button data-v="1">YES</button><button data-v="0">NO</button></span></label>
+          <label title="One warm-up question after the intro (&quot;He has what fever?&quot;) so everyone learns their phone. It doesn't count for points.">Practice <span class="seg" id="seg-practice"><button data-v="1">YES</button><button data-v="0">NO</button></span></label>
           <label title="YES plays the show-end theme, applause and champion banner. NO fades straight to blackout with the mellow music.">Outro <span class="seg" id="seg-outro"><button data-v="1">YES</button><button data-v="0">NO</button></span></label>
           <label>Questions <span class="seg" id="seg-questions"><button data-v="1">YES</button><button data-v="0">NO</button></span></label>
           <label title="Shows the &quot;Listen to the show&quot; checkbox on players' phones. Each listening phone streams about 58 MB an hour.">Phone listen <span class="seg" id="seg-listen"><button data-v="1">YES</button><button data-v="0">NO</button></span></label>
@@ -377,7 +378,7 @@ function openShow(sh) {
   document.getElementById('show-editor').style.display = '';
   document.getElementById('name-input').value = _show.name;
   document.getElementById('name-input').classList.remove('bad');
-  setSeg('seg-intro', _show.intro); setSeg('seg-outro', _show.outro !== false); setSeg('seg-questions', _show.questions); setSeg('seg-listen', _show.listen);
+  setSeg('seg-intro', _show.intro); setSeg('seg-practice', _show.practice !== false); setSeg('seg-outro', _show.outro !== false); setSeg('seg-questions', _show.questions); setSeg('seg-listen', _show.listen);
   document.getElementById('save-state').textContent = 'Saved';
   renderShowList(); renderRounds(); renderPlaylist(); renderSongs();
 }
@@ -472,7 +473,7 @@ function removeRound(i) { _show.rounds.splice(i, 1); renderRounds(); renderPlayl
 function setSeg(id, on) {
   document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle('on', (b.dataset.v === '1') === !!on));
 }
-['seg-intro', 'seg-outro', 'seg-questions', 'seg-listen'].forEach((id) => {
+['seg-intro', 'seg-practice', 'seg-outro', 'seg-questions', 'seg-listen'].forEach((id) => {
   document.getElementById(id).addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || !_show) return;
     const key = id.slice(4);
@@ -518,7 +519,7 @@ async function flushSave() {
   _dirty = false; _saving = true;
   document.getElementById('save-state').textContent = 'Saving…';
   const r = await post('/api/shows/save', {
-    name: _show.name, intro: _show.intro, outro: _show.outro !== false, questions: _show.questions, listen: !!_show.listen,
+    name: _show.name, intro: _show.intro, practice: _show.practice !== false, outro: _show.outro !== false, questions: _show.questions, listen: !!_show.listen,
     low: _show.low, high: _show.high, items: _show.items, rounds: _show.rounds || [],
   });
   _saving = false;
@@ -640,7 +641,7 @@ function predictPlaylist() {
   const items = _show.items || [], rounds = _show.rounds || [];
   if (!rounds.length || !items.some((it) => it.type === 'song')) return null;
   const E = Object.assign({ trivia_pps: 220, trivia_quiz_s: 85, whm_s: 210, ff_min: 4.5, cliff_min: 3.3, simon_min: 4,
-    intro_min: 0.5, outro_min: 0.7, cliff_songs: 5, intermission_min: 5, max_overrun_s: 60, early_end_s: 30 }, _meta.est || {});
+    intro_min: 0.5, practice_min: 0.75, outro_min: 0.7, cliff_songs: 5, intermission_min: 5, max_overrun_s: 60, early_end_s: 30 }, _meta.est || {});
   const linger = _estLinger() / 100;
   const intMin = Number((_show.settings || {}).intermission_minutes) || E.intermission_min;
   const tag = items.map(() => null);    // per item: {kind: 'round'|'int'|'skip'|'off', ...}
@@ -660,7 +661,8 @@ function predictPlaylist() {
     return -1;
   };
   const decIs = (decs) => (decs && decs.length ? (i) => decs.includes((songInfo(items[i].file) || {}).decade) : null);
-  let total = (_show.intro ? E.intro_min : 0) + (_show.outro !== false ? E.outro_min : 0);
+  let total = (_show.intro ? E.intro_min : 0) + (_show.practice !== false && _show.questions ? E.practice_min : 0)
+    + (_show.outro !== false ? E.outro_min : 0);
   rounds.forEach((r, ri) => {
     const [fg, bg] = ROUND_COLORS[ri % ROUND_COLORS.length];
     const label = `R${ri + 1}`;

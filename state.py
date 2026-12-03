@@ -650,6 +650,11 @@ class State:
         self.show_selected = ""            # saved show (drivers/show_library.py) the next start runs
         self.show_hands_off = False        # this show was started by the 90s hands-off timer
         self.show_intro_waiting = False    # intro theme looping under the host until a button press
+        # Practice round (2026-12-03, drivers/show_engine.py): set from the music's start until the show
+        # moves on; the question itself is a normal one with factoid_category "practice" (never scored).
+        self.show_practice_started_at = 0.0
+        self.show_practice_wipe = False     # the open's "Let's Play" is up and slides away first
+        self.show_practice_done = False     # practice over, the wheel / first song not in yet
         self.show_song_ending = ""         # saved ending of the playing song: "" | "full" | "quiz" | "cut"
         self.show_spin_active = False      # a wheel spin (or the fade/stab around it) owns the show right now
         self.show_wheel_started_at = 0.0   # when the wheel began spinning (0 = not spinning)

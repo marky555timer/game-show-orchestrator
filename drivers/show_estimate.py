@@ -47,7 +47,8 @@ def minutes(show, linger, est=None, tracks=None):
     lens = [x for x in lens if x > 0]
     settings = show.get("settings") or {}
     total = (E["intro_min"] * 60 if show.get("intro") else 0.0) + \
-            (E["outro_min"] * 60 if show.get("outro", True) else 0.0)
+            (E["outro_min"] * 60 if show.get("outro", True) else 0.0) + \
+            (E.get("practice_min", 0.75) * 60 if show.get("practice", True) and show.get("questions", True) else 0.0)
     q_s = E["trivia_quiz_s"]
 
     def trivia_song(L, item_ending=None):

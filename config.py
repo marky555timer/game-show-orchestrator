@@ -2810,6 +2810,23 @@ SHOW_INTRO_WHEEL_DECADES = ["1960s", "1970s", "1980s", "1990s"]  # panels 3, 4, 
 # outside these slides the four-decade window to it (50s -> 50s-80s, 2000s ->
 # 70s-2000s), see drivers/intro_wheel.py::wheel_decades().
 SHOW_INTRO_SLIDE_SECONDS = 0.4
+
+# Practice round (2026-12-03, operator): after the open's "Let's Play / Trivia / cade" slides away, one
+# non-scored question gets the room used to their phones. drivers/show_engine.py runs it when the show's
+# "practice" option is on (default on, also for shows saved before it existed). Panels: "PRACTICE!" on
+# the top strip, then the question in the normal trivia layout; phones say it doesn't count.
+PRACTICE_MUSIC_PATH = resource_path("audio", "gameMusic", "pacManFever.wav")
+PRACTICE_QUESTION_AT_SECONDS = 5.0       # from the music's start
+PRACTICE_QUESTION = {
+    "question": "He has what fever?",
+    "question_long": "He has what fever?",
+    "choices": ["Hay", "Cabin", "Pac Man", "Spring"],
+    "correct_index": 2,
+    "category": "practice",
+}
+PRACTICE_MESSAGE = "This one doesn't count, but the next ones will!"
+PRACTICE_MUSIC_FADE_MS = 1200            # the music fades as the show moves on to the wheel / first song
+PRACTICE_MAX_SECONDS = 90.0              # safety: never hold the show longer than this
 SHOW_INTRO_PUDDLES_SPEED = 128           # WLED "sx" for the outline's Puddles
 SHOW_INTRO_PUDDLES_PALETTE = 0           # index into ACCENT_PALETTE_NAMES; 0 = Default (the white color slot)
 # Animation period fed into drivers/lighting_engine.py::_dj_theme_frame() for
@@ -3242,6 +3259,7 @@ SHOW_EST_FF_MINUTES = 4.5
 SHOW_EST_CLIFF_MINUTES = 3.3
 SHOW_EST_SIMON_MINUTES = 4.0
 SHOW_EST_INTRO_MINUTES = 0.5
+SHOW_EST_PRACTICE_MINUTES = 0.75     # the warm-up question after the intro (PRACTICE_*)
 SHOW_EST_OUTRO_MINUTES = 0.7
 MEDLEY_DRY_WAIT_SECONDS = 8.0   # a medley deck that ran dry waits this long for its next clip (2026-11-23)
 MEDLEY_DRY_CONFIRM_SECONDS = 0.6   # a medley deck must stay silent this long before it counts as dry

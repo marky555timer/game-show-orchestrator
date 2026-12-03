@@ -1889,8 +1889,8 @@ def update(now):
         phase = state.show_phase
         if phase in ("setup", "countdown", "dark"):
             fill(0, 0, 0)
-        elif phase == "intro":
-            _apply_intro(now)
+        elif phase == "intro" and not (state.show_practice_started_at and state.mode == state.MODE_GAME):
+            _apply_intro(now)       # (the practice question, 2026-12-03, gets the normal question marquee below)
         elif phase == "outro":
             _apply_outro(now)
         elif state.ff_intro_started_at:

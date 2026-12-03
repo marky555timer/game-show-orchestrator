@@ -1674,7 +1674,8 @@ function render() {
 
 function renderQuestion(d) {
   if (!d || !d.active) return;
-  document.getElementById('question-text').textContent = d.question;
+  const practice = !!d.practice;                    // the show's warm-up question: nothing counts
+  document.getElementById('question-text').textContent = practice ? `Practice: ${d.question}` : d.question;
   const graded = !!d.locked_globally;               // the Pi has graded: its word is final
   const revealed = questionRevealed(d);
   const correctIdx = graded ? d.correct_index : d.answer_index;
@@ -1683,17 +1684,17 @@ function renderQuestion(d) {
   const lateLock = myPick.locked && (!!myPick.rejected || (graded && !d.locked));
   const answered = myPick.locked && !lateLock;
   const right = answered && myPick.index === correctIdx;
-  if (right && revealed) noteTriviaResult(d.question, true);
+  if (right && revealed && !practice) noteTriviaResult(d.question, true);
   const frozen = myPick.locked || revealed;
   renderChoices(d.choices, correctIdx, revealed, frozen);
   // Own card: this phone's result and points right away; the others follow
   // when the Pi has graded.
-  const pendingPts = (revealed && !graded && right) ? (predictPoints(d) + ((d.bonus_round && myPick.first) ? (d.first_bonus || 0) : 0)) : 0;
+  const pendingPts = (!practice && revealed && !graded && right) ? (predictPoints(d) + ((d.bonus_round && myPick.first) ? (d.first_bonus || 0) : 0)) : 0;
   renderRoundRoster(revealed && !graded ? (d.round_roster || []).map((p) => p.player_id !== playerId ? p
     : Object.assign({}, p, {status: answered ? (right ? 'correct' : 'incorrect') : 'no_answer', score: p.score + pendingPts}))
     : d.round_roster);
   document.getElementById('question-block').classList.toggle('qopen', !revealed);
-  document.getElementById('q-share').classList.toggle('hidden', !revealed);   // share once the answer is out
+  document.getElementById('q-share').classList.toggle('hidden', !revealed || practice);   // share once the answer is out
   const rr = d.round_roster || [];
   document.getElementById('locked-count').textContent =
     rr.length ? `${rr.filter(p => p.status !== 'thinking').length} of ${rr.length} locked in` : '';
@@ -1709,7 +1710,8 @@ function renderQuestion(d) {
       msg = right ? `That's right! ${correction}` : `${msg} ${answered ? 'Actually, ' : ''}${correction}`;
     }
     const earned = graded ? (d.my_points || 0) : pendingPts;
-    if (right && earned) msg += ` +${earned}p`;
+    if (right && earned && !practice) msg += ` +${earned}p`;
+    if (practice) msg += ` ${d.practice_message || "This one doesn't count, but the next ones will!"}`;
     msgBox.textContent = msg;
     msgBox.classList.toggle('wrong', !right);
     msgBox.classList.remove('hidden');
@@ -1728,15 +1730,15 @@ function renderQuestion(d) {
 
   // Points slide: what a right answer is worth right now.
   const ptsRow = document.getElementById('pts-row');
-  ptsRow.classList.toggle('hidden', revealed);
-  if (!revealed) {
+  ptsRow.classList.toggle('hidden', revealed || practice);
+  if (!revealed && !practice) {
     document.getElementById('pts-min').textContent = (d.points_min || 25) + 'p';
     document.getElementById('pts-max').textContent = (d.points_max || 100) + 'p';
     document.getElementById('pts-now').textContent = (myPick.locked && myPick.lockedAt ? predictPoints(d, myPick.lockedAt) : predictPoints(d, serverNow())) + 'p';
   }
   // Streak: kept, grown or lost.
   const sm = document.getElementById('streak-message');
-  if (revealed) {
+  if (revealed && !practice) {
     const before = graded ? (right ? Math.max(0, (d.streak || 0) - 1) : (d.streak_lost || 0)) : (d.streak || 0);
     if (right) {
       const now = before + 1;
