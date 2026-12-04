@@ -317,6 +317,10 @@ def _apply_active_question(data, source):
     pop, multi-question auto-advance, or an offline fallback) -- distinct
     from the background prefetch status preview (factoid_headline/full/
     status), which only peeks at the queue."""
+    # Safety net (2026-12-04): a year question whose wrong years aren't from the answer's decade (one
+    # not yet revised on this machine) is decade-matched as it goes up -- the same picks the data fix makes.
+    from drivers import year_choices
+    data = year_choices.fixed(data)
     log_incoming_question(source, data)
     if data.get("question"):
         state.asked_question_texts.add(data["question"])
@@ -1316,6 +1320,9 @@ def _parse_question_json(text, is_true_false, category=""):
         # choices despite the prompt instruction -- dedupe defensively
         # rather than trust it.
         wrong = _dedupe_distractors(correct, wrong)
+        # Year questions: wrong years from the same decade, or knowing the show's decade gives it away (2026-12-04).
+        from drivers import year_choices
+        wrong = year_choices.same_decade(correct, wrong)
         choices = [correct] + wrong
         random.shuffle(choices)
         correct_index = choices.index(correct)
