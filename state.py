@@ -661,6 +661,7 @@ class State:
         self.night_index = 0                # which of night_shows is running
         self.night_break = False            # the intermission between two shows
         self.night_prev_show = ""           # the show that just ended (phones' board title)
+        self.night_started_at = 0.0         # when the night's first show began its intro (remote's night bar)
         self.show_song_ending = ""         # saved ending of the playing song: "" | "full" | "quiz" | "cut"
         self.show_spin_active = False      # a wheel spin (or the fade/stab around it) owns the show right now
         self.show_wheel_started_at = 0.0   # when the wheel began spinning (0 = not spinning)

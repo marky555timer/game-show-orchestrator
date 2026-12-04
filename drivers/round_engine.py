@@ -728,11 +728,26 @@ def _estimate(kind, spec):
 
 
 def progress(now=None):
-    from drivers import win_sequence_engine, show_library
+    """The remote's progress bars, plus the whole-night bar when a night of shows is running (2026-12-04)."""
+    from drivers import show_engine
     now = now or time.time()
+    out = _progress(now)
+    try:
+        out["night"] = show_engine.night_progress(now, out.get("show_left_s") if out.get("round") else None)
+    except Exception as exc:
+        print(f"[ROUNDS] Night progress failed: {exc!r}")
+        out["night"] = None
+    return out
+
+
+def _progress(now):
+    from drivers import win_sequence_engine, show_library
     rounds = list(state.rounds or [])
     phase = state.show_phase
     out = {"ok": True, "phase": phase, "rounds": len(rounds)}
+    if state.night_break:               # between two shows of a night: only the night bar means anything
+        out["night_break_left_s"] = round(win_sequence_engine.get_intermission_remaining_seconds(now))
+        return out
     if not rounds or phase not in ("intro", "live"):
         return out
     e = show_library.preview_estimates()

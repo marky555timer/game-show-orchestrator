@@ -33,6 +33,9 @@
   .pbar { display: grid; grid-template-columns: minmax(0,1fr) 46%; gap: 10px; align-items: center; min-height: 36px; margin-bottom: 4px; }
   .pbar .track { position: relative; height: 18px; border: 1px solid #555; border-radius: 4px; background: #141417; overflow: hidden; }
   .pbar .fill { height: 100%; width: 0; transition: width 1s linear; background: #c99a00; }
+  #pb-night .fill { background: #3a7bd5; }
+  #pb-night .marks i { background: #e6e6e6; width: 3px; }
+  .pbar .lab .moved { color: #ff9f43; }
   #pb-round .fill { background: #2f9e58; }
   #pb-round.brk .fill { background: #7a5cc4; }
   .pbar .marks i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #777; }
@@ -379,6 +382,8 @@
   <!-- Top area (2026-11-30, operator's sketch): three progress bars, then the question, its answer and
        story, and what is next -- the leaderboard follows in its own box. -->
   <div id="bars" style="display:none">
+    <!-- Whole night (2026-12-04): only when Setup started a night of several shows -->
+    <div class="pbar" id="pb-night" style="display:none"><div class="track"><div class="fill"></div><div class="marks"></div></div><div class="lab"></div></div>
     <div class="pbar" id="pb-show"><div class="track"><div class="fill"></div><div class="marks"></div></div><div class="lab"></div></div>
     <div class="pbar" id="pb-round"><div class="track"><div class="fill"></div></div><div class="lab"></div></div>
     <div class="pbar" id="pb-q" style="display:none"><div class="track"><div class="segs"></div></div><div class="lab"></div></div>
@@ -546,9 +551,22 @@
     let d;
     try { d = await (await fetch('/api/show/progress', {cache: 'no-store'})).json(); } catch (e) { return; }
     const el = document.getElementById('bars');
-    if (!d || !d.ok || !d.round) { el.style.display = 'none'; _qBarLast = null; return; }
     const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const mins = (s) => s < 90 ? `${Math.max(0, Math.round(s))} s` : `${Math.round(s / 60)} min`;
+    const nightOn = !!(d && d.ok && d.night);
+    if (nightOn) nightBar(d.night, esc); else { document.getElementById('pb-night').style.display = 'none'; _nightFin = null; }
+    const nb = nightOn && d.night.in_break;
+    document.getElementById('pb-show').style.display = nb ? 'none' : '';
+    if (nb) {          // between two shows: the round bar counts the break down
+      el.style.display = '';
+      const left = d.night_break_left_s || 0, all = d.night.break_s || 600;
+      barSet('pb-round', Math.max(0, all - left), left,
+        `<b>Break</b> &middot; ${mins(left)} left<div>next show: <b class="cat">${esc(d.night.next)}</b></div>`);
+      document.getElementById('pb-round').classList.add('brk');
+      return;
+    }
+    if (!d || !d.ok || !d.round) { el.style.display = nightOn ? '' : 'none'; document.getElementById('pb-round').style.display = nightOn ? 'none' : ''; document.getElementById('pb-show').style.display = nightOn ? 'none' : ''; _qBarLast = null; return; }
+    document.getElementById('pb-round').style.display = '';
     const fin = new Date(d.finish_at * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
     const past = d.show_elapsed_s || 0, all = past + d.show_left_s;
     barSet('pb-show', past, d.show_left_s, `<b>Show</b> &middot; ${mins(d.show_left_s)} left<div>ends about <b class="fin">${fin}</b></div>`);
@@ -563,6 +581,33 @@
     document.getElementById('pb-round').classList.toggle('brk', !!d.in_break);
     document.getElementById('pb-round').title = document.getElementById('pb-show').title = 'Times from ' + (d.basis || '');
     el.style.display = '';
+  }
+  // Night bar: the finish time shown only moves when the forecast shifts by NIGHT_MOVE_S or more, so it
+  // doesn't twitch every few seconds; when it does move, "was 11:20" shows for a couple of minutes.
+  const NIGHT_MOVE_S = 180;
+  let _nightFin = null, _nightWas = null, _nightMovedAt = 0;
+  function nightBar(n, esc) {
+    const now = Date.now() / 1000;
+    const clock = (t) => new Date(t * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+    const hm = (s) => { s = Math.max(0, Math.round(s / 60)); return s < 60 ? `${s} min` : `${Math.floor(s / 60)} h ${String(s % 60).padStart(2, '0')} m`; };
+    if (_nightFin == null) _nightFin = n.finish_at;
+    else if (Math.abs(n.finish_at - _nightFin) >= NIGHT_MOVE_S) {
+      _nightWas = _nightFin; _nightFin = n.finish_at; _nightMovedAt = now;
+    }
+    const left = Math.max(0, _nightFin - now), past = n.elapsed_s || 0, real = past + n.left_s;
+    barSet('pb-night', past, left, '');
+    _pb('pb-night', '.marks').innerHTML = (n.marks_s || []).map((m) =>
+      `<i style="left:${((past + m) / Math.max(1, real) * 100).toFixed(1)}%"></i>`).join('');
+    const which = n.in_break ? `break, then show ${n.index + 2}/${n.count}` : `show ${n.index + 1}/${n.count}`;
+    const moved = _nightWas != null && now - _nightMovedAt < 150
+      ? ` <span class="moved">(was ${clock(_nightWas)})</span>` : '';
+    _pb('pb-night', '.lab').innerHTML = `<b>Night</b> &middot; ${which} &middot; ${hm(left)} left` +
+      `<div>ends about <b class="fin">${clock(_nightFin)}</b>${moved}</div>`;
+    const shift = _nightFin - n.finish_at;     // keep the start times in step with the finish shown
+    const starts = (n.marks_s || []).map((m, k) => `${esc(n.shows[n.shows.length - n.marks_s.length + k])} ${clock(now + m + shift)}`);
+    if (starts.length) _pb('pb-night', '.lab').innerHTML += `<div>next: ${starts[0]}</div>`;
+    document.getElementById('pb-night').title = starts.length ? 'Starts: ' + starts.join(', ') : 'Last show of the night';
+    document.getElementById('pb-night').style.display = '';
   }
   lbRefresh(); setInterval(lbRefresh, 1000);
   progRefresh(); setInterval(progRefresh, 5000);
@@ -776,32 +821,16 @@
          rounds now). -->
 
     <button id="cliff-dock" onclick="cliffOpen()">&#9650; CLIFFHANGER CONTROLS</button>
-    <section id="rounds-section">
-      <h2>Rounds</h2>
+    <!-- Rounds box retired 2026-12-04 (operator): END ROUND, the night line and the solo-challenge picker
+         are gone. The progress bars and leaderboard cover the rest, and Cliffhanger has its own host screen.
+         What's left shows up only during a Tipsy Simon round, which still needs a team picked here. -->
+    <section id="rounds-section" style="display:none">
+      <h2>Tipsy Simon</h2>
       <div id="rounds-status" style="font-size:.9rem; margin-bottom:8px">&hellip;</div>
-      <div id="rounds-night" style="font-size:.78rem; color:#aaa; margin-bottom:8px"></div>
-      <div class="row">
-        <button class="btn" style="flex:1" onclick="roundsEnd()">END ROUND (leader wins)</button>
-      </div>
-      <!-- Solo challenge (drivers/solo_challenge.py): one team, all or nothing. -->
-      <div style="margin-top:12px; font-size:.9rem"><b>Solo challenge</b> <span id="solo-stakes" style="color:#aaa"></span></div>
       <div id="solo-status" style="font-size:.85rem; color:#ccc; margin:4px 0 6px"></div>
-      <!-- Cliffhanger host controls (drivers/cliffhanger_engine.py) -->
-      <div id="cliff-box" style="display:none; border:1px solid #444; border-radius:8px; padding:8px; margin-bottom:8px">
-        <a class="btn primary" href="#" onclick="cliffOpen(); return false" style="display:block; text-align:center; margin-bottom:6px; text-decoration:none">OPEN CLIFFHANGER HOST SCREEN</a>
-        <div id="cliff-song" style="font-size:.9rem; margin-bottom:6px"></div>
-        <div class="row" id="cliff-guess-row" style="align-items:center; gap:6px">
-          <label style="font-size:.85rem">Guess <input type="number" id="cliff-guess" style="width:84px" min="1900" max="2100" placeholder="1984"></label>
-          <label style="font-size:.85rem">Real year <input type="number" id="cliff-actual" style="width:84px" min="1900" max="2100"></label>
-          <button class="btn primary" onclick="cliffGuess()">SUBMIT GUESS</button>
-          <button class="btn" onclick="cliffReroll()" title="Swap this song for another before the guess">DIFFERENT SONG</button>
-        </div>
-        <button class="btn primary" id="cliff-next-btn" style="width:100%; margin-top:6px; display:none" onclick="cliffNext()">NEXT SONG</button>
-        <div id="cliff-history" style="font-size:.8rem; color:#aaa; margin-top:6px"></div>
-      </div>
       <div class="row">
         <select id="solo-team" style="flex:2"></select>
-        <select id="solo-game" style="flex:1"></select>
+        <select id="solo-game" style="flex:1; display:none"></select>
       </div>
       <div class="row">
         <button class="btn" style="flex:1" id="solo-start-btn" onclick="soloStart()">START CHALLENGE</button>
@@ -2318,7 +2347,11 @@ async function roundsRefresh() {
   _roundGoal = d.goal || 0;
   const el = document.getElementById('rounds-status');
   const planned = d.planned && d.planned.length ? ' of ' + d.planned.length : '';
-  if (!d.goal) { el.textContent = 'No round yet -- start a show.'; document.getElementById('rounds-night').textContent = ''; return; }
+  // Only a Tipsy Simon round brings the box back (the team has to be picked here).
+  const simon = !!d.goal && !d.in_intermission && d.type === 'solo_challenge' && d.solo_game === 'simon';
+  const simonPlaying = _soloView && _soloView.phase === 'playing';
+  document.getElementById('rounds-section').style.display = simon || simonPlaying ? '' : 'none';
+  if (!d.goal) { el.textContent = 'No round yet -- start a show.'; return; }
   el.innerHTML = d.in_intermission
     ? `<b>Intermission</b> &mdash; next: ${d.name} (${d.type})${d.goal ? ', first to ' + d.goal : ''}`
     : d.type === 'solo_challenge' && d.solo_game === 'cliffhanger'
@@ -2326,15 +2359,11 @@ async function roundsRefresh() {
     : d.type === 'solo_challenge'
       ? `<b>${d.name}${planned}</b> (${d.solo_game === 'simon' ? 'Tipsy Simon' : 'solo challenge'}) &mdash; pick the team below and press START CHALLENGE`
       : `<b>${d.name}${planned}</b> (${d.type}) &mdash; ${d.goal ? 'first to ' + d.goal + 'p' : 'most points wins'} &middot; ${d.unit || 'song'} ${Math.min(d.songs_played, d.song_limit)} of ${d.song_limit}`;
-  document.getElementById('rounds-night').textContent = d.night.length
-    ? 'Night: ' + d.night.map(n => `${n.name} ${n.night}`).join(' · ') : '';
 }
-let _soloTeamsKey = '', _soloRoundGame = '', _soloTeams = [];
+let _soloTeamsKey = '', _soloRoundGame = '', _soloTeams = [], _soloView = null;
 async function soloRefresh() {
   const d = await api('/api/solo/status');
   if (!d || !d.ok) return;
-  document.getElementById('solo-stakes').textContent =
-    `(Simon: ±${d.stakes} · Cliffhanger: enough to win the night, the same off if lost)`;
   _soloTeams = d.teams || [];
   const teamSel = document.getElementById('solo-team');
   const key = JSON.stringify(d.teams.map(t => [t.player_id, t.name, t.night]));
@@ -2361,51 +2390,14 @@ async function soloRefresh() {
   }
   cliffActive(!!(d.pregame || d.cliff || (d.round_game === 'cliffhanger')));
   const v = d.view;
+  _soloView = v || null;
   const st = document.getElementById('solo-status');
   if (v && v.phase === 'playing') st.textContent = `${v.team} is playing ${v.challenge}` + (v.round != null ? ` -- ${v.round} cleared` : '');
   else if (v && v.phase === 'result') st.textContent = `${v.team} ${v.result === 'win' ? 'WON' : 'lost'} (${v.delta >= 0 ? '+' : ''}${v.delta}) -- ${v.detail}`;
   else st.textContent = d.can_start ? (d.solo_round ? 'This round is a solo challenge -- ready.' : 'Ready.') : (d.why_not || '');
   if (v && v.progress && v.phase === 'playing') st.textContent += ' -- ' + v.progress;
-  cliffRender(d.cliff);
   document.getElementById('solo-start-btn').disabled = !d.can_start;
   document.getElementById('solo-cancel-btn').disabled = !(v && v.phase === 'playing');
-}
-let _cliffSongKey = '';
-function cliffRender(c) {
-  const box = document.getElementById('cliff-box');
-  if (!c) { box.style.display = 'none'; _cliffSongKey = ''; return; }
-  box.style.display = '';
-  const listening = c.phase === 'listen';
-  document.getElementById('cliff-song').innerHTML = `<b>Song ${c.song} of ${c.songs}</b>: ${String(c.title).replace(/</g, '&lt;')} &mdash; ${String(c.artist).replace(/</g, '&lt;')} <span style="color:#aaa">(${c.song_year})</span> &middot; total <b>${c.total}/${c.spaces}</b>` +
-    (c.phase === 'climb' ? ' &middot; climbing&hellip;' : c.phase === 'fall' ? ' &middot; HE FELL' : '');
-  document.getElementById('cliff-guess-row').style.display = listening ? '' : 'none';
-  document.getElementById('cliff-next-btn').style.display = c.phase === 'between' ? '' : 'none';
-  const key = c.song + '|' + c.title;
-  if (listening && key !== _cliffSongKey) {      // a new song: fresh guess box, real year pre-filled
-    _cliffSongKey = key;
-    document.getElementById('cliff-guess').value = '';
-    document.getElementById('cliff-actual').value = c.song_year || '';
-  }
-  document.getElementById('cliff-history').innerHTML = (c.history || []).map(h =>
-    `Song ${h.song}: guessed ${h.guess}, it was ${h.year} &rarr; ${h.off} off`).join('<br>');
-}
-async function cliffGuess() {
-  const year = parseInt(document.getElementById('cliff-guess').value, 10);
-  const actual = parseInt(document.getElementById('cliff-actual').value, 10);
-  if (!year) { alert('Type the player\'s guess (a year).'); return; }
-  const r = await api('/api/solo/cliff/guess', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                                                body: JSON.stringify({ year, actual: actual || null }) });
-  if (r && !r.ok) alert(r.message || 'Could not submit the guess.');
-  soloRefresh();
-}
-async function cliffNext() {
-  const r = await api('/api/solo/cliff/next', { method: 'POST' });
-  if (r && !r.ok) alert(r.message || 'Could not cue the next song.');
-  soloRefresh();
-}
-async function cliffReroll() {
-  await api('/api/solo/cliff/reroll', { method: 'POST' });
-  soloRefresh();
 }
 async function soloStart() {
   const pid = document.getElementById('solo-team').value;
@@ -2430,12 +2422,6 @@ async function soloCancel() {
 setInterval(soloRefresh, 2000);
 soloRefresh();
 
-async function roundsEnd() {
-  if (!confirm('End this round now? The leader on points wins it.')) return;
-  const r = await api('/api/rounds/end', { method: 'POST' });
-  if (r && !r.ok) alert(r.reason || 'Could not end the round.');
-  roundsRefresh();
-}
 let _nightBreak = false;
 async function intermissionEndNow() {
   if (!confirm(_nightBreak ? 'End the break now and start the next show?' : 'End the intermission now and start the next round?')) return;

@@ -114,6 +114,7 @@ def set_night(names):
     state.night_index = 0
     state.night_break = False
     state.night_prev_show = ""
+    state.night_started_at = 0.0
     if state.night_shows:
         print(f"[SHOW] Night of {len(names)} shows: {' -> '.join(names)}.")
 
@@ -131,6 +132,55 @@ def night_view():
     return {"shows": list(state.night_shows), "index": state.night_index,
             "break": bool(state.night_break), "next": night_next_name(),
             "prev": state.night_prev_show}
+
+
+def _show_minutes(name):
+    """Planned minutes for a saved show at the remote's linger setting (its stamped estimate)."""
+    show = show_library.get(name) or {}
+    by = ((show.get("est") or {}).get("by_linger")) or {}
+    if not by:
+        try:
+            from drivers import show_estimate
+            return float(show_estimate.minutes(show, state.autoadv_linger_pct))
+        except Exception:
+            return 50.0
+    pts = sorted((float(k), float(v)) for k, v in by.items())
+    lg = max(pts[0][0], min(pts[-1][0], float(state.autoadv_linger_pct or 0)))
+    for (a, va), (b, vb) in zip(pts, pts[1:]):
+        if a <= lg <= b:
+            return va + (vb - va) * ((lg - a) / (b - a) if b > a else 0)
+    return pts[0][1]
+
+
+def night_progress(now, show_left_s=None):
+    """The remote's whole-night bar (2026-12-04): time spent, time left, when each later show starts.
+    `show_left_s` is round_engine's forecast for the show in hand (None = its plan)."""
+    if not state.night_shows:
+        return None
+    from drivers import win_sequence_engine
+    names = state.night_shows
+    i = state.night_index
+    brk = config.NIGHT_BREAK_MINUTES * 60
+    if state.night_started_at <= 0 and state.show_phase in ("intro", "live") and i == 0:
+        state.night_started_at = now
+    elapsed = max(0.0, now - state.night_started_at) if state.night_started_at else 0.0
+    if state.night_break:
+        cur = win_sequence_engine.get_intermission_remaining_seconds(now)
+        starts_from = i + 1                     # the next show hasn't begun yet
+    else:
+        if show_left_s is None:
+            show_left_s = 30.0 if state.show_phase == "outro" else _show_minutes(names[i]) * 60
+        cur = float(show_left_s)
+        starts_from = i + 1
+    marks, total = [], cur
+    for j in range(starts_from, len(names)):
+        if not (state.night_break and j == starts_from):
+            total += brk
+        marks.append(total)                     # show j starts here (seconds from now)
+        total += _show_minutes(names[j]) * 60
+    return {"shows": list(names), "index": i, "count": len(names), "in_break": bool(state.night_break),
+            "next": night_next_name(), "elapsed_s": round(elapsed), "left_s": round(total), "break_s": brk,
+            "finish_at": now + total, "marks_s": [round(m) for m in marks]}
 
 
 def _start_night_break(now):
@@ -394,6 +444,8 @@ def begin_intro():
     now = time.time()
     state.show_phase = "intro"
     state.show_phase_started_at = now
+    if state.night_shows and state.night_index == 0 and not state.night_started_at:
+        state.night_started_at = now
     state.show_wheel_started_at = 0.0
     state.show_wheel_landed = False
     state.show_wheel_target = ""
