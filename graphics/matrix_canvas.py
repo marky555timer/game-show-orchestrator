@@ -149,6 +149,8 @@ def _get_top_page(has_factoid):
 
 def _current_track():
     """(title, artist) for the deck currently up on the crossfader."""
+    if state.show_practice_hold:      # the practice song plays on its own stream, not a deck (2026-12-04)
+        return config.PRACTICE_SONG
     track_info = get_rekordbox_track()
     if isinstance(track_info, tuple):
         return track_info[0], track_info[1]
@@ -1787,6 +1789,9 @@ def _render_show_intro(t):
         _render_spin(t)
         return
 
+    if state.show_practice_hold:
+        _render_dj_mode(t)   # host's announcement: the song, the leaderboard / animation cycle (2026-12-04)
+        return
     if state.show_practice_done:
         return      # practice is over: dark until the wheel / the first song
 

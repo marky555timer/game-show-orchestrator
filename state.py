@@ -655,6 +655,7 @@ class State:
         self.show_practice_started_at = 0.0
         self.show_practice_wipe = False     # the open's "Let's Play" is up and slides away first
         self.show_practice_done = False     # practice over, the wheel / first song not in yet
+        self.show_practice_hold = False     # practice over, waiting for the host: its song loops, board cycles
         # A night (2026-12-03): several saved shows in a row (Setup page). Between shows the
         # intermission runs with night_break set (config.NIGHT_BREAK_MINUTES), then the next show loads.
         self.night_shows = []               # show names in order; [] = a single show

@@ -293,8 +293,9 @@ def _enter_dark():
     state.show_spin_active = False
     state.show_wheel_started_at = 0.0
     state.show_practice_done = False
-    if state.show_practice_started_at:
+    if state.show_practice_started_at or state.show_practice_hold:
         state.show_practice_started_at = 0.0
+        state.show_practice_hold = False
         from audio.audio_engine import fade_out_game_music
         fade_out_game_music(600)
     state.trivia_confirm_active = False
@@ -476,9 +477,12 @@ def skip_intro():
         # Practice round over, the host has been talking (2026-12-04): this press brings the wheel / the
         # first song. A press in the first moments is a late practice answer, not the host -- ignored.
         if now - _seq.get("held_at", 0) >= config.PRACTICE_HOLD_IGNORE_SECONDS:
+            from audio.audio_engine import fade_out_game_music
             print("[SHOW] Host moved on after the practice round.")
+            state.show_practice_hold = False
+            fade_out_game_music(config.PRACTICE_MUSIC_FADE_MS)
             _seq["stage"] = "pre"
-            _seq["at"] = now
+            _seq["at"] = now + config.PRACTICE_MUSIC_FADE_MS / 1000.0 * 0.5
         return
     if _intro_moved_on:
         return
@@ -603,7 +607,7 @@ def _start_practice(now):
     _seq["at"] = 0.0
     _seq["practice_asked"] = False
     if os.path.exists(config.PRACTICE_MUSIC_PATH):
-        play_random_game_music(config.PRACTICE_MUSIC_PATH)
+        play_random_game_music(config.PRACTICE_MUSIC_PATH, loop=True)   # loops through the host's hold
     else:
         print(f"[SHOW] Practice music missing ({config.PRACTICE_MUSIC_PATH}) -- practice runs silent.")
     print("[SHOW] Practice round: one question, not scored.")
@@ -635,7 +639,6 @@ def _update_practice(now):
 
 def _end_practice(now):
     from audio.audio_engine import fade_out_game_music
-    fade_out_game_music(config.PRACTICE_MUSIC_FADE_MS)
     state.show_practice_started_at = 0.0
     state.show_practice_done = True
     state.factoid_category = ""
@@ -645,12 +648,21 @@ def _end_practice(now):
     _seq["practice_done"] = True
     from drivers import selftest_engine
     if state.show_hands_off or selftest_engine.active() or config.DEMO_MODE:   # nobody to press a button
+        fade_out_game_music(config.PRACTICE_MUSIC_FADE_MS)
         _seq["stage"] = "pre"
         _seq["at"] = now + config.PRACTICE_MUSIC_FADE_MS / 1000.0 * 0.5
         print("[SHOW] Practice round over -- on with the show (hands-off).")
         return
     # 2026-12-04: hold here for the host's announcement; a panel button, the keyboard or the admin page's
-    # SPIN THE WHEEL / PLAY FIRST SONG (skip_intro) moves the show on.
+    # SPIN THE WHEEL / PLAY FIRST SONG (skip_intro) moves the show on. Meanwhile it looks and sounds like
+    # the end of any trivia question: the practice song plays on (looping), the board shows the song with
+    # the leaderboard / animation cycle under it (graphics/matrix_canvas.py).
+    state.show_practice_hold = True
+    try:
+        from drivers import idle_cycle_engine
+        idle_cycle_engine._enter_phase("leaderboard" if state.quiz_players else "dancing", now)
+    except Exception as exc:
+        print(f"[SHOW] Practice hold: idle cycle didn't start: {exc!r}")
     _seq["stage"] = "practice_hold"
     _seq["held_at"] = now
     _seq["at"] = 0.0
@@ -919,8 +931,9 @@ def _clear_decks(keep_music=False):
     except Exception as exc:
         print(f"[SHOW] Stop: ending the medley failed: {exc}")
     _end_questions()
-    if state.show_practice_started_at:     # stopped mid-practice: its music goes too
+    if state.show_practice_started_at or state.show_practice_hold:   # stopped mid-practice: its music goes too
         state.show_practice_started_at = 0.0
+        state.show_practice_hold = False
         from audio.audio_engine import fade_out_game_music
         fade_out_game_music(600)
     deck_orchestrator.cancel_pending_move()

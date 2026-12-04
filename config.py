@@ -2827,6 +2827,7 @@ PRACTICE_QUESTION = {
 PRACTICE_MESSAGE = "This one doesn't count, but the next ones will!"
 PRACTICE_PANEL_LINES = ("What", "fever?")   # the board's wording: panel 1 only, Pac-Man has panel 2
 PRACTICE_MUSIC_FADE_MS = 1200            # the music fades as the show moves on to the wheel / first song
+PRACTICE_SONG = ("Pac-Man Fever", "Buckner & Garcia")   # (title, artist) on the board while the host talks
 PRACTICE_MAX_SECONDS = 90.0              # safety: never hold the show longer than this
 # After the practice round the show waits for the host (any button / the admin page) -- presses this
 # soon after it ends are taken as late practice answers and ignored (2026-12-04).
