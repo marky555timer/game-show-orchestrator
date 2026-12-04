@@ -3387,6 +3387,7 @@ if app is not None:
             "show_phase": state.show_phase,
             "opening_stage": show_engine.opening_stage(),
             "practice_next": show_engine.practice_next(),
+            "after_practice": show_engine.after_practice_next(),
             "night": show_engine.night_view(),
             "show_selected": state.show_selected,
             "show_running": show_runner.running_name(),

@@ -469,9 +469,20 @@ def begin_intro():
 def skip_intro():
     """The host is done talking: a panel button, the joystick's X-, the
     remote's PLAY TRACK. Moves the intro on (once)."""
-    if state.show_phase != "intro" or _intro_moved_on:
+    if state.show_phase != "intro":
         return
-    _move_on(time.time(), swell=True)
+    now = time.time()
+    if _seq and _seq.get("stage") == "practice_hold":
+        # Practice round over, the host has been talking (2026-12-04): this press brings the wheel / the
+        # first song. A press in the first moments is a late practice answer, not the host -- ignored.
+        if now - _seq.get("held_at", 0) >= config.PRACTICE_HOLD_IGNORE_SECONDS:
+            print("[SHOW] Host moved on after the practice round.")
+            _seq["stage"] = "pre"
+            _seq["at"] = now
+        return
+    if _intro_moved_on:
+        return
+    _move_on(now, swell=True)
 
 
 def opening_stage():
@@ -482,7 +493,14 @@ def opening_stage():
     if state.show_intro_waiting:
         return "waiting"
     stage = (_seq or {}).get("stage", "")
-    return {"pre": "theme"}.get(stage, stage)       # "practice" while the practice round runs
+    return {"pre": "theme"}.get(stage, stage)       # "practice" while it runs, "practice_hold" after it
+
+
+def after_practice_next():
+    """What the host's press brings once the practice round is over: "wheel", "song" or ""."""
+    if state.show_phase != "intro" or (_seq or {}).get("stage") != "practice_hold":
+        return ""
+    return "wheel" if _seq.get("decade") else "song"
 
 
 def _move_on(now, swell):
@@ -539,7 +557,7 @@ def _land_wheel(now):
 
 def _update_seq(now):
     global _seq
-    if _seq is None or _seq["stage"] == "hold" or now < _seq["at"]:
+    if _seq is None or _seq["stage"] in ("hold", "practice_hold") or now < _seq["at"]:
         return
     stage = _seq["stage"]
     if stage == "fade_deck":
@@ -625,9 +643,18 @@ def _end_practice(now):
     for p in state.quiz_players.values():
         p["last_points"] = 0
     _seq["practice_done"] = True
-    _seq["stage"] = "pre"
-    _seq["at"] = now + config.PRACTICE_MUSIC_FADE_MS / 1000.0 * 0.5
-    print("[SHOW] Practice round over -- on with the show.")
+    from drivers import selftest_engine
+    if state.show_hands_off or selftest_engine.active() or config.DEMO_MODE:   # nobody to press a button
+        _seq["stage"] = "pre"
+        _seq["at"] = now + config.PRACTICE_MUSIC_FADE_MS / 1000.0 * 0.5
+        print("[SHOW] Practice round over -- on with the show (hands-off).")
+        return
+    # 2026-12-04: hold here for the host's announcement; a panel button, the keyboard or the admin page's
+    # SPIN THE WHEEL / PLAY FIRST SONG (skip_intro) moves the show on.
+    _seq["stage"] = "practice_hold"
+    _seq["held_at"] = now
+    _seq["at"] = 0.0
+    print("[SHOW] Practice round over -- waiting for the host (any button) before the wheel / first song.")
 
 
 def practice_active():

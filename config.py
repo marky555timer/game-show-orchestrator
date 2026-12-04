@@ -2828,6 +2828,9 @@ PRACTICE_MESSAGE = "This one doesn't count, but the next ones will!"
 PRACTICE_PANEL_LINES = ("What", "fever?")   # the board's wording: panel 1 only, Pac-Man has panel 2
 PRACTICE_MUSIC_FADE_MS = 1200            # the music fades as the show moves on to the wheel / first song
 PRACTICE_MAX_SECONDS = 90.0              # safety: never hold the show longer than this
+# After the practice round the show waits for the host (any button / the admin page) -- presses this
+# soon after it ends are taken as late practice answers and ignored (2026-12-04).
+PRACTICE_HOLD_IGNORE_SECONDS = 1.5
 # A night of several shows (2026-12-03): the intermission between one show's champion and the next show
 NIGHT_BREAK_MINUTES = 10
 SHOW_INTRO_PUDDLES_SPEED = 128           # WLED "sx" for the outline's Puddles
