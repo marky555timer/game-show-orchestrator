@@ -2324,7 +2324,7 @@ function startButtonsRender(d) {
   const hint = document.getElementById('go-music-hint');
   hint.style.visibility = document.getElementById(go).classList.contains('sent') ? 'hidden' : '';
   const hintText = _afterPractice
-    ? 'Practice round over. Make your announcement, then press this (or any panel button, or the right arrow key):<br>' +
+    ? 'Practice round over. The show moves on by itself when the practice song ends, or press this (or any panel button, or the right arrow key) sooner:<br>' +
       (_afterPractice === 'wheel' ? 'the wheel spins and the first song comes in.' : 'the first song comes in.')
     : _practiceNext
     ? 'The intro theme loops under the host until this (or any panel button):<br>then the practice question (not scored), the wheel or "Let\'s Play" and the first song.'

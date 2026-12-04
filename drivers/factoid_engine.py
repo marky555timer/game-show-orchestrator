@@ -396,7 +396,8 @@ def _apply_active_question(data, source):
     # lingered -- exactly the "plays, fades out, then loops" symptom
     # reported. Every question type, Price Game included, gets the same
     # shared deadline now.
-    timeout = (config.MYSTERY_QUESTION_TIMEOUT_SECONDS if data.get("category") == "identify_band"
+    timeout = (config.PRACTICE_ANSWER_SECONDS if source == "PRACTICE"      # the warm-up: a long clock (2026-12-04)
+               else config.MYSTERY_QUESTION_TIMEOUT_SECONDS if data.get("category") == "identify_band"
                else config.QUESTION_TIMEOUT_SECONDS)
     state.round_deadline_at = time.time() + timeout
     # Stored alongside the deadline (not just derivable as a constant) so

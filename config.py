@@ -2828,7 +2828,8 @@ PRACTICE_MESSAGE = "This one doesn't count, but the next ones will!"
 PRACTICE_PANEL_LINES = ("What", "fever?")   # the board's wording: panel 1 only, Pac-Man has panel 2
 PRACTICE_MUSIC_FADE_MS = 1200            # the music fades as the show moves on to the wheel / first song
 PRACTICE_SONG = ("Pac-Man Fever", "Buckner & Garcia")   # (title, artist) on the board while the host talks
-PRACTICE_MAX_SECONDS = 90.0              # safety: never hold the show longer than this
+PRACTICE_ANSWER_SECONDS = 60.0           # the practice question's answer clock (only that one) -- time to learn the phones
+PRACTICE_MAX_SECONDS = 100.0             # safety: never hold the show longer than this (question at 5 s + 60 s + reveal)
 # After the practice round the show waits for the host (any button / the admin page) -- presses this
 # soon after it ends are taken as late practice answers and ignored (2026-12-04).
 PRACTICE_HOLD_IGNORE_SECONDS = 1.5
@@ -3266,7 +3267,7 @@ SHOW_EST_FF_MINUTES = 4.5
 SHOW_EST_CLIFF_MINUTES = 3.3
 SHOW_EST_SIMON_MINUTES = 4.0
 SHOW_EST_INTRO_MINUTES = 0.5
-SHOW_EST_PRACTICE_MINUTES = 0.75     # the warm-up question after the intro (PRACTICE_*)
+SHOW_EST_PRACTICE_MINUTES = 1.35     # the warm-up after the intro: Pac-Man Fever plays through once (79 s)
 SHOW_EST_OUTRO_MINUTES = 0.7
 MEDLEY_DRY_WAIT_SECONDS = 8.0   # a medley deck that ran dry waits this long for its next clip (2026-11-23)
 MEDLEY_DRY_CONFIRM_SECONDS = 0.6   # a medley deck must stay silent this long before it counts as dry

@@ -778,7 +778,8 @@ def _draw_countdown_bar(rect):
     question text, one pixel row)."""
     x0, y0, w, h = rect
     remaining = max(0.0, state.round_deadline_at - time.time())
-    frac = min(1.0, remaining / config.QUESTION_TIMEOUT_SECONDS) if config.QUESTION_TIMEOUT_SECONDS > 0 else 0.0
+    total = state.round_timeout_seconds or config.QUESTION_TIMEOUT_SECONDS   # this question's own clock (practice: 60 s)
+    frac = min(1.0, remaining / total) if total > 0 else 0.0
     fill_w = int(w * frac)
     if fill_w > 0:
         pygame.draw.rect(matrix_surface, RED_FULL, (x0, y0, fill_w, h))

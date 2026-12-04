@@ -641,7 +641,7 @@ function predictPlaylist() {
   const items = _show.items || [], rounds = _show.rounds || [];
   if (!rounds.length || !items.some((it) => it.type === 'song')) return null;
   const E = Object.assign({ trivia_pps: 220, trivia_quiz_s: 85, whm_s: 210, ff_min: 4.5, cliff_min: 3.3, simon_min: 4,
-    intro_min: 0.5, practice_min: 0.75, outro_min: 0.7, cliff_songs: 5, intermission_min: 5, max_overrun_s: 60, early_end_s: 30 }, _meta.est || {});
+    intro_min: 0.5, practice_min: 1.35, outro_min: 0.7, cliff_songs: 5, intermission_min: 5, max_overrun_s: 60, early_end_s: 30 }, _meta.est || {});
   const linger = _estLinger() / 100;
   const intMin = Number((_show.settings || {}).intermission_minutes) || E.intermission_min;
   const tag = items.map(() => null);    // per item: {kind: 'round'|'int'|'skip'|'off', ...}

@@ -561,6 +561,12 @@ def _land_wheel(now):
 
 def _update_seq(now):
     global _seq
+    if (_seq is not None and _seq["stage"] == "practice_hold"
+            and now >= state.show_practice_music_ends_at):       # the practice song has played through once
+        print("[SHOW] Practice song over -- moving on.")
+        state.show_practice_hold = False
+        _seq["stage"] = "pre"
+        _seq["at"] = now
     if _seq is None or _seq["stage"] in ("hold", "practice_hold") or now < _seq["at"]:
         return
     stage = _seq["stage"]
@@ -594,6 +600,19 @@ def _practice_wanted():
             and state.night_index == 0)      # a night's later shows: the room already knows how
 
 
+def _wav_seconds(path):
+    try:
+        import wave
+        with wave.open(path) as w:
+            return w.getnframes() / float(w.getframerate())
+    except Exception:
+        try:
+            from audio.audio_engine import pygame
+            return pygame.mixer.Sound(path).get_length()
+        except Exception:
+            return 75.0
+
+
 def _start_practice(now):
     """Practice round (2026-12-03): the open's lettering slides away, "PRACTICE!" takes the top strip
     (graphics/matrix_canvas.py::_render_practice) and pacManFever.wav plays as game music; the question
@@ -607,7 +626,8 @@ def _start_practice(now):
     _seq["at"] = 0.0
     _seq["practice_asked"] = False
     if os.path.exists(config.PRACTICE_MUSIC_PATH):
-        play_random_game_music(config.PRACTICE_MUSIC_PATH, loop=True)   # loops through the host's hold
+        play_random_game_music(config.PRACTICE_MUSIC_PATH)   # plays through once; its end moves the show on
+        state.show_practice_music_ends_at = now + _wav_seconds(config.PRACTICE_MUSIC_PATH)
     else:
         print(f"[SHOW] Practice music missing ({config.PRACTICE_MUSIC_PATH}) -- practice runs silent.")
     print("[SHOW] Practice round: one question, not scored.")
@@ -653,10 +673,10 @@ def _end_practice(now):
         _seq["at"] = now + config.PRACTICE_MUSIC_FADE_MS / 1000.0 * 0.5
         print("[SHOW] Practice round over -- on with the show (hands-off).")
         return
-    # 2026-12-04: hold here for the host's announcement; a panel button, the keyboard or the admin page's
-    # SPIN THE WHEEL / PLAY FIRST SONG (skip_intro) moves the show on. Meanwhile it looks and sounds like
-    # the end of any trivia question: the practice song plays on (looping), the board shows the song with
-    # the leaderboard / animation cycle under it (graphics/matrix_canvas.py).
+    # 2026-12-04: hold here for the host's announcement until the practice song has played through once
+    # (then the show moves on by itself -- unattended shows too); a panel button, the keyboard or the admin
+    # page's SPIN THE WHEEL / PLAY FIRST SONG (skip_intro) moves it on sooner. Meanwhile it looks like the
+    # end of any trivia question: the board shows the song over the leaderboard / animation cycle.
     state.show_practice_hold = True
     try:
         from drivers import idle_cycle_engine
@@ -666,7 +686,8 @@ def _end_practice(now):
     _seq["stage"] = "practice_hold"
     _seq["held_at"] = now
     _seq["at"] = 0.0
-    print("[SHOW] Practice round over -- waiting for the host (any button) before the wheel / first song.")
+    left = max(0.0, state.show_practice_music_ends_at - now)
+    print(f"[SHOW] Practice round over -- the song plays out ({left:.0f} s, or any button sooner), then the wheel / first song.")
 
 
 def practice_active():
