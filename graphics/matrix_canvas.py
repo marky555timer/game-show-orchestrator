@@ -2017,14 +2017,15 @@ def _draw_medley_game(t):
 
 
 def _draw_medley_rows(rows):
-    """Fastest Finger leaderboard on panels 3-6, one team per panel: "1. 400" over the team name
+    """Fastest Finger leaderboard on panels 3-6, one team per panel: the points ("400" -- the
+    "1." rank was dropped 2026-12-04 so every digit fits) over the team name
     (the name scrolls if it doesn't fit 32px -- it used to be cut off on one line, 2026-11-23)."""
     for k, pid in enumerate((3, 4, 5, 6)):
         x0, y0, w, h = PANELS[pid]
         matrix_surface.fill(BLACK, (x0, y0, w, h))
         if k < len(rows):
             r = rows[k]
-            draw_marquee(matrix_surface, f"medley_rank_{pid}", f"{k + 1}. {r['points']}", (x0, y0, w, LINE_H),
+            draw_marquee(matrix_surface, f"medley_rank_{pid}", str(r['points']), (x0, y0, w, LINE_H),
                          align="center", scroll=False)
             draw_marquee(matrix_surface, f"medley_row_{pid}", r["initials"], (x0, y0 + LINE_H, w, LINE_H),
                          align="center")
