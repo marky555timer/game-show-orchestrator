@@ -2828,6 +2828,7 @@ PRACTICE_MESSAGE = "This one doesn't count, but the next ones will!"
 PRACTICE_PANEL_LINES = ("What", "fever?")   # the board's wording: panel 1 only, Pac-Man has panel 2
 PRACTICE_MUSIC_FADE_MS = 1200            # the music fades as the show moves on to the wheel / first song
 PRACTICE_SONG = ("Pac-Man Fever", "Buckner & Garcia")   # (title, artist) on the board while the host talks
+TF_SHORT_MAX_CHARS = 20                  # a False answer's 1-2 word truth on panels 5+6 (factoid_engine)
 PRACTICE_ANSWER_SECONDS = 60.0           # the practice question's answer clock (only that one) -- time to learn the phones
 PRACTICE_MAX_SECONDS = 100.0             # safety: never hold the show longer than this (question at 5 s + 60 s + reveal)
 # After the practice round the show waits for the host (any button / the admin page) -- presses this

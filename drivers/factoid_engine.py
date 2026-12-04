@@ -78,6 +78,14 @@ def log_incoming_question(source, data):
     }, indent=2))
 
 
+def clean_correction_short(text):
+    """A False answer's truth in one or two words (2026-12-04, the LED reveal's panels 5+6), else ""."""
+    t = " ".join(str(text or "").replace('"', "").split()).strip(" .!")
+    if not t or len(t.split()) > 2 or len(t) > config.TF_SHORT_MAX_CHARS:
+        return ""
+    return t
+
+
 def _sanitize_track_key(title, artist):
     """Section 1 cache key format: "artist - title" (lowercased,
     whitespace-collapsed). Falls back to just the title if no artist is
@@ -357,6 +365,7 @@ def _apply_active_question(data, source):
     state.factoid_question_started_at = time.time()
     state.factoid_correct_index = data.get("correct_index", -1)
     state.factoid_correction = data.get("correction", "")
+    state.factoid_correction_short = clean_correction_short(data.get("correction_short", ""))
     state.factoid_info = data.get("full", "") or ""
     # Category of the CURRENTLY active question -- lets grading logic
     # single out the mystery/identify question (category "identify_band",
@@ -1230,7 +1239,12 @@ def _build_true_false_prompt(title, artist, hint):
         "fact (max 100 characters, e.g. \"Morrissey is actually a strict "
         "vegan\"), so the reveal can show the room what's really true "
         "instead of just the word FALSE. If \"correct\" is \"True\", set "
-        "\"correction\" to an empty string."
+        "\"correction\" to an empty string. Also \"correction_short\" -- ONLY "
+        "when \"correct\" is \"False\" and the true answer can honestly be "
+        "summed up in ONE or TWO words (a name, a year, a place, a number, "
+        "e.g. \"Prince\", \"1975\", \"Vegan\", \"Detroit\"): those words, "
+        "shown big on the LED panels at the reveal. Otherwise (or when True) "
+        "an empty string."
     )
 
 
@@ -1304,6 +1318,7 @@ def _parse_question_json(text, is_true_false, category=""):
         return None, "INCOMPLETE AI RESPONSE"
 
     correction = ""
+    correction_short = ""
     if is_true_false:
         correct_lower = correct.lower()
         if correct_lower not in ("true", "false"):
@@ -1313,6 +1328,7 @@ def _parse_question_json(text, is_true_false, category=""):
         correct_index = 0 if correct_lower == "true" else 1
         if correct_index == 1:
             correction = str(obj.get("correction", "")).strip()
+            correction_short = clean_correction_short(obj.get("correction_short", ""))
     else:
         wrong = [str(obj.get(k, "")).strip() for k in ("wrong1", "wrong2", "wrong3")]
         if not all(wrong):
@@ -1337,6 +1353,7 @@ def _parse_question_json(text, is_true_false, category=""):
         "choices": _short,
         "correct_index": correct_index,
         "correction": correction[:100],
+        **({"correction_short": correction_short} if correction_short else {}),
         "release_year": release_year,
         "bpm": bpm,
         "energy": energy,

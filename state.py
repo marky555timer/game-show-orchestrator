@@ -73,6 +73,7 @@ class State:
         # the room what's actually true instead of just "FALSE". Empty for
         # every other question shape (multiple_choice, price game, etc.).
         self.factoid_correction = ""
+        self.factoid_correction_short = ""   # a False answer's truth in 1-2 words (panels 5+6, big)
         # The ACTIVE question's longer story ("full"), for the host's remote (2026-11-30).
         # factoid_full is only the prefetch preview of the song's first question.
         self.factoid_info = ""

@@ -1009,6 +1009,31 @@ def _render_solo_win_panel():
             draw_marquee(matrix_surface, f"solo_panel_win_blank_{pid}", "", PANELS[pid])
 
 
+def _draw_big_words(text, rect):
+    """A False answer's truth (2026-12-04, operator): one or two words across panels 5+6 as big as they
+    go -- double size (14 px tall) when it fits the 64 px row, else bold, a word per line, else scrolling."""
+    x0, y0, w, h = rect
+    matrix_surface.fill(BLACK, rect)
+    tw = text_width(text)
+    if tw * 2 <= w:
+        small = pygame.Surface((tw, GLYPH_HEIGHT))
+        small.fill(BLACK)
+        draw_bitmap_text(small, text, 0, 0)
+        big = pygame.transform.scale(small, (tw * 2, GLYPH_HEIGHT * 2))
+        matrix_surface.blit(big, (x0 + (w - tw * 2) // 2, y0 + (h - GLYPH_HEIGHT * 2) // 2))
+        return
+    words = text.split()
+    lines = words if len(words) == 2 else [text]
+    if all(text_width(l) + 1 <= w for l in lines):
+        top = y0 + (h - len(lines) * (GLYPH_HEIGHT + 1) + 1) // 2
+        for k, line in enumerate(lines):
+            lx = x0 + (w - text_width(line) - 1) // 2
+            for dx in (0, 1):       # drawn twice, a pixel apart: bold
+                draw_bitmap_text(matrix_surface, line, lx + dx, top + k * (GLYPH_HEIGHT + 1), clip_rect=rect)
+        return
+    draw_marquee(matrix_surface, "tf_short_scroll", text, rect, align="center")
+
+
 def _render_quiz_mode(t):
     # Quiz content is loaded once, up front, by the Btn6 gate in
     # inputs/gamepad.py -- no per-frame fetching happens here anymore.
@@ -1175,6 +1200,8 @@ def _render_quiz_mode(t):
         draw_marquee(matrix_surface, "quiz_q1", line1, (tx, ty, tw, LINE_H), scroll=not no_scroll)
         draw_marquee(matrix_surface, "quiz_q2", line2, (tx, ty + LINE_H, tw, LINE_H), scroll=not no_scroll)
 
+    tf_short = (state.factoid_correction_short if locked and is_true_false and correct == 1
+                and (state.round_timed_out or state.quiz_players) else "")
     if locked and (state.round_timed_out or state.quiz_players):
         # Distractors dropped -- only the correct answer is revealed. Phone
         # players too (2026-10-19): the top strip names who got it, and this
@@ -1183,6 +1210,8 @@ def _render_quiz_mode(t):
         for i, pid in enumerate((3, 4, 5, 6)):
             rect = PANELS[pid]
             key = f"quiz_choice_{i}"
+            if tf_short and pid in (5, 6):
+                continue            # panels 5+6: the truth in a word or two, big (below)
             if i == correct and i < len(choices):
                 # Multiplayer shows the answer as normal text (inverted lights
                 # the whole panel and drains the battery); solo keeps the block.
@@ -1192,6 +1221,8 @@ def _render_quiz_mode(t):
                             scroll=not _is_price_question(), align=_answer_text_align(reveal_choices[i]))
             else:
                 draw_marquee(matrix_surface, key, "", rect)
+        if tf_short:
+            _draw_big_words(tf_short, (PANELS[5][0], PANELS[5][1], PANEL_W * 2, PANEL_H))
     else:
         # Compressed per-option cascade (2026-09-18) -- same presentation
         # style the Mystery Band teaser already uses (_render_mystery_panels
