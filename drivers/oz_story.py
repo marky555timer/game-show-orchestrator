@@ -133,8 +133,14 @@ def lower_accent(pos):
     """(row, strength 0..1, kind) while a lower vignette is on, else None."""
     for start, dur, kind, row in LOWER:
         if start <= pos < start + dur:
-            return row, max(0.0, min(1.0, (pos - start) / 0.7, (start + dur - pos) / 0.7)), kind
+            return lower_row(row), max(0.0, min(1.0, (pos - start) / 0.7, (start + dur - pos) / 0.7)), kind
     return None
+
+
+def lower_row(row):
+    """2026-12-12: during an intermission panels 5+6 hold the countdown, so every vignette plays on
+    panels 3+4 (row 0)."""
+    return 0 if state.intermission_active else row
 
 
 def fullscreen(pos):

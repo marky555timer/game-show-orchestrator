@@ -539,6 +539,17 @@ def _begin_move(direction, announced, sweeper_only=False, dovetail=False, bypass
         print("[DECK ORCHESTRATOR] Move already in flight -- ignoring duplicate trigger.")
         return
     from drivers import show_runner
+    if not bypass and direction == "next" and state.intermission_active and state.intermission_finishing \
+            and not state.night_break:
+        # 2026-12-16 (operator): the break's timer is up and its last song is moving on. End the break
+        # FIRST, so the next round is set up before any song starts: a round that opens with a wheel
+        # spin spins now (the old song fades under the wheel) instead of a new song starting with its
+        # "Who is this?" and then being cut for the spin; any other round gets its first song from its
+        # own decade instead of the break's next song.
+        from drivers import win_sequence_engine
+        win_sequence_engine._end_intermission("song finished")
+        if state.show_spin_active or _pending is not None:
+            return
     if not bypass:
         if state.show_spin_active:
             print("[DECK ORCHESTRATOR] Wheel spin running -- ignoring the move.")
@@ -548,7 +559,7 @@ def _begin_move(direction, announced, sweeper_only=False, dovetail=False, bypass
             if verdict == "stop":
                 from drivers import show_engine
                 print("[DECK ORCHESTRATOR] Saved show's last song is done -- ending the show.")
-                show_engine.stop_show()
+                show_engine.stop_show(natural=True)
                 return
             if verdict:
                 from drivers import show_engine
@@ -686,6 +697,12 @@ def trigger_track_move(direction):
         # in the dark at each song change.
         _begin_seamless_move(direction, bypass=True)
         return
+    from drivers import simon_round
+    if simon_round.live():
+        # Tipsy Simon round (2026-12-12): a song ending mid-game crossfades quietly -- no wipe /
+        # GET READY / VO over the Simon board.
+        _begin_seamless_move(direction)
+        return
     if round_engine.price_round_live():
         # "Wait, how much?" round (2026-11-22): the host skipping a song mid-round gets the same
         # seamless crossfade as a song ending -- no GET READY / VO / sweeper, no board, marquee or
@@ -701,6 +718,10 @@ def trigger_announced_track_move():
     overlapping station-announcement handoff (drivers/auto_dj_engine.py)."""
     if _show_over():
         _begin_seamless_move("next", bypass=True)
+        return
+    from drivers import simon_round
+    if simon_round.live():
+        _begin_seamless_move("next")      # Tipsy Simon round: see trigger_track_move
         return
     _begin_move("next", announced=True)
 
@@ -954,6 +975,13 @@ def update(now):
     if _pending["phase"] == "fading" and now >= _pending["busy_until"]:
         print(f"[DECK ORCHESTRATOR] Transition complete -- Active Deck: {state.active_deck}")
         _pending = None
+        if _next_after_move["why"]:
+            why, _next_after_move["why"] = _next_after_move["why"], ""
+            from drivers import show_runner
+            if show_runner.spin_owed() and not state.show_spin_active:
+                print(f"[DECK ORCHESTRATOR] Move landed -- now the {why}.")
+                trigger_track_move("next")
+                return
         # Deliberately only now, not right when the transition fires (moved
         # here 2026-08-07): a background pygame.mixer.Sound() decode of a
         # full track is real, sustained CPU/C-call work (~0.6s+ measured on
@@ -970,11 +998,22 @@ def has_pending_move():
     return _pending is not None
 
 
+# 2026-12-15: a round's opening wheel spin asked for while a song change is already crossfading (the
+# break ended exactly as the auto DJ moved on) used to be dropped as a "duplicate trigger" -- the
+# round then played a whole song with no questions. Now it waits for that move to land, then runs.
+_next_after_move = {"why": ""}
+
+
+def next_after_move(why):
+    _next_after_move["why"] = why
+
+
 def cancel_pending_move():
     """BACK TO SHOW MENU / STOP GAME (2026-11-26): drop any song change in flight -- nothing may
     start on the decks after the show is stopped."""
     global _pending
     _pending = None
+    _next_after_move["why"] = ""
 
 
 def get_now_playing():

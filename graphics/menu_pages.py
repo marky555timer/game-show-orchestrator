@@ -29,8 +29,9 @@ def draw(surface):
         # recovery button's gamepad reconnect (drivers/recovery_button.py)
         top, bottom = "GAMEPAD", state.gamepad_connect_feedback_text
     half = h // 2
-    draw_marquee(surface, "menu_line1", top, (x0, y0, w, half), color=RED_FULL, align="center")
-    draw_marquee(surface, "menu_line2", bottom, (x0, y0 + half, w, h - half), color=RED_FULL, align="center")
+    inv = bool(v.get("invert"))   # LOAD SHOW entries: reversed text, unlike LOAD NIGHT
+    draw_marquee(surface, "menu_line1", top, (x0, y0, w, half), color=RED_FULL, invert=inv, align="center")
+    draw_marquee(surface, "menu_line2", bottom, (x0, y0 + half, w, h - half), color=RED_FULL, invert=inv, align="center")
 
     # The real panels are 1-bit (lit = any red, drivers/led_bridge.py), so no
     # tinted backgrounds or button colours: just the word, lit on black.

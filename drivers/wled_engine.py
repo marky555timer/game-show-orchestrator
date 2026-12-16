@@ -58,7 +58,7 @@ import serial
 import serial.tools.list_ports
 
 import config
-from drivers import color_utils, live_round_engine, oz_story, serial_ports, transition_shapes
+from drivers import color_utils, live_round_engine, oz_story, pitch_demo, serial_ports, transition_shapes
 from state import state
 
 _DDP_FLAGS_VERSION1_PUSH = 0x41
@@ -1246,6 +1246,16 @@ def _apply_story(now, pos):
             set_pixel(i, r * bri, g * bri, b * bri)
 
 
+def _apply_pitch_demo(now):
+    """Pitch Demo (drivers/pitch_demo.py): dark, then the bulbs on one by one in strip order, chase,
+    low under the host's line, the slam's white hit, full on the logo."""
+    bri = max(0.0, min(1.0, state.marquee_brightness / 100.0))
+    n = config.MARQUEE_TOTAL_LEDS
+    for i in range(n):
+        r, g, b = pitch_demo.marquee_rgb(i, n, now)
+        set_pixel(i, r * bri, g * bri, b * bri)
+
+
 def _apply_dj_dance(now):
     global _dance_clock, _dance_last, _dance_dt, _dance_bri, _twinkle_next
     dt = 0.0 if _dance_last is None else max(0.0, min(0.25, now - _dance_last))
@@ -1508,6 +1518,24 @@ def _apply_simon(now):
     away instead of waiting for score_review, rather than sitting through
     the whole loss sequence dark and silent. Confined to just "title" here
     regardless, since panels 3-6 are doing their own thing."""
+    if state.simon_phase == "go":
+        # Tipsy Simon round (2026-12-12): the marquee around panel 3 blinks green -- press green to go.
+        set_segment("title", 0, 0, 0)
+        on = int(now * 3.0) % 2 == 0
+        r, g, b = _steady_panel_color("green")
+        for i, name in enumerate(_SIMON_PANEL_SEGMENTS):
+            set_segment(name, *((r, g, b) if i == 0 and on else (0, 0, 0)))
+        return
+    if state.simon_phase == "final" and state.simon_stage in ("dethroned", "gameover", "newplayer"):
+        _apply_simon_game_over(now)
+        return
+    if state.simon_phase == "final":
+        # the closing score: theater chase on top, the lower panels cycling the four Simon colours
+        _theater_chase_segment("title", now, 255, 255, 255)
+        k = int(now * 4.0)
+        for i, name in enumerate(_SIMON_PANEL_SEGMENTS):
+            set_segment(name, *_steady_panel_color(config.SIMON_HW_COLOR_ORDER[(i + k) % 4]))
+        return
     show_chase = (state.simon_phase in ("intro", "get_ready", "score_review")
                   or (state.simon_phase == "fail" and state.simon_source == "hardware"))
     if show_chase:
@@ -1524,6 +1552,61 @@ def _apply_simon(now):
                 set_segment(name, r, g, b)
         else:
             set_segment(name, 0, 0, 0)
+
+
+def _segment_bulb_x(name):
+    """{pixel index: photo x} for one segment's bulbs (config.MARQUEE_LAYOUT runs)."""
+    xs, i = {}, config.MARQUEE_SEGMENTS[name]["start"]
+    for x0, y0, x1, y1, n in config.MARQUEE_LAYOUT[name]:
+        for k in range(n):
+            f = k / (n - 1) if n > 1 else 0.0
+            xs[i] = x0 + (x1 - x0) * f
+            i += 1
+    return xs
+
+
+_TITLE_BULB_X = None
+
+
+def _apply_simon_game_over(now):
+    """Tipsy Simon game over (2026-12-13, operator; drivers/simon_round.py stages):
+    dethroned -> white light from the middle of the top and bottom of panels 1+2's marquee spreads out
+                 until it engulfs them, flashes, then wipes out left to right (lower panels dark);
+    gameover  -> panels 3+4 flash white with GAME OVER's three flashes;
+    newplayer -> panel 5 chases yellow (NO), panel 6 chases blue (YES) -- the "Who is this?" look --
+                 with the white chase on top."""
+    global _TITLE_BULB_X
+    stage = state.simon_stage
+    el = now - state.simon_stage_at
+    if stage == "dethroned":
+        if _TITLE_BULB_X is None:
+            _TITLE_BULB_X = _segment_bulb_x("title")
+        _blackout_lower_panels()
+        xs = _TITLE_BULB_X
+        lo, hi = min(xs.values()), max(xs.values())
+        cx, half = (lo + hi) / 2.0, max(1.0, (hi - lo) / 2.0)
+        total = config.SIMON_DETHRONE_SECONDS
+        for i, x in xs.items():
+            if el < 1.5:                              # spreading out from the middle, top and bottom
+                on = abs(x - cx) <= half * (el / 1.5) + 1.0
+            elif el < total - 1.0:                    # engulfed: flashing
+                on = int(el * 4) % 2 == 0
+            else:                                     # wiping out, left to right
+                on = x > lo + (hi - lo) * min(1.0, (el - (total - 1.0)) / 1.0)
+            set_pixel(i, *((255, 255, 255) if on else (0, 0, 0)))
+        return
+    if stage == "gameover":
+        set_segment("title", 0, 0, 0)
+        on = el < 3.0 and int(el / 0.5) % 2 == 0
+        for k, name in enumerate(_SIMON_PANEL_SEGMENTS):
+            set_segment(name, *((255, 255, 255) if on and k < 2 else (0, 0, 0)))
+        return
+    # newplayer
+    _theater_chase_segment("title", now, 255, 255, 255)
+    set_segment("panel3", 0, 0, 0)
+    set_segment("panel4", 0, 0, 0)
+    _theater_chase_segment("panel5", now, *config.SIMON_HW_COLOR_RGB["yellow"])
+    _theater_chase_segment("panel6", now, *config.SIMON_HW_COLOR_RGB["blue"])
 
 
 def _in_get_ready_banner(now):
@@ -1881,6 +1964,10 @@ def update(now):
         _trans_old = bytes(_pixels)  # last frame of the old song, for the wipe
         for i in range(len(_trans_rnd)):
             _trans_rnd[i] = random.random()
+    if pitch_demo.active():
+        _apply_pitch_demo(now)      # Pitch Demo (drivers/pitch_demo.py) owns the bulbs while it's up
+        render()
+        return
     if time.time() < state.marquee_locate_until:
         _apply_locate()
     elif time.time() < _flash_until:

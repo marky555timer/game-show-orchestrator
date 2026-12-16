@@ -33,7 +33,67 @@ CHALLENGES = {
 
 # phase: "" (idle) | "playing" | "result"
 _s = {"phase": "", "challenge": "", "player_id": "", "team": "", "result": "", "delta": 0,
-      "started_at": 0.0, "result_until": 0.0, "won": False, "detail": "", "stakes": config.SOLO_STAKES}
+      "started_at": 0.0, "result_until": 0.0, "won": False, "detail": "", "stakes": config.SOLO_STAKES,
+      "points_round": False, "points": 0, "rounds": 0}
+
+
+def _simon_points_round():
+    """A Tipsy Simon ROUND (drivers/simon_round.py) is being played: points per round cleared
+    instead of all or nothing, and the host only says which team is playing."""
+    return _s["phase"] in ("playing", "result") and _is_simon_round()
+
+
+def _is_simon_round():
+    """The challenge on is a Tipsy Simon ROUND -- the flag alone isn't trusted (2026-12-15)."""
+    return bool(_s.get("points_round")) and _s["challenge"] == "simon"
+
+
+def _only_team():
+    teams = [pid for pid, p in state.quiz_players.items() if not p.get("idle")]
+    return teams[0] if len(teams) == 1 else ""
+
+
+def only_team():
+    return _only_team()
+
+
+def team_name(pid):
+    return _team_name(pid)
+
+
+def start_simon_round():
+    """drivers/simon_round.py::begin: the round's game starts on its own; the team is the only team
+    playing, or whichever the host picks (START on the admin card) any time before the score."""
+    if active():
+        return False
+    pid = _only_team()
+    team = _team_name(pid) if pid else ""
+    _s.update(phase="playing", challenge="simon", player_id=pid, team=team, result="", delta=0,
+              started_at=time.time(), result_until=0.0, won=False, detail="", stakes=0,
+              points_round=True, points=0, rounds=0)
+    print(f"[SOLO] Tipsy Simon round: {'playing for ' + team if team else 'waiting for the host to say which team is playing'}.")
+    return True
+
+
+def simon_round_finished(credits, best):
+    """drivers/simon_round.py: NEW PLAYER? -> NO. `credits` = {pid: best game points}; each team gets its
+    best game on its night score, and the round ends (to the intermission / the show's end)."""
+    if not _simon_points_round() or _s["phase"] != "playing":
+        return
+    deltas = {pid: apply_stakes(pid, pts) for pid, pts in credits.items() if pts > 0 and pid in state.quiz_players}
+    pid = (best or {}).get("pid") or ""
+    team = _team_name(pid) if pid else "1 UP"
+    points, rounds = int((best or {}).get("points", 0)), int((best or {}).get("rounds", 0))
+    _s.update(phase="result", won=points > 0, delta=deltas.get(pid, 0), points=points, rounds=rounds,
+              player_id=pid, team=team, detail=f"{rounds} round{'' if rounds == 1 else 's'}",
+              result="win" if points > 0 else "lose", result_until=time.time() + config.SOLO_RESULT_SECONDS)
+    for p, d in deltas.items():
+        print(f"[SOLO] Tipsy Simon round: {_team_name(p)} +{d} night points (best game).")
+    if not credits:
+        print("[SOLO] Tipsy Simon round over -- no team was picked, no points added.")
+    from drivers import round_engine
+    if state.round_type == "solo_challenge":
+        round_engine.end_solo_round(team, points > 0, _s["delta"], "simon")
 
 
 def night_score(pid):
@@ -50,7 +110,7 @@ def stakes_for(challenge, player_id):
     best_other = max((night_score(pid) for pid in state.quiz_players if pid != player_id), default=0)
     gap = best_other - night_score(player_id) + 1
     step = max(1, int(config.CLIFF_STAKES_ROUND_TO))
-    return max(int(config.CLIFF_STAKES_MIN), -(-gap // step) * step)
+    return min(int(config.CLIFF_STAKES_MAX), max(int(config.CLIFF_STAKES_MIN), -(-gap // step) * step))
 
 
 def active():
@@ -88,13 +148,23 @@ def start(challenge, player_id):
         return False, f"{(spec or {}).get('name', challenge)} isn't available yet."
     if player_id not in state.quiz_players:
         return False, "Pick a team that is playing tonight."
+    if _simon_points_round() and challenge == "simon":
+        if _s["phase"] != "playing":
+            return False, "The Simon round is already over."
+        from drivers import simon_round
+        msg = simon_round.set_team(player_id)
+        return (True, msg) if msg else (False, "Simon isn't running.")
     why = _idle_reason()
     if why:
         return False, why
     team = _team_name(player_id)
     stakes = stakes_for(challenge, player_id)
+    # points_round etc. reset too (2026-12-15): a Cliffhanger started after a Tipsy Simon round kept the
+    # Simon round's flag -- the remote forced the Simon panel up over the Cliffhanger controls and phones
+    # showed the Simon game.
     _s.update(phase="playing", challenge=challenge, player_id=player_id, team=team, result="", delta=0,
-              started_at=time.time(), result_until=0.0, won=False, detail="", stakes=stakes)
+              started_at=time.time(), result_until=0.0, won=False, detail="", stakes=stakes,
+              points_round=False, points=0, rounds=0)
     print(f"[SOLO] {team} takes the {spec['name']} challenge for +/-{stakes} (night score {night_score(player_id)}).")
     if challenge == "simon":
         from drivers import simon_engine
@@ -110,12 +180,17 @@ def start(challenge, player_id):
     return True, f"{team} is playing {spec['name']} for {stakes} points."
 
 
-def cancel():
-    """Admin CANCEL: stop the challenge with no points either way."""
+def cancel(end_round=False):
+    """Admin CANCEL: stop the challenge with no points either way. end_round (the host's buttons,
+    2026-12-14): a Tipsy Simon ROUND then ends too and the show goes on to the intermission."""
     if not playing():
         return False
     print(f"[SOLO] {_s['team']}'s challenge cancelled by the host -- no points change.")
+    simon_round_cancelled = bool(_is_simon_round())
     _s["phase"] = ""
+    if _is_simon_round():
+        from drivers import simon_round
+        simon_round.abort()
     if _s["challenge"] == "simon" and state.mode == state.MODE_SIMON:
         from drivers import simon_engine
         simon_engine.exit_simon()
@@ -123,6 +198,10 @@ def cancel():
         from drivers import cliffhanger_engine
         cliffhanger_engine.cancel()
     state.set_message("CHALLENGE CANCELLED", 2.0)
+    if end_round and simon_round_cancelled and state.round_type == "solo_challenge":
+        from drivers import round_engine
+        print("[SOLO] Tipsy Simon round ended by the host -- on with the show.")
+        round_engine.end_solo_round("", False, 0, "simon")
     return True
 
 
@@ -155,6 +234,18 @@ def _finish(won, detail=""):
     else:
         state.set_message(f"{team.upper()} LOSES {abs(delta)}", config.SOLO_RESULT_SECONDS)
     from drivers import round_engine
+    if _s["challenge"] == "cliffhanger":
+        # 2026-12-12: a dramatic score tally (LEDs + phones), music back up, THEN the round ends.
+        now = time.time()
+        state.cliff_tally_at, state.cliff_tally_points, state.cliff_tally_team = now, int(delta), team
+        _s["result_until"] = now + config.CLIFF_TALLY_SECONDS + 1.0
+        _s["end_round_at"] = now + config.CLIFF_TALLY_SECONDS if state.round_type == "solo_challenge" else 0.0
+        try:
+            from drivers import midi_driver
+            midi_driver.tween_channel_faders_to(state.music_volume, 2.0)
+        except Exception as e:
+            print(f"[SOLO] music back up failed: {e}")
+        return
     if state.round_type == "solo_challenge":
         round_engine.end_solo_round(team, won, delta, _s["challenge"])
 
@@ -190,6 +281,9 @@ def update(now):
     if _s["phase"] == "playing":
         if state.show_phase != "live":
             _s["phase"] = ""      # show stopped / new game: drop it, no points
+            if _is_simon_round():
+                from drivers import simon_round
+                simon_round.abort()
             if _s["challenge"] == "cliffhanger":
                 from drivers import cliffhanger_engine
                 cliffhanger_engine.cancel()
@@ -198,11 +292,31 @@ def update(now):
             from drivers import cliffhanger_engine
             cliffhanger_engine.update(now)
             return
+        if _is_simon_round():
+            from drivers import simon_round
+            simon_round.tick(now)
+            if state.mode != state.MODE_SIMON and now - _s["started_at"] > 2.0:
+                print("[SOLO] Tipsy Simon round: Simon closed early -- the round ends, on with the show.")
+                simon_round.close_early()     # games played keep their points; the round ends
+                if _s["phase"] == "playing":
+                    _s["phase"] = ""
+                    from drivers import round_engine
+                    if state.round_type == "solo_challenge":
+                        round_engine.end_solo_round("1 UP", False, 0, "simon")
+            return
         if _s["challenge"] == "simon" and state.mode != state.MODE_SIMON and now - _s["started_at"] > 1.0:
             # Simon went back to DJ mode on its own: a miss (after its score review) or a timeout.
             _finish(False, f"cleared {max(0, state.simon_round - 1)} of {config.SOLO_SIMON_WIN_ROUNDS} rounds")
+    elif _s["phase"] == "result" and _s.get("end_round_at") and now >= _s["end_round_at"]:
+        _s["end_round_at"] = 0.0
+        state.cliff_tally_at = 0.0
+        if state.show_phase == "live":
+            from drivers import round_engine
+            round_engine.end_solo_round(_s["team"], _s["won"], _s["delta"], _s["challenge"])
     elif _s["phase"] == "result" and now >= _s["result_until"]:
         _s["phase"] = ""
+        _s["points_round"] = False
+        state.cliff_tally_at = 0.0
         if _s["challenge"] == "cliffhanger":
             from drivers import cliffhanger_engine
             cliffhanger_engine.clear()
@@ -213,9 +327,26 @@ def public_view():
     if not active():
         return None
     spec = CHALLENGES.get(_s["challenge"]) or {}
+    if _is_simon_round():
+        from drivers import simon_round
+        g = simon_round.view() or {}
+        res = _s["phase"] == "result"
+        rounds = _s["rounds"] if res else g.get("rounds", 0)
+        points = _s["points"] if res else g.get("points", 0)
+        return {"phase": _s["phase"], "kind": "points", "challenge": "Tipsy Simon",
+                "team": _s["team"] if res else g.get("team", "1 UP"),
+                "player_id": _s["player_id"] if res else g.get("player_id", ""),
+                "stage": g.get("stage", "final" if res else ""), "game": g.get("game", 1),
+                "best_team": g.get("best_team", ""), "best_points": g.get("best_points", 0),
+                "dethroned": g.get("dethroned", ""), "games": g.get("games", []), "ask_left": g.get("ask_left", 0),
+                "rounds": rounds, "points": points, "per_round": config.SIMON_ROUND_POINTS,
+                "double_after": 10 ** 6, "delta": _s["delta"],
+                "result": _s["result"], "detail": _s["detail"], "round": rounds, "stakes": 0, "progress": "",
+                "rule": f"{config.SIMON_ROUND_POINTS} points a round"}
     return {"phase": _s["phase"], "challenge": spec.get("name", _s["challenge"]), "rule": spec.get("rule", ""),
             "team": _s["team"], "player_id": _s["player_id"], "stakes": _s["stakes"],
             "result": _s["result"], "delta": _s["delta"], "detail": _s["detail"],
+            "tally": _s["challenge"] == "cliffhanger" and _s["phase"] == "result",
             "round": max(0, state.simon_round - 1) if _s["challenge"] == "simon" and _s["phase"] == "playing" else None,
             "progress": _progress()}
 
@@ -234,7 +365,9 @@ def status():
                      "cliff_stakes": stakes_for("cliffhanger", pid)}
                     for pid, p in state.quiz_players.items() if not p.get("idle")), key=lambda t: t["name"].lower())
     from drivers import cliffhanger_engine
-    return {"ok": True, "view": public_view(), "can_start": _idle_reason() is None, "why_not": _idle_reason(),
+    simon_pick = bool(_simon_points_round() and _s["phase"] == "playing")
+    return {"ok": True, "view": public_view(), "can_start": _idle_reason() is None or simon_pick,
+            "why_not": _idle_reason(), "simon_round": bool(_is_simon_round() and active()),
             "cliff": cliffhanger_engine.admin_view() if _s["challenge"] == "cliffhanger" else None,
             "pregame": cliffhanger_engine.pregame_view(),
             "round_game": state.round_solo_game if state.round_type == "solo_challenge" else "",

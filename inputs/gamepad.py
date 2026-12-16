@@ -478,19 +478,13 @@ def _grade_multiplayer_round():
           f"({not_locked} didn't lock in an answer). Operator pick correct: {operator_correct}.")
 
     state.round_any_correct = correct_count > 0 or operator_correct
-    # Green light (relay 2): everybody connected got it right, or the panel
-    # pick was right. Phones that dropped off don't block it, same rule as
-    # live_round_engine's "everyone has answered" early grade.
-    now = time.time()
-    correct_ids = {r["player_id"] for r in results if r["correct"]}
-    connected = [pid for pid, p in state.quiz_players.items()
-                 if now - p.get("last_seen", 0) <= config.CONNECTED_PLAYER_TIMEOUT_SECONDS and not p.get("idle")]
-    if connected and all(pid in correct_ids for pid in connected):
+    # Bell (relay 1) + green light (relay 2) go off TOGETHER, and only when the whole room got it
+    # right (2026-12-15, operator) -- see _room_all_right().
+    all_right = _room_all_right(results, operator_correct)
+    if all_right:
         green_light_engine.on_correct_round("everybody got it right")
-    elif operator_correct:
-        green_light_engine.on_correct_round("panel answer correct")
     if correct_count > 0 or operator_correct:
-        trigger_big_win()
+        trigger_big_win(ring=all_right)
     else:
         if not state.round_timed_out:
             # "No winners" on the panels (a timeout already strobed its last seconds)
@@ -535,8 +529,11 @@ def _grade_practice_round():
                         and state.quiz_selected_index == state.factoid_correct_index)
     print(f"[PRACTICE] GRADE -> {correct_count}/{len(results)} locked-in players correct (not scored).")
     state.round_any_correct = correct_count > 0 or operator_correct
+    all_right = _room_all_right(results, operator_correct)
+    if all_right:
+        green_light_engine.on_correct_round("everybody got the practice question")
     if state.round_any_correct:
-        trigger_big_win()
+        trigger_big_win(ring=all_right)
     else:
         if not state.round_timed_out:
             strobe_engine.flash(config.STROBE_NO_WINNERS_SECONDS, "(no winners)")
@@ -596,10 +593,26 @@ def cancel_question():
     return was
 
 
-def trigger_big_win():
+def _room_all_right(results, operator_correct):
+    """The whole room got it (2026-12-15, operator: the bell and the green light go off together, and
+    only then): every connected team locked in the right answer -- phones that dropped off don't block
+    it, same rule as live_round_engine's "everyone has answered" early grade. With no phones connected
+    the arcade panel's pick is the room."""
+    now = time.time()
+    correct_ids = {r["player_id"] for r in results if r["correct"]}
+    connected = [pid for pid, p in state.quiz_players.items()
+                 if now - p.get("last_seen", 0) <= config.CONNECTED_PLAYER_TIMEOUT_SECONDS and not p.get("idle")]
+    if connected:
+        return all(pid in correct_ids for pid in connected)
+    return operator_correct
+
+
+def trigger_big_win(ring=True):
+    """ring=False: somebody got it but not the whole room -- the celebration without the bell
+    (the green light follows the same rule; see _room_all_right())."""
     stop_previous_audio()
     state.set_message("CORRECT ANSWER! BIG WIN!", 2.0)
-    print("[ACTION] BIG WIN")
+    print(f"[ACTION] BIG WIN{'' if ring else ' (not the whole room -- no bell)'}")
     honk_engine.note_right()
     if state.sfx_enabled:
         # Swapped for the doorbell (2026-09-18, operator request) -- rings
@@ -607,7 +620,8 @@ def trigger_big_win():
         # instead of playing bigwin.wav. Left commented (not deleted) in
         # case the sound effect is wanted back later.
         # play_processed_sound(raw_bigwin)
-        relay_engine.ring(config.USB_RELAY_POINT_CHANNEL, config.USB_RELAY_BIG_WIN_RING_COUNT)
+        if ring:
+            relay_engine.ring(config.USB_RELAY_POINT_CHANNEL, config.USB_RELAY_BIG_WIN_RING_COUNT)
         dmx.pulse_channel(RELAY1_CHANNEL, 255, RELAY_PULSE_SECONDS)
         wled_engine.flash(255, 255, 255)
 
@@ -1549,6 +1563,12 @@ def _sync_panel_leds():
             simon_hardware.set_all_leds(False)
             _panel_led_state = "blackout"
         return
+    from drivers import pitch_demo
+    if pitch_demo.active():
+        for color, on in zip(config.SIMON_HW_COLOR_ORDER, pitch_demo.button_leds(time.time())):
+            simon_hardware.set_led(color, on)
+        _panel_led_state = None  # resync once the demo ends
+        return
     if state.mode == state.MODE_SIMON:
         _panel_led_state = None  # Simon drives the LEDs itself; resync once it ends
         return
@@ -1610,6 +1630,12 @@ def process_events():
     hot_track_engine.update(time.time())
     recovery_button.poll(time.time())
 
+    # Blackout / PAUSE (2026-12-13 fix): the whole game holds still -- no grading, no Auto-DJ track
+    # change, no win sequence, no show steps. Pausing the sound alone let a phone answer grade, BIG WIN
+    # play and the next song start in the dark. Button presses below are still read.
+    from drivers import blackout_engine
+    if blackout_engine._frozen():
+        return _process_events_only()
     _process_quiz_gate()
     deck_orchestrator.update(time.time())
     ask_questions.update()
@@ -1629,6 +1655,12 @@ def process_events():
     if state.mode == state.MODE_SIMON:
         simon_engine.update(time.time())
     simon_engine.poll_hardware(time.time())
+    return _process_events_only()
+
+
+def _process_events_only():
+    global last_axis_x, last_axis_y
+    global _btn1_down_at, _btn1_hold_fired
 
     for event in pygame.event.get():
         if event.type in (pygame.JOYBUTTONDOWN, pygame.JOYHATMOTION, pygame.KEYDOWN):
@@ -1650,6 +1682,17 @@ def process_events():
             # than falling through and taking the whole show down.
             if secondary_canvas.is_secondary_window_event(event):
                 secondary_canvas.handle_window_close()
+
+        elif event.type == pygame.JOYBUTTONDOWN and config.GAMEPAD_SPOTLIGHT_ONLY:
+            # 2026-12-15 (operator): the gamepad's ONLY job now -- any button fades the host's
+            # spotlight (DMX 145) up or out. Every older gamepad function is retired.
+            print(f"[BUTTON] Gamepad button {event.button} -- host spotlight toggle.")
+            from drivers import host_spot_engine
+            host_spot_engine.toggle()
+
+        elif (event.type in (pygame.JOYBUTTONUP, pygame.JOYHATMOTION, pygame.JOYAXISMOTION)
+              and config.GAMEPAD_SPOTLIGHT_ONLY):
+            pass    # retired with the rest of the old gamepad functions (2026-12-15)
 
         elif event.type == pygame.JOYBUTTONDOWN:
             btn = event.button
@@ -1832,11 +1875,12 @@ def process_events():
         elif event.type in (pygame.JOYDEVICEADDED, pygame.JOYDEVICEREMOVED):
             init_joysticks()
 
-    _process_volume_hold()
-    _process_space_invaders_movement()
-    _process_btn1_hold()
-    _process_cpu_temp_overlay()
-    _process_combos()
+    if not config.GAMEPAD_SPOTLIGHT_ONLY:     # held-button gamepad functions: retired 2026-12-15
+        _process_volume_hold()
+        _process_space_invaders_movement()
+        _process_btn1_hold()
+        _process_cpu_temp_overlay()
+        _process_combos()
 
     if state.shutdown_requested:
         return False

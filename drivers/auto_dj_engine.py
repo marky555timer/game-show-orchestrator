@@ -252,7 +252,11 @@ def notify_manual_track_move():
 
 
 def _cancel_simon():
-    """Advancing to the next song ends any running Simon game."""
+    """Advancing to the next song ends any running Simon game -- except a Tipsy Simon ROUND
+    (drivers/simon_round.py), whose playlist songs play on under the game (2026-12-14)."""
+    from drivers import simon_round
+    if simon_round.live():
+        return
     if state.mode == state.MODE_SIMON:
         from drivers import simon_engine
         simon_engine.exit_simon()

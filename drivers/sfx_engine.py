@@ -108,8 +108,16 @@ def _set_speaker(level):
 
 
 def _max_volume_once():
-    """Forces the USB card's hardware volume to 100% (game SFX / Simon)."""
-    _set_speaker("100%")
+    """Sets the USB card's hardware volume to follow the admin's master volume (state.music_volume).
+    2026-12-16 (operator): it used to force 100%, so Simon / coin / buzzer / strobe sounds on the SFX amp
+    ignored a turned-down show. Same curve as the main mixer: pygame scales amplitude by v, i.e.
+    20*log10(v) dB; the card has 1 dB steps, 0 dB at step 37. 0% = step 0 + mute."""
+    v = max(0.0, min(1.0, float(state.music_volume) / 100.0))
+    if v <= 0.0:
+        _set_speaker("0")
+        return
+    import math
+    _set_speaker(str(max(0, min(37, int(round(37 + 20.0 * math.log10(v)))))))
 
 
 def _left_only(path):
@@ -204,8 +212,8 @@ def play_replacing(path, *, loop=False, then=()):
     (Simon's held-button tone). Returns False if aplay isn't available
     (Windows dev) so the caller can fall back to pygame."""
     global _loop_gen
-    if _APLAY is None:
-        return False
+    if _APLAY is None or not config.SFX_AUX_CARD_ENABLED:
+        return False   # caller falls back to the main mixer
     stop_current()
     if state.blackout_active or state.show_paused:
         return True
@@ -282,6 +290,9 @@ def _startup_once():
     creates the LED display window. Satisfies "play a sound effect before
     the displays come online" by construction: nothing else has run yet
     when this thread starts."""
+    if not config.SFX_AUX_CARD_ENABLED:
+        _startup_on_main()
+        return
     if _APLAY is None:
         return
     _kill_stray_aplay()
@@ -304,6 +315,42 @@ def _startup_once():
         print("[SFX] Startup sound finished on its own.")
     else:
         print(f"[SFX] Startup sound exited with an error (code {proc.returncode}).")
+
+
+def _startup_on_main():
+    """USB card offline (2026-12-10): the startup sound goes to the main
+    speakers through PipeWire's own player, which shares the output with the
+    music (pygame isn't up yet this early, and a raw ALSA open of the
+    HiFiBerry would lock PipeWire out -- the 2026-09-21 silent-show bug).
+    Same rule as before: cut off the instant a show starts."""
+    pw = shutil.which("pw-play")
+    if pw is None:
+        return
+    proc = None
+    for _ in range(20):   # PipeWire may still be starting on a cold boot
+        if state.show_phase != "setup":
+            return
+        proc = subprocess.Popen([pw, "--volume", str(config.SFX_STARTUP_MAIN_VOLUME), config.SFX_STARTUP_SOUND],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1.0)
+        if proc.poll() is None:
+            break
+        proc = None
+        time.sleep(1.0)
+    if proc is None:
+        print("[SFX] Startup sound: could not play on the main speakers.")
+        return
+    global _current_proc
+    with _lock:
+        _current_proc = proc
+    print("[SFX] Playing startup sound on the main speakers.")
+    while proc.poll() is None:
+        if state.show_phase != "setup" or state.blackout_active or state.show_paused:
+            proc.terminate()
+            proc.wait()
+            print("[SFX] Show started -- interrupting startup sound.")
+            return
+        time.sleep(_SHOW_START_POLL_S)
 
 
 threading.Thread(target=_startup_once, daemon=True, name="sfx-startup").start()

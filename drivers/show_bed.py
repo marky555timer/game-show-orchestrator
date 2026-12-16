@@ -66,6 +66,13 @@ def _build_intro():
     loop_out = min(config.SHOW_INTRO_LOOP_OUT_SECONDS, full.get_length())
     if loop_out - loop_in < 2.0:
         loop_in, loop_out = 0.0, full.get_length()   # file too short for the loop points
+    if config.SHOW_INTRO_LOOP_OUT_SECONDS >= full.get_length():
+        # 2026-12-13: no loop at all -- the whole song as ONE sound, played once with nothing queued
+        # behind it, so it can never start over (it did, under the practice round's Pac-Man Fever).
+        _intro_head = _slice(full, 0.0, None)
+        _intro_loop = None
+        audio_engine.protect_sound(_intro_head)
+        return
     _intro_head = _slice(full, 0.0, loop_in) if loop_in > 0 else None
     _intro_loop = _slice(full, loop_in, loop_out)
     audio_engine.protect_sound(_intro_head)
@@ -94,7 +101,7 @@ def start_intro():
     if _intro_ch is None:
         print("[SHOW BED] No free channel for the intro theme.")
         return
-    if _intro_head is not None:
+    if _intro_head is not None and _intro_loop is not None:
         _intro_ch.queue(_intro_loop)
     _intro_ch.set_volume(_master())
     _intro_started_at = time.time()
@@ -119,6 +126,26 @@ def _intro_level(now):
     if now <= t0:
         return a
     return a + (b - a) * (now - t0) / dur
+
+
+def finish_intro():
+    """The show is moving on but the song should end on its own (2026-12-13: past the how-to-play's GOAL
+    screen): no swell, no fade, nothing re-queued. Returns the seconds until it ends."""
+    global _intro_duck_armed, _intro_stop_at
+    if _intro_ch is None:
+        return 0.0
+    now = time.time()
+    _intro_duck_armed = False
+    left = max(0.0, audio_engine.show_intro_sound.get_length() - (now - _intro_started_at))
+    if _intro_loop is not None:
+        # old loop-point setup: stop a hair before the end, the loop slice is queued behind it
+        _intro_stop_at = now + max(0.0, left - 0.06)
+    return left
+
+
+def intro_busy():
+    """The intro song is still sounding."""
+    return _intro_ch is not None and _intro_ch.get_busy() and _intro_ch.get_sound() is not None
 
 
 def release_intro(swell=True):
@@ -301,7 +328,8 @@ def update(now):
     global _intro_ch, _intro_duck_armed, _intro_stop_at
     global _stab_ch, _wheel_ch
     # A finished sound's channel goes back to the shared SFX pool -- let go of it.
-    if _intro_ch is not None and _intro_ch.get_sound() not in (_intro_head, _intro_loop):
+    if _intro_ch is not None and (_intro_ch.get_sound() is None
+                                  or _intro_ch.get_sound() not in (_intro_head, _intro_loop)):
         _intro_ch = None
     if _stab_ch is not None and _stab_ch.get_sound() not in _stab_cache.values():
         _stab_ch = None
@@ -309,7 +337,8 @@ def update(now):
         _wheel_ch = None
     if _intro_ch is not None:
         # keep the loop slice queued so it repeats without a gap
-        if _intro_ch.get_busy() and _intro_ch.get_queue() is None and _intro_stop_at == 0.0:
+        if (_intro_loop is not None and _intro_ch.get_busy() and _intro_ch.get_queue() is None
+                and _intro_stop_at == 0.0):
             _intro_ch.queue(_intro_loop)
         if _intro_duck_armed and now - _intro_started_at >= (config.SHOW_INTRO_LOOP_IN_SECONDS
                                                               + config.SHOW_INTRO_DUCK_DELAY_SECONDS):

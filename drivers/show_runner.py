@@ -117,6 +117,16 @@ def begin(show):
     show_library.touch_played(show["name"])
 
 
+def forget_current():
+    """show_engine._enter_dark() (2026-12-07): whatever was playing when the show was loaded has been
+    stopped, so it is not "already playing". begin() runs before BLACK, and START NEW GAME keeps the
+    music on until BLACK -- the old song's path got taken as the current one, so a show opening on that
+    same song never counted it: the playlist stayed before song 1, the next song was a random library
+    pick (off-script), and song 1 came round again after it."""
+    global _cur_path
+    _cur_path = ""
+
+
 def stop():
     """The show is over (outro) or abandoned -- nothing left to enforce."""
     global _show, _mode, _items
@@ -137,6 +147,13 @@ def _spin_before(index):
 
 def _live():
     return state.show_phase == "live" and not state.show_background
+
+
+def spin_owed():
+    """A new round opens with a wheel spin that hasn't run yet (2026-12-12): no song questions until
+    it has -- the round's first question belongs to the round's first song, after the wheel lands."""
+    return (_mode in ("record", "play") and _live()
+            and (state.round_wheel_pending or state.show_spin_active))
 
 
 def _round_song(after):
@@ -301,6 +318,21 @@ def intercept_next():
         return None
     automatic = bool(_pending_ending)
     nxt = _next_song_index(_pos)
+    from drivers import round_engine
+    if state.round_wheel_pending and not round_engine.price_round_live():
+        # A new round set to open with a wheel spin (drivers/round_engine.py): spin before its first
+        # song. With a round decade the wheel lands on it (not on whatever the next song is).
+        # 2026-12-15: checked BEFORE the end-of-playlist test -- a decade round playing library picks
+        # (no next scripted song) used to return early here, so the spin never ran and spin_owed()
+        # held back every question for the rest of the round.
+        state.round_wheel_pending = False
+        if state.round_decade or nxt is None or not _spin_before(nxt):
+            idx, path = _round_song(_pos)
+            decade = state.round_decade or (track_decade(_items[nxt]["track"]) if nxt is not None else "")
+            if path and decade and wheel_can_land(decade):
+                print(f"[SHOW] {state.round_name} opens with a wheel spin ({decade}).")
+                return ("spin", decade, path)
+            print(f"[SHOW] Round-opening spin skipped -- no {decade or 'undated'} song / wheel slot.")
     if nxt is None:
         # Any "next" off the last scripted song ends the show -- not only an
         # auto-DJ one (when the track wasn't identified, auto-DJ never fires,
@@ -309,20 +341,8 @@ def intercept_next():
             _pending_ending = ""
             return "stop"
         return None
-    from drivers import round_engine
     if round_engine.price_round_live():
         return None     # "Wait, how much?" round: no wheel spins
-    if state.round_wheel_pending:
-        # A new round set to open with a wheel spin (drivers/round_engine.py): spin before its first
-        # song. With a round decade the wheel lands on it (not on whatever the next song is).
-        state.round_wheel_pending = False
-        if state.round_decade or not _spin_before(nxt):
-            idx, path = _round_song(_pos)
-            decade = state.round_decade or track_decade(_items[nxt]["track"])
-            if path and wheel_can_land(decade):
-                print(f"[SHOW] {state.round_name} opens with a wheel spin ({decade}).")
-                return ("spin", decade, path)
-            print(f"[SHOW] Round-opening spin skipped -- no {decade or 'undated'} song / wheel slot.")
     if state.round_decade:
         # A playlist spin inside a decade round lands on the round's decade too.
         idx, path = _round_song(_pos)
@@ -418,6 +438,25 @@ def snapshot():
     }
 
 
+def resume_on_song(path):
+    """RESUME (2026-12-15): the show comes back on the song it was on -- line the playlist up so that
+    song is the one about to play (its playlist slot when it has one; off-script otherwise)."""
+    global _pos, _on_script, _cur_path, _resume_at
+    if _mode != "play":
+        return
+    idx = next((i for i, it in enumerate(_items) if it["type"] == "song" and it["path"] == path), None)
+    if idx is None:
+        base = os.path.basename(path)
+        idx = next((i for i, it in enumerate(_items)
+                    if it["type"] == "song" and os.path.basename(it["path"]) == base), None)
+    if idx is not None:
+        _pos = idx - 1      # _on_song_change() finds it as the next song when it starts
+        while _pos >= 0 and _items[_pos]["type"] != "song":
+            _pos -= 1
+    _cur_path = state.now_playing_path
+    _resume_at = time.time()
+
+
 def resume_point(snap):
     """Backup takeover: line the playlist up on the song the other Pi was
     playing. Returns (path, decade) of the NEXT song to play -- (None, "")
@@ -470,7 +509,9 @@ def update(now):
     if _mode is None or state.show_phase != "live" or state.medley_active or state.show_spin_active:
         return
     path = state.now_playing_path
-    if _resume_at and state.now_playing_started_at >= _resume_at and path:
+    # (a resumed song starts part-way in: its "started at" is back-dated by its start offset)
+    if (_resume_at and path
+            and state.now_playing_started_at + float(getattr(state, "now_playing_start_offset", 0) or 0) >= _resume_at):
         _resume_at = 0.0
         _cur_path = path
         _on_song_change(path)
@@ -491,7 +532,7 @@ def update(now):
     if _next_song_index(_pos) is None:
         from drivers import show_engine
         print(f"[SHOW] Last song cut at {at:.0f}s -- ending the show.")
-        show_engine.stop_show()
+        show_engine.stop_show(natural=True)
         return
     from drivers import auto_dj_engine
     print(f"[SHOW] Cutting to the next song at {at:.0f}s.")

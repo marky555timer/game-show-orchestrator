@@ -39,8 +39,22 @@ def on_correct_round(reason):
     print(f"[GREEN LIGHT] On ({reason}).")
 
 
+_hold_until = 0.0    # monotonic: on regardless of grading until then (show open's "ALL WIN?" screen)
+
+
+def hold_for(seconds, reason):
+    """On for `seconds` from now, whatever the quiz is doing (2026-12-13: the show open's toast)."""
+    global _hold_until
+    if not config.GREEN_LIGHT_ENABLED:
+        return
+    _hold_until = time.monotonic() + min(float(seconds), config.GREEN_LIGHT_MAX_ON_SECONDS)
+    print(f"[GREEN LIGHT] On for {seconds:.1f} s ({reason}).")
+
+
 def _wanted(now):
     global _graded_at
+    if now < _hold_until and not state.lights_out and not state.setup_blank:
+        return True
     if _graded_at is None:
         return False
     if (state.lights_out or now - _lit_at >= config.GREEN_LIGHT_MAX_ON_SECONDS

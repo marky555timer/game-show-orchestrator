@@ -1,4 +1,5 @@
 import os
+import sys
 import math
 import time
 import random
@@ -44,7 +45,7 @@ from drivers import net_health_engine
 from drivers import idle_cycle_engine
 from drivers import mystery_band_engine
 from graphics.text_render import (
-    draw_marquee, wrap_two_lines, draw_bitmap_text, text_width, char_width,
+    draw_marquee, wrap_two_lines, draw_bitmap_text, text_width, char_width, fit_text,
     scroll_pass_duration, GLYPH_GAP, GLYPH_HEIGHT,
 )
 from graphics.animations import (
@@ -330,7 +331,9 @@ def _render_dj_mode(t):
                     _render_intermission_stat(1, (0, PANELS[3][1], 64, PANELS[3][3]))
             elif pid in (3, 4) and state.intermission_active and story_pos is None:
                 triviacade_intermission.render_panel(matrix_surface, pid, rect, time.time())
-            elif pid in (5, 6) and state.intermission_active:
+            elif (pid in (5, 6) and state.intermission_active
+                  and not (story_pos is not None and story_pos >= oz_story.CRESCENDO_AT)):
+                # (2026-12-12: the story song's tornado takeover pulls the countdown for good)
                 # Post-win intermission (2026-08-11): bottom panels show a
                 # "NEXT GAME M:SS" countdown instead of their normal idle
                 # content -- panels 3-4 keep cycling normally, music keeps
@@ -427,7 +430,7 @@ def _render_idle_cycle_panel(pid, rect, t):
         # from the odd short vignette, drawn once per row across its two panels.
         if pid in (4, 6):
             v = oz_scene.render_lower(story_pos, time.time())
-            if v is not None and v[1] == (0 if pid == 4 else 1):
+            if v is not None and oz_story.lower_row(v[1]) == (0 if pid == 4 else 1):
                 matrix_surface.blit(v[0], (0, PANELS[pid][1]))
         return
 
@@ -876,6 +879,13 @@ def _draw_demo_winner_hint(rect, key, text, t, scroll=True):
     draw_marquee(matrix_surface, key, text, rect, scroll=scroll, align=_answer_text_align(text))
 
 
+def _net_hold_after_answer():
+    """The next queued question is waiting for the network (drivers/net_health_engine.py::holding) --
+    same test as _render_quiz_stats_or_return()'s hold below."""
+    return (state.factoid_category != "price_game" and bool(state.quiz_players) and has_next_queued_question()
+            and net_health_engine.holding())
+
+
 def _render_quiz_stats_or_return(t, elapsed, celebration_hold):
     """Called once the win/loss celebration window has elapsed. Used to
     show a "SCORE: X/Y" / "TRY AGAIN!" (or multiplayer "NICE ROUND!"
@@ -1009,6 +1019,28 @@ def _render_solo_win_panel():
             draw_marquee(matrix_surface, f"solo_panel_win_blank_{pid}", "", PANELS[pid])
 
 
+def _draw_truth_words(text, rect):
+    """A False answer's truth on panels 5+6 (2026-12-13, operator): left-justified, plain (not bold) --
+    centred text sat across the seam between the two panels and read as words split in half. One line
+    if it fits, else wrapped onto two lines at word breaks, else the second line scrolls."""
+    x0, y0, w, h = rect
+    matrix_surface.fill(BLACK, rect)
+    words = str(text).split()
+    text = " ".join(words)
+    if len(words) == 1 and text_width(text) <= w:
+        draw_bitmap_text(matrix_surface, text, x0, y0 + (h - GLYPH_HEIGHT) // 2, clip_rect=rect)
+        return
+    # two words: one a line, so a short word stays inside panel 5 instead of straddling the seam
+    line1, line2 = (words[0], words[1]) if len(words) == 2 else wrap_two_lines(text, w)
+    if text_width(line1) <= w and text_width(line2) <= w:
+        for k, line in enumerate((line1, line2)):
+            draw_bitmap_text(matrix_surface, line, x0, y0 + 1 + k * (GLYPH_HEIGHT + 1), clip_rect=rect)
+        return
+    half = GLYPH_HEIGHT + 1
+    draw_marquee(matrix_surface, "tf_short_l1", line1, (x0, y0, w, half))
+    draw_marquee(matrix_surface, "tf_short_l2", line2, (x0, y0 + half, w, h - half))
+
+
 def _draw_big_words(text, rect):
     """A False answer's truth (2026-12-04, operator): one or two words across panels 5+6 as big as they
     go -- double size (14 px tall) when it fits the 64 px row, else bold, a word per line, else scrolling."""
@@ -1112,9 +1144,11 @@ def _render_quiz_mode(t):
             # exactly what the auto-advance would have done anyway.
             state.quiz_skip_wait_requested = False
             elapsed = celebration_hold + QUIZ_STATS_HOLD_SECONDS + 1.0
-        if elapsed >= celebration_hold:
+        if elapsed >= celebration_hold and not _net_hold_after_answer():
             _render_quiz_stats_or_return(t, elapsed, celebration_hold)
             return
+        # (2026-12-07) Network hold: the next question waits for the phones -- the graded answer stays
+        # drawn below. It used to return without drawing, so the panels went blank but for the warning.
         if not state.quiz_players and (sel == correct or state.round_timed_out):
             # Follow-up question graded CORRECT (any path -- panel button,
             # joystick, or a timeout that happened to land on the right
@@ -1222,7 +1256,7 @@ def _render_quiz_mode(t):
             else:
                 draw_marquee(matrix_surface, key, "", rect)
         if tf_short:
-            _draw_big_words(tf_short, (PANELS[5][0], PANELS[5][1], PANEL_W * 2, PANEL_H))
+            _draw_truth_words(tf_short, (PANELS[5][0], PANELS[5][1], PANEL_W * 2, PANEL_H))
     else:
         # Compressed per-option cascade (2026-09-18) -- same presentation
         # style the Mystery Band teaser already uses (_render_mystery_panels
@@ -1461,6 +1495,244 @@ def _render_space_invaders(t):
 _SIMON_PANEL_IDS = (3, 4, 5, 6)
 
 
+def _si_text(text, x, y, rect, invert=False, bold=False):
+    """5x7 text, bold = drawn twice a pixel apart."""
+    for dx in ((0, 1) if bold else (0,)):
+        draw_bitmap_text(matrix_surface, text, x + dx, y, invert=invert, clip_rect=rect)
+
+
+def _si_big(text, rect, x_shift=0, invert=False):
+    """Double-size (14 px) text centred in a 16-px row; invert = black letters on a lit row."""
+    x0, y0, w, h = rect
+    tw = text_width(text)
+    small = pygame.Surface((max(1, tw), GLYPH_HEIGHT))
+    small.fill(BLACK)
+    draw_bitmap_text(small, text, 0, 0)
+    big = pygame.transform.scale(small, (tw * 2, GLYPH_HEIGHT * 2))
+    if invert:
+        pygame.draw.rect(matrix_surface, RED_FULL, rect)
+        mask = pygame.mask.from_threshold(big, RED_FULL, (1, 255, 255, 255))
+        big = mask.to_surface(setcolor=BLACK, unsetcolor=RED_FULL)
+    prev = matrix_surface.get_clip()
+    matrix_surface.set_clip(rect)
+    matrix_surface.blit(big, (x0 + (w - tw * 2) // 2 + x_shift, y0 + (h - GLYPH_HEIGHT * 2) // 2))
+    matrix_surface.set_clip(prev)
+
+
+def _si_word(word, rect, el_in, x_shift=0, invert=False):
+    """One sung word in a 16-px row as big as it goes: double size, else bold, else tight.
+    It lands with a 60 ms flash of the whole row (the "pop")."""
+    x0, y0, w, h = rect
+    pop = el_in < 0.06
+    if text_width(word) * 2 <= w - 2:
+        _si_big(word, rect, x_shift, invert=invert or pop)
+        return
+    if pop or invert:
+        pygame.draw.rect(matrix_surface, RED_FULL, rect)
+    bold = text_width(word) + 1 <= w          # CHALLENGING (65 px) loses its last column, not bold
+    tw = text_width(word) + (1 if bold else 0)
+    _si_text(word, x0 + max(0, (w - tw) // 2) + x_shift, y0 + (h - GLYPH_HEIGHT) // 2, rect,
+             invert=pop or invert, bold=bold)
+
+
+def _si_bulbs(rect, t, step=2):
+    """A chasing bulb border round a row -- the marquee-sign look for the placard lines."""
+    x0, y0, w, h = rect
+    ph = int(t * 12)
+    pts = [(x, y0) for x in range(x0, x0 + w)] + [(x0 + w - 1, y) for y in range(y0 + 1, y0 + h)] + \
+          [(x, y0 + h - 1) for x in range(x0 + w - 2, x0 - 1, -1)] + [(x0, y) for y in range(y0 + h - 2, y0, -1)]
+    for k, (x, y) in enumerate(pts):
+        if (k // step + ph) % 3 != 0 and k % step == 0:
+            matrix_surface.set_at((x, y), RED_FULL)
+
+
+def _si_curtains(frac):
+    """Stage curtains over the whole board: frac 1 = closed, 0 = open. Fold stripes every other column."""
+    if frac <= 0:
+        return
+    half = int(round(MATRIX_WIDTH / 2 * min(1.0, frac)))
+    for x in list(range(0, half)) + list(range(MATRIX_WIDTH - half, MATRIX_WIDTH)):
+        col = RED_FULL if x % 3 else BLACK
+        pygame.draw.line(matrix_surface, col, (x, 0), (x, MATRIX_HEIGHT - 1))
+
+
+def _simon_show_on():
+    from drivers import simon_intro_show
+    return simon_intro_show.available()
+
+
+def _render_pitch_demo(t):
+    """Pitch Demo: dark until 8 s; "TRIVIACADE!" then "TRIVIA NITE." scroll big across all three rows
+    (each row a beat behind the one above); TRIVIA / NITE. held during the sweep; a small sign under the
+    host's line; the slam blinks the whole board; then the TRIVIACADE logo."""
+    from drivers import pitch_demo as pd
+    e = pd.el(t)
+    rows = [(0, PANELS[p][1], 64, 16) for p in (1, 3, 5)]
+    if pd.slam(t):
+        if int((t - pd._slam_at) * 10) % 2 == 0:
+            matrix_surface.fill(RED_FULL)
+        return
+    if e < pd.T_PANELS:
+        return
+    if e < pd.T_SWEEP:
+        first = e < pd.T_MSG2
+        text = "TRIVIACADE!" if first else "TRIVIA NITE."
+        start, span = (pd.T_PANELS, pd.T_MSG2 - pd.T_PANELS) if first else (pd.T_MSG2, pd.T_SWEEP - pd.T_MSG2)
+        tw = text_width(text) * 2
+        for k, rect in enumerate(rows):
+            frac = max(0.0, min(1.0, (e - start - k * 0.12) / (span - 0.3)))
+            x = int(64 - frac * (64 + tw))
+            _si_big(text, rect, x_shift=x - (64 - tw) // 2)
+        return
+    if e < pd.T_HOST:
+        since_bar = ((e - pd.GRID0) / pd.BEAT % 4) * pd.BEAT     # pops on every bar of the song
+        _si_word("TRIVIA", rows[0], since_bar)
+        _si_word("NITE.", rows[1], since_bar)
+        _si_bulbs(rows[2], t)
+        _si_text("TRIVIACADE", 2, rows[2][1] + 4, rows[2])
+        return
+    if e < pd.T_LOGO:
+        _si_text("TRIVIACADE", 2, rows[1][1] + 4, rows[1])
+        return
+    _si_bulbs(rows[0], t)
+    _si_text("TRIVIACADE", 2, rows[0][1] + 4, rows[0])
+    _si_word("TRIVIA", rows[1], 1.0)
+    _si_word("NITE!", rows[2], 1.0)
+
+
+def _render_simon_intro_show(t):
+    """2026-12-14 (operator): the new simon.wav as a vaudeville title card on the LED board -- the same
+    choreography as the TV video (drivers/simon_intro_show.py): curtains part, the sung word on panels 1+2
+    (bulb border on the "placard" lines), the pads on 3-6 lighting on their hits, the X / RAZZ strobe /
+    the hook yanking HISTORY offstage, OH YEAH strobes, then S-I-M / O-N-! stamped one letter per sung
+    SIMON, LET'S PLAY on top, and the curtains close."""
+    from drivers import simon_intro_show as sis
+    el = max(0.0, t - state.simon_intro_started_at)
+    matrix_surface.fill(BLACK)
+    top = TOP_COMBINED
+    row2 = (0, PANELS[3][1], MATRIX_WIDTH, PANEL_H)
+    row3 = (0, PANELS[5][1], MATRIX_WIDTH, PANEL_H)
+    fins = sis.finale_simons()
+    fh = sis.final_hit()
+    land = sis.land()
+    end = sis.length()
+    cc0, cc1 = sis.fx("curtain_close")
+    co0, co1 = sis.fx("curtain_open")
+
+    # -- the pads (or the finale letters) on panels 3-6 --
+    if fins and el >= fins[0] - 0.02:
+        letters = "SIMON!"
+        n = sum(1 for f in fins if el >= f)
+        beat_flash = False
+        if el >= fh:
+            b = sis.last_beat(el)
+            beat_flash = b is not None and el - b < 0.12
+        for r, rect in enumerate((row2, row3)):
+            # missing letters are spaces, so each letter lands where it will stay
+            txt = "".join(letters[r * 3 + k] if r * 3 + k < n else " " for k in range(3))
+            fresh = any(0 <= el - fins[i] < 0.07 for i in range(len(fins)) if i // 3 == r)
+            if txt.strip():
+                _si_big(txt, rect, invert=beat_flash or fresh)
+    elif el < land:
+        s = (el / land) ** 2 if land > 0 else 1.0
+        cx, cy = MATRIX_WIDTH // 2, (row2[1] + row3[1] + PANEL_H) // 2
+        hw, hh = max(1, int(32 * s)), max(1, int((row3[1] + PANEL_H - row2[1]) / 2 * s))
+        pygame.draw.rect(matrix_surface, RED_FULL, (cx - hw, cy - hh, hw * 2, hh * 2), 1)
+        pygame.draw.line(matrix_surface, RED_FULL, (cx, cy - hh), (cx, cy + hh - 1))
+        pygame.draw.line(matrix_surface, RED_FULL, (cx - hw, cy), (cx + hw - 1, cy))
+    else:
+        lv = sis.pad_levels(el)
+        for i, pid in enumerate(_SIMON_PANEL_IDS):
+            rect = PANELS[pid]
+            if lv[i] >= 0.5:
+                simon_trip.draw_pad(matrix_surface, rect, t, 1, i)
+            elif lv[i] > 0:
+                x0, y0, w, h = rect
+                k = int((1 - lv[i]) * 7)
+                pygame.draw.rect(matrix_surface, RED_FULL, (x0 + k * 2, y0 + k, w - k * 4, h - k * 2))
+            else:
+                pygame.draw.rect(matrix_surface, RED_DIM, rect, 1)
+        m0, m1 = sis.fx("miss")
+        if m0 is not None and m0 <= el < m0 + 0.9 and int((el - m0) * 8) % 2 == 0:
+            y0, y1 = row2[1], row3[1] + PANEL_H - 1
+            for d in (-1, 0, 1):
+                pygame.draw.line(matrix_surface, RED_FULL, (8 + d, y0), (55 + d, y1))
+                pygame.draw.line(matrix_surface, RED_FULL, (55 + d, y0), (8 + d, y1))
+        if sis.in_fx("winner", el):
+            k = int(el * 15)
+            for j in range(10):
+                x, y = (k * 37 + j * 53) % MATRIX_WIDTH, (k * 11 + j * 29) % MATRIX_HEIGHT
+                if matrix_surface.get_at((x, y))[0] == 0:
+                    matrix_surface.set_at((x, y), RED_FULL)
+
+    # -- panels 1+2: the sung word --
+    cur = sis.word_at(el)
+    in_slam = any(0 <= el - s < 0.45 for s in sis.slams())
+    if el >= fh and fh > 0:
+        p = min(1.0, (el - fh) / 0.35)
+        txt = "LET'S PLAY"
+        tw = text_width(txt)
+        x = (MATRIX_WIDTH - tw) // 2
+        prev = matrix_surface.get_clip()
+        matrix_surface.set_clip((0, top[1], int(MATRIX_WIDTH * p), PANEL_H))
+        _si_text(txt, x, top[1] + (PANEL_H - GLYPH_HEIGHT) // 2, top, bold=True)
+        matrix_surface.set_clip(prev)
+        _si_bulbs(top, t)
+    elif fins and el >= fins[0] - 0.02:
+        if any(0 <= el - f < 0.3 for f in fins):
+            _si_big("SIMON", top, invert=any(0 <= el - f < 0.08 for f in fins))
+        _si_bulbs(top, t, step=3)
+    elif cur:
+        word, at, li = cur
+        line = sis.line(li)
+        x_shift = 0
+        h0, h1 = sis.fx("history")
+        if word == "HISTORY" and h0 is not None and el >= h0 + 0.32:
+            x_shift = int(((el - h0 - 0.32) / 0.38) ** 2.2 * 80)
+        if in_slam and word.startswith("SIMON"):
+            _si_big("SIMON", top, invert=True)
+        else:
+            _si_word(word.rstrip(",").rstrip(), top, el - at, x_shift=x_shift)
+        if word == "HISTORY" and h0 is not None and el >= h0:
+            # the vaudeville hook: a cane from the right edge, crook round the end of the word
+            a = min(1.0, (el - h0) / 0.3)
+            tw = text_width(word) * 2 if text_width(word) * 2 <= MATRIX_WIDTH - 2 else text_width(word) + 1
+            wx = (MATRIX_WIDTH + tw) // 2 + x_shift
+            hx = int(MATRIX_WIDTH + 4 - (MATRIX_WIDTH + 4 - wx) * a) + (x_shift if a >= 1 else 0)
+            cy = top[1] + 3
+            pygame.draw.line(matrix_surface, RED_FULL, (hx + 3, top[1] + PANEL_H - 3), (MATRIX_WIDTH - 1, top[1] + PANEL_H - 3))
+            pygame.draw.arc(matrix_surface, RED_FULL, (hx - 2, cy - 2, 8, 9), -1.2, 3.6, 1)
+            pygame.draw.line(matrix_surface, RED_FULL, (hx + 5, cy + 3), (hx + 3, top[1] + PANEL_H - 3))
+        if line and line.get("style") == "placard":
+            _si_bulbs(top, t)
+        r0, r1 = sis.fx("razz")
+        if r0 is not None and r0 <= el < r1 + 0.25:
+            _si_word("RAZZ!", top, 1.0, invert=int((el - r0) * 12) % 2 == 0)
+        if sis.in_fx("oh_yeah", el):
+            b = sis.last_beat(el)
+            if b is not None and el - b < 0.1:
+                matrix_surface.fill(RED_FULL, top)
+                _si_word(word.rstrip(","), top, 1.0, invert=True)
+
+    # -- whole-board moments --
+    r0, r1 = sis.fx("razz")
+    if r0 is not None and r0 <= el < r1 and int((el - r0) * 12) % 2 == 1:
+        inv = pygame.Surface((MATRIX_WIDTH, MATRIX_HEIGHT - PANEL_H - 4))
+        inv.blit(matrix_surface, (0, 0), (0, row2[1], MATRIX_WIDTH, inv.get_height()))
+        arr = pygame.surfarray.pixels3d(inv)
+        arr[..., 0] = 255 - arr[..., 0]
+        del arr
+        matrix_surface.blit(inv, (0, row2[1]))
+    if land and land <= el < land + 0.08:
+        matrix_surface.fill(RED_FULL)
+    if co1 is not None and el < co1:
+        _si_curtains(1.0 - (el - co0) / max(0.05, co1 - co0))
+    if cc0 is not None and el >= cc0:
+        _si_curtains((el - cc0) / max(0.05, cc1 - cc0))
+    if el >= end - 0.05:
+        matrix_surface.fill(BLACK)
+
+
 def _render_simon(t):
     """Milton Bradley "Simon" mini-game (joystick secret combo or the
     physical arcade buttons): draws the 4 memory pads on panels 3-6 straight
@@ -1474,6 +1746,18 @@ def _render_simon(t):
     phase: "IT'S SIMON!" (intro), "GET READY" (the pause before round 1's
     first tone), "SCORE: N" during actual play, or the rounds cleared
     during the loss flash and the score-review hold that follows it."""
+    if state.simon_phase == "go":
+        # Tipsy Simon round (2026-12-12): "1 UP" on top, "GO!" on panel 3 (green), the rest blank.
+        top = (state.simon_team_label or "1 UP").upper()   # 2026-12-13: the team at the controls, once picked
+        draw_marquee(matrix_surface, "simon_status_team", top, TOP_COMBINED, align="center")   # scrolls if long
+        draw_marquee(matrix_surface, "simon_go", "GO!", PANELS[3], align="center", scroll=False)
+        return
+    if state.simon_phase == "final":
+        _render_simon_final(t)
+        return
+    if state.simon_phase == "intro" and _simon_show_on():
+        _render_simon_intro_show(t)
+        return
     for i, pid in enumerate(_SIMON_PANEL_IDS):
         rect = PANELS[pid]
         if state.simon_active_pad == i:
@@ -1509,6 +1793,99 @@ def _render_simon(t):
         # "fail"/"score_review" branch above already uses.
         draw_marquee(matrix_surface, "simon_status", f"SCORE: {state.simon_round - 1}",
                      TOP_COMBINED, align="center", scroll=False)
+
+
+def _two_lines(top, bottom, rect, invert=False):
+    """Two short lines in one 16-px row (7-px glyphs, a pixel apart), each centred."""
+    x0, y0, w, h = rect
+    if invert:
+        pygame.draw.rect(matrix_surface, RED_FULL, rect)
+    for k, line in enumerate((fit_text(top, w), fit_text(bottom, w))):
+        lx = x0 + (w - text_width(line)) // 2
+        draw_bitmap_text(matrix_surface, line, lx, y0 + 1 + k * (GLYPH_HEIGHT + 1), invert=invert, clip_rect=rect)
+
+
+def _render_simon_final(t):
+    """Tipsy Simon round's game over (2026-12-13, operator), stage by stage (drivers/simon_round.py):
+    dethroned -> "<champion> / DETHRONED!" on panels 1+2 (flashing, then wiped away);
+    tally     -> the team on top, the points counting up a round at a time on panels 3+4 (a ding each,
+                 simon_round.py), then flashing; the rounds on panels 5+6;
+    gameover  -> GAME OVER, big, flashing three times on panels 3+4;
+    newplayer -> NEW PLAYER? flashing on panels 3+4, NO on panel 5 (yellow), YES on panel 6 (blue)."""
+    stage = state.simon_stage or "tally"
+    el = t - state.simon_stage_at
+    row2 = (0, config.ROW2_Y, config.ROW_WIDTH, config.PANEL_H)
+    row3 = (0, config.ROW3_Y, config.ROW_WIDTH, config.PANEL_H)
+    team = (state.simon_team_label or "1 UP").upper()
+    if stage == "dethroned":
+        total = config.SIMON_DETHRONE_SECONDS
+        flash = 1.5 <= el < total - 1.0 and int(el * 4) % 2 == 0
+        _two_lines((state.simon_dethroned_team or "1 UP").upper(), "DETHRONED!", TOP_COMBINED, invert=flash)
+        if el >= total - 1.0:                    # wipe out, left to right, into the score
+            frac = min(1.0, (el - (total - 1.0)) / 1.0)
+            x0, y0, w, h = TOP_COMBINED
+            matrix_surface.fill(BLACK, (x0, y0, int(w * frac), h))
+        return
+    draw_marquee(matrix_surface, "simon_status_team", team, TOP_COMBINED, align="center")   # scrolls if long
+    if stage == "tally":
+        rounds = int(state.simon_final_rounds)
+        step = max(0.05, float(state.simon_tally_step))
+        counted = min(rounds, int(el / step))
+        landed = counted >= rounds
+        landed_at = rounds * step
+        flash = landed and el < landed_at + 2.0 and int((el - landed_at) * 6) % 2 == 0
+        if flash:
+            pygame.draw.rect(matrix_surface, RED_FULL, row2)
+        draw_marquee(matrix_surface, "simon_final_pts", f"{counted * config.SIMON_ROUND_POINTS} PTS", row2,
+                     align="center", scroll=False, invert=flash)
+        if landed:
+            draw_marquee(matrix_surface, "simon_final_rnds", f"{rounds} ROUND{'' if rounds == 1 else 'S'}", row3,
+                         align="center", scroll=False)
+        return
+    if stage == "gameover":
+        if el < 3.0 and int(el / 0.5) % 2 == 0:  # on, off -- three times
+            _draw_big_words("GAME OVER", row2)
+        return
+    if stage == "newplayer":
+        if int(t * 2.5) % 2 == 0:
+            if text_width("NEW PLAYER?") <= row2[2]:
+                draw_marquee(matrix_surface, "simon_newp", "NEW PLAYER?", row2, align="center", scroll=False)
+            else:
+                _two_lines("NEW", "PLAYER?", row2)
+        draw_marquee(matrix_surface, "simon_no", "NO", PANELS[5], align="center", scroll=False)
+        draw_marquee(matrix_surface, "simon_yes", "YES", PANELS[6], align="center", scroll=False)
+        if state.simon_best_label:
+            # the best game so far, under the team on top every few seconds
+            if int(t / 3.0) % 2 == 1:
+                matrix_surface.fill(BLACK, TOP_COMBINED)
+                draw_marquee(matrix_surface, "simon_status_best", f"BEST {state.simon_best_points}",
+                             TOP_COMBINED, align="center", scroll=False)
+
+
+def _render_cliff_tally(t):
+    """Cliffhanger's closing tally (2026-12-12, like Tipsy Simon's): "FINAL SCORE" / the team on top,
+    the points counting up on panels 3+4 then flashing, WON / LOST on panels 5+6."""
+    matrix_surface.fill(BLACK)
+    el = t - state.cliff_tally_at
+    pts = int(state.cliff_tally_points)
+    count_s = 2.5
+    mag = abs(pts)
+    shown = mag if el >= count_s else int(mag * (el / count_s) ** 0.6) // 10 * 10
+    sign = "+" if pts >= 0 else "-"
+    row2 = (0, config.ROW2_Y, config.ROW_WIDTH, config.PANEL_H)
+    row3 = (0, config.ROW3_Y, config.ROW_WIDTH, config.PANEL_H)
+    landed = el >= count_s
+    flash = landed and el < count_s + 2.0 and int((el - count_s) * 6) % 2 == 0
+    team = (state.cliff_tally_team or "1 UP").upper()
+    top = "FINAL SCORE" if int(el * 1.5) % 2 == 0 or not landed else team
+    draw_marquee(matrix_surface, "cliff_tally_top", top, TOP_COMBINED, align="center", scroll=False)
+    if flash:
+        pygame.draw.rect(matrix_surface, RED_FULL, row2)
+    draw_marquee(matrix_surface, "cliff_tally_pts", f"{sign}{shown} PTS", row2, align="center", scroll=False,
+                 invert=flash)
+    if landed:
+        draw_marquee(matrix_surface, "cliff_tally_res", "WINS!" if pts > 0 else "FELL!", row3,
+                     align="center", scroll=False)
 
 
 def _render_westminster(t):
@@ -1827,6 +2204,9 @@ def _render_show_intro(t):
     if state.show_practice_done:
         return      # practice is over: dark until the wheel / the first song
 
+    if el >= c.SHOW_INTRO_HOW_TO_AT_SECONDS - slide:
+        _render_intro_howto(el)
+        return
     if el >= c.SHOW_INTRO_LETS_PLAY_AT_SECONDS:
         _draw_intro_text("Let's Play")
         if el >= c.SHOW_INTRO_TRIVIA_AT_SECONDS:
@@ -1852,6 +2232,193 @@ def _render_show_intro(t):
     # else: 8s -> 9s blank, the beat before "Let's Play" cuts in
 
 
+# ---- How-to-play screens (2026-12-13, operator; times config.SHOW_INTRO_*_AT_SECONDS) ----
+def _intro_screens():
+    c = config
+    return [("lets_play", c.SHOW_INTRO_LETS_PLAY_AT_SECONDS), ("how_to", c.SHOW_INTRO_HOW_TO_AT_SECONDS),
+            ("speed", c.SHOW_INTRO_SPEED_AT_SECONDS), ("all_win", c.SHOW_INTRO_ALL_WIN_AT_SECONDS),
+            ("all_wrong", c.SHOW_INTRO_ALL_WRONG_AT_SECONDS), ("game", c.SHOW_INTRO_GAME_AT_SECONDS)]
+
+
+def _intro_screen_at(el):
+    """(screen key, when it began) for the top strip at `el` seconds into the open."""
+    cur = ("lets_play", config.SHOW_INTRO_LETS_PLAY_AT_SECONDS)
+    for key, at in _intro_screens():
+        if el >= at:
+            cur = (key, at)
+    return cur
+
+
+def _intro_game_lines():
+    """("GAME 1:", "5 ROUNDS") -- the night's game number and this show's rounds."""
+    n = len(state.rounds or [])
+    game = f"GAME {int(state.night_index) + 1 if state.night_shows else 1}:"
+    return (game, f"{n} ROUND{'' if n == 1 else 'S'}") if n else (game.rstrip(":"), "")
+
+
+def _intro_goal():
+    rounds = state.rounds or []
+    first = rounds[0] if rounds else {}
+    goal = int((first or {}).get("goal") or 0) if str((first or {}).get("type") or "trivia") == "trivia" else 0
+    return goal or int(state.game_win_score or config.GAME_WIN_SCORE)
+
+
+def _draw_intro_top(key, x_shift=0):
+    """One how-to-play screen's top-strip words, shifted x_shift px (the slides)."""
+    x0, y0, w, h = TOP_COMBINED
+    if key == "lets_play":
+        _draw_intro_text("Let's Play", x_shift)
+    elif key == "how_to":
+        text = "HOW TO PLAY"
+        tw = text_width(text)
+        x = x0 + (w - tw) // 2 + x_shift
+        y = y0 + (h - GLYPH_HEIGHT) // 2 - 2
+        draw_bitmap_text(matrix_surface, text, x, y, clip_rect=TOP_COMBINED)
+        ux0, ux1 = max(x0, x), min(x0 + w - 1, x + tw - 2)
+        if ux1 >= ux0:
+            pygame.draw.line(matrix_surface, RED_FULL, (ux0, y + GLYPH_HEIGHT + 1), (ux1, y + GLYPH_HEIGHT + 1))
+    elif key == "speed":
+        _draw_intro_text("SPEED PAYS", x_shift)
+    elif key == "all_win":
+        _draw_intro_text("ALL WIN?", x_shift)
+    elif key == "all_wrong":
+        _draw_intro_text("ALL WRONG?", x_shift)
+    elif key == "game":
+        a, b = _intro_game_lines()
+        if not b:
+            _draw_intro_text(a, x_shift)
+            return
+        for k, line in enumerate((a, b)):
+            lx = x0 + (w - text_width(line)) // 2 + x_shift
+            draw_bitmap_text(matrix_surface, line, lx, y0 + 1 + k * (GLYPH_HEIGHT + 1), clip_rect=TOP_COMBINED)
+
+
+def _intro_panel_word(panel_id, word):
+    x0, y0, w, h = PANELS[panel_id]
+    draw_bitmap_text(matrix_surface, word, x0 + (w - text_width(word)) // 2,
+                     y0 + (h - GLYPH_HEIGHT) // 2, clip_rect=PANELS[panel_id])
+
+
+def _render_intro_howto(el):
+    """HOW TO PLAY / SCAN QR -> SPEED PAYS -> ALL WIN? WE ALL TOAST (+ bells, green light) -> ALL WRONG?
+    ANGRY DUCK! (+ the duck on panels 4 + 5, the honk) -> GAME 1: 5 ROUNDS -> GOAL 1000, held until the
+    show moves on. Each top line slides in as the last one slides out, landing on its beat; the lower
+    panels cut on the beat. Sounds and lights: drivers/show_engine.py::_intro_cues."""
+    c = config
+    slide = c.SHOW_INTRO_SLIDE_SECONDS
+    beat = c.SHOW_INTRO_BEAT_SECONDS
+    screens = _intro_screens()
+    nxt = [(k, at) for k, at in screens if at - slide <= el < at]
+    if nxt:                       # sliding: the old line out, the new one in
+        key, at = nxt[0]
+        p = (el - (at - slide)) / slide
+        prev = _intro_screen_at(at - 0.001)[0]
+        _draw_intro_top(prev, _slide_out_shift(p))
+        _draw_intro_top(key, _slide_in_shift(p))
+        if prev == "lets_play":
+            _draw_intro_panel_word(3, "Trivia", "right")
+            _draw_intro_panel_word(4, "cade", "left")
+        return
+    key, at = _intro_screen_at(el)
+    _draw_intro_top(key)
+    since = el - at
+    if key == "how_to":
+        if int(since / beat) % 2 == 0:            # SCAN QR flashing, a beat on, a beat off
+            _intro_panel_word(3, "SCAN")
+            _intro_panel_word(4, "QR")
+    elif key == "all_win":
+        toast = el - c.SHOW_INTRO_TOAST_AT_SECONDS
+        words = [(3, "WE"), (4, "ALL"), (6, "TOAST")]
+        for i, (panel, word) in enumerate(words):
+            if since < i * beat:
+                continue                          # popping on, a beat apart
+            if 0 <= toast < c.SHOW_INTRO_BELLS * beat:
+                hit = int(toast / beat)           # a bell per beat: WE, ALL, TOAST flash in turn, then all
+                if (hit == i or hit >= len(words)) and (toast % beat) < beat * 0.5:
+                    pygame.draw.rect(matrix_surface, RED_FULL, PANELS[panel])
+                    x0, y0, w, h = PANELS[panel]
+                    draw_bitmap_text(matrix_surface, word, x0 + (w - text_width(word)) // 2,
+                                     y0 + (h - GLYPH_HEIGHT) // 2, invert=True, clip_rect=PANELS[panel])
+                    continue
+            _intro_panel_word(panel, word)
+    elif key == "all_wrong":
+        _intro_panel_word(3, "ANGRY")
+        _intro_panel_word(6, "DUCK!")
+        _draw_angry_duck(since)
+    elif key == "game" and el >= c.SHOW_INTRO_GOAL_AT_SECONDS:
+        _intro_panel_word(3, "GOAL")
+        _intro_panel_word(4, str(_intro_goal()))
+
+
+# The angry duck (2026-12-13): 13x8, facing right, scaled x2 to fill a 32x16 panel. A slanted brow
+# over the eye; the quacking frame opens the beak.
+_ANGRY_DUCK = [
+    "......####...",
+    ".....#.####..",
+    ".....##.#####",
+    "#.....#####..",
+    "##....#####..",
+    "###########..",
+    ".##########..",
+    "..########...",
+]
+_ANGRY_DUCK_QUACK = [
+    "......####...",
+    ".....#.######",
+    ".....##.##...",
+    "#.....#######",
+    "##....#####..",
+    "###########..",
+    ".##########..",
+    "..########...",
+]
+_ANGRY_DUCK_FLAP = [
+    "..##..####...",
+    ".###.#.######",
+    "####.##.##...",
+    "##.##.#######",
+    "##....#####..",
+    "###########..",
+    ".##########..",
+    "..########...",
+]
+
+
+def _stamp_duck(rows, panel_id, dx, dy, mirror):
+    x0, y0, w, h = PANELS[panel_id]
+    cols = len(rows[0])
+    ox = x0 + (w - cols * 2) // 2 + dx
+    for r, row in enumerate(rows):
+        for col, ch in enumerate(row):
+            if ch != "#":
+                continue
+            cc = cols - 1 - col if mirror else col
+            for sx in (0, 1):
+                for sy in (0, 1):
+                    px, py = ox + cc * 2 + sx, y0 + r * 2 + sy + dy
+                    if x0 <= px < x0 + w and y0 <= py < y0 + h:
+                        matrix_surface.set_at((px, py), RED_FULL)
+
+
+def _draw_angry_duck(since):
+    """ALL WRONG? -- the angry duck hops between panels 4 and 5 every two beats, stamping and quacking on
+    the beat (facing the middle: left on panel 4, right on panel 5); from the honk on it's on both,
+    flapping and shaking."""
+    c = config
+    beat = c.SHOW_INTRO_BEAT_SECONDS
+    b = since / beat
+    on_beat = (since % beat) < beat * 0.35
+    if since >= c.SHOW_INTRO_HONK_AFTER_SECONDS:
+        shake = (-1, 1)[int(since * 16) % 2]
+        rows = _ANGRY_DUCK_FLAP if int(since * 8) % 2 == 0 else _ANGRY_DUCK_QUACK
+        _stamp_duck(rows, 4, shake, 0, True)
+        _stamp_duck(rows, 5, -shake, 0, False)
+        return
+    panel = 4 if int(b / 2) % 2 == 0 else 5
+    rows = _ANGRY_DUCK_QUACK if on_beat else _ANGRY_DUCK
+    _stamp_duck(rows, panel, 0, 0 if on_beat else 0, panel == 4)
+
+
 def _render_practice(t):
     """Practice round (2026-12-03, drivers/show_engine.py): the open's "Let's Play" slides away (the
     "Trivia" / "cade" words go with it), "PRACTICE!" slides in on the top strip, and once the question
@@ -1865,7 +2432,9 @@ def _render_practice(t):
     slide = config.SHOW_INTRO_SLIDE_SECONDS
     if state.show_practice_wipe:
         if el < slide:
-            _draw_intro_text("Let's Play", _slide_out_shift(el / slide))
+            # whichever screen the open had reached when it moved on slides away (2026-12-13)
+            key = _intro_screen_at(state.show_practice_started_at - state.show_phase_started_at)[0]
+            _draw_intro_top(key, _slide_out_shift(el / slide))
             return
         el -= slide
     if el < slide:
@@ -1881,8 +2450,14 @@ def _render_show_outro(t):
     state.show_outro_music_ends_at drivers/lighting_engine.py's DMX side
     reads too, so LED and DMX can never drift out of sync with each other."""
     if t < state.show_outro_music_ends_at:
-        draw_marquee(matrix_surface, "show_outro_banner", state.show_outro_message,
-                     TOP_COMBINED, align="center")
+        # A night's last show (2026-12-12): two stages -- this game's winner, then the night's.
+        two = state.show_outro_message2
+        half = state.show_phase_started_at + (state.show_outro_music_ends_at - state.show_phase_started_at) * 0.5
+        if two and t >= half:
+            draw_marquee(matrix_surface, "show_outro_banner2", two, TOP_COMBINED, align="center")
+        else:
+            draw_marquee(matrix_surface, "show_outro_banner", state.show_outro_message,
+                         TOP_COMBINED, align="center")
     else:
         draw_marquee(matrix_surface, "show_outro_contact", config.SHOW_END_LED_CONTACT_TEXT,
                      TOP_COMBINED, align="center")
@@ -2391,6 +2966,11 @@ def update_matrix_canvas():
         if state.lights_out:
             matrix_surface.fill(BLACK)
         return
+    if state.cliff_tally_at and time.time() - state.cliff_tally_at < config.CLIFF_TALLY_SECONDS:
+        _render_cliff_tally(time.time())
+        if state.lights_out:
+            matrix_surface.fill(BLACK)
+        return
     if _cv is not None:
         q0 = _cv.get("q_t0") or 0.0
         if q0 and time.time() - q0 < config.CLIFF_QUESTION_LED_SECONDS and _cv["phase"] == "listen":
@@ -2429,6 +3009,11 @@ def update_matrix_canvas():
 def _render_matrix_canvas_content():
     matrix_surface.fill(BLACK)
     t = time.time()
+
+    from drivers import pitch_demo
+    if pitch_demo.active():
+        _render_pitch_demo(t)   # Pitch Demo (drivers/pitch_demo.py) owns the panels while it's up
+        return
 
     if state.show_phase != "live":
         # Highest-priority override, ahead of even the board-wipe -- Setup/
@@ -2499,6 +3084,7 @@ for _j in range(MATRIX_HEIGHT):
 _DRM_DIR = "/sys/class/drm"
 _preview_checked_at = -1e9
 _preview_on = True
+_tv_board_up = [False]   # the TV board window is being fed (graphics/tv_view.py)
 
 
 def _preview_visible():
@@ -2544,13 +3130,23 @@ def render_led_grid():
     # 2026-10-08 CPU survey: the preview below was ~80% of the app's CPU
     # while drawn to a desktop with no monitor attached. Skip it entirely
     # when headless -- the real panels were already fed on the line above.
+    from graphics import tv_view
     if not _preview_visible():
+        if _tv_board_up[0]:          # screen unplugged: close the TV board (2026-12-07)
+            _tv_board_up[0] = False
+            from graphics import rig_feed
+            rig_feed.stop_viewer()
         return
 
-    if config.PRACTICE_RIG:
+    if config.PRACTICE_RIG or (tv_view.enabled() and not config.DEMO_MODE and sys.platform.startswith("linux")):
+        # The full TV board (practice rigs; the real rig's TV view, graphics/tv_view.py) instead of
+        # the old panels-only preview window.
         from graphics import rig_feed
+        _tv_board_up[0] = True
         rig_feed.send(matrix_surface)
         return
+    if _tv_board_up[0]:              # TV view just switched off (tv_view.set_enabled closed the window)
+        _tv_board_up[0] = False
 
     screen.fill((5, 0, 0))
     # Same picture as the old per-pixel get_at()/draw.rect() loop (4.1ms ->

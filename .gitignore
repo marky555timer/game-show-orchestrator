@@ -67,3 +67,8 @@ cliff_auto_host.json
 selftest.json
 selftest.json.tmp
 selftest_bots.log
+
+# Saved nights (per machine, drivers/night_library.py)
+nights.json
+nights.json.tmp
+dmx_hold.json

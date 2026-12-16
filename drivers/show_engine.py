@@ -93,6 +93,10 @@ def start_show(name=None, hands_off=False, night=None, _night_next=False):
         set_night(night)
     elif not _night_next:
         set_night([])
+    if not _night_next:
+        # RESUME (2026-12-15): a new run -- the old resume save becomes the "previous" one
+        state.show_run_id = f"{time.time():.3f}"
+    state.show_end_by_host = False
     _prepare(resolve_show(name))
     state.show_hands_off = hands_off
     _enter_dark()
@@ -115,6 +119,7 @@ def set_night(names):
     state.night_break = False
     state.night_prev_show = ""
     state.night_started_at = 0.0
+    state.night_scores = {}
     if state.night_shows:
         print(f"[SHOW] Night of {len(names)} shows: {' -> '.join(names)}.")
 
@@ -164,6 +169,13 @@ def night_progress(now, show_left_s=None):
     if state.night_started_at <= 0 and state.show_phase in ("intro", "live") and i == 0:
         state.night_started_at = now
     elapsed = max(0.0, now - state.night_started_at) if state.night_started_at else 0.0
+    from drivers import round_engine
+    if i >= len(names) - 1 and not state.night_break and round_engine.show_over():
+        # 2026-12-12: the night's last show is over -- a full bar and the time it ended.
+        end = state.show_ended_at
+        return {"shows": list(names), "index": i, "count": len(names), "in_break": False, "next": "",
+                "ended": True, "ended_at": end, "finish_at": end, "left_s": 0, "break_s": brk, "marks_s": [],
+                "elapsed_s": round(max(1.0, end - state.night_started_at)) if state.night_started_at else 1}
     if state.night_break:
         cur = win_sequence_engine.get_intermission_remaining_seconds(now)
         starts_from = i + 1                     # the next show hasn't begun yet
@@ -276,6 +288,7 @@ def _enter_dark():
         state.now_playing_path = ""
     else:
         deck_orchestrator.dj_engine.stop_decks()
+    show_runner.forget_current()    # the stopped song is not the show's first song (2026-12-07)
     _seq = None
 
     # A previous show's question or mystery round must not carry over: it
@@ -347,18 +360,27 @@ def _reset_asked_tracking(keep_asked=False):
 
 
 def resume_from(snap, own=False):
-    """Backup takeover (drivers/failover_engine.py): pick the show up from the
-    other Pi's last report -- same show, players, scores, round and asked
-    questions, starting on the NEXT song. Returns a message for the remote.
-    own=True is RESUME LAST SHOW: the report is this machine's own saved one."""
+    """TAKE CONTROL on the backup Pi, or RESUME (Setup page / panel) on this one.
+    2026-12-15 (operator: an accidental key stroke must never cost the host the show): it comes back
+      * a live song: on the SAME song at the same second (a graded question is not asked again; one
+        that was on screen is asked again with a fresh clock);
+      * a game round (Fastest Finger, Cliffhanger, Tipsy Simon, Wait how much?): from the round's start,
+        its points so far taken back;
+      * the intermission: with the time it had left;
+      * a night: at the same show of the night, night totals kept -- and a show of the night that had
+        FINISHED resumes on the night's next show.
+    own=True: the save is this machine's own. Returns a message for the remote."""
     global _seq
     phase = snap.get("phase", "setup")
     info = snap.get("show") or {}
     name = info.get("name", "")
+    night = snap.get("night") or {}
+    run_id = snap.get("run_id") or f"{time.time():.3f}"
     if phase in ("setup", "countdown") or not name:
         return "There is no show to resume." if own else "The other Pi wasn't running a show -- this Pi is now in charge."
-    if phase == "outro" or snap.get("background"):
-        return "The last show was already over." if own else "The other Pi's show was already over -- this Pi is now in charge."
+    finished = bool(snap.get("_ended")) or phase == "outro" or bool(night.get("break"))
+    if finished or snap.get("background"):
+        return _resume_next_of_night(snap, own, run_id)
 
     # Make sure we have the show (the web sync may not have brought it yet).
     if info.get("data"):
@@ -373,20 +395,24 @@ def resume_from(snap, own=False):
     if phase in ("dark", "intro"):
         state.show_phase = "setup"
         start_show(name)
+        _restore_night(night, run_id)
         _restore_players(snap)
         if phase == "intro":
             begin_intro()
         return f"{'Resumed' if own else 'Took over'} '{name}' at the {'intro' if phase == 'intro' else 'BLACK hold'}."
 
-    # Live: load the show quietly, restore the room, go straight to the next song.
+    # Live: load the show quietly, restore the room, then the song / round / intermission.
     _stop_background()
     from inputs import gamepad
     gamepad.cancel_question()
     _reset_asked_tracking()
     _prepare(show)
+    _restore_night(night, run_id)
     _restore_players(snap)
     from drivers import round_engine
-    round_engine.restore(snap.get("rounds"))
+    rounds = snap.get("rounds") or {}
+    game_round = (snap.get("round_type") not in (None, "", "trivia")) and not rounds.get("between")
+    round_engine.restore(rounds, undo_game_points=game_round)
     path, decade = show_runner.resume_point(info)
     now = time.time()
     state.show_hands_off = False
@@ -395,16 +421,130 @@ def resume_from(snap, own=False):
     state.show_spin_active = False
     state.show_wheel_started_at = 0.0
     state.trivia_confirm_active = False
-    if path is None and show_runner.mode() == "play":
+    state.resume_skip_question_key = ""
+    inter = snap.get("intermission") or {}
+    between = bool(rounds.get("between"))
+    if between and round_engine.rounds_exhausted():
         state.show_phase = "live"
         state.show_phase_started_at = now
-        stop_show()
+        stop_show(natural=True)
+        return f"'{name}' had played its last round -- went to the outro."
+
+    # The same song, the same second (not for a game round: it starts over with its own music).
+    song = snap.get("song") or {}
+    same = _resume_same_song(song) if not game_round else None
+    if same:
+        path, decade = same
+    elif path is None and show_runner.mode() == "play":
+        state.show_phase = "live"
+        state.show_phase_started_at = now
+        stop_show(natural=True)
         return f"'{name}' was on its last song -- went to the outro."
+
+    if between:
+        # Mid-intermission (or the round's win celebration): the break carries on with its time left.
+        left = float(inter.get("left") or 0) if inter.get("active") else state.intermission_minutes * 60.0
+        state.last_round_board = list(inter.get("board") or [])
+        state.game_winner_player_id = ""
+        state.game_active = False
+        state.mode = state.MODE_DJ
+        state.intermission_paused = False
+        state.intermission_paused_remaining = 0.0
+        state.intermission_finishing = False
+        state.intermission_active = True
+        state.intermission_ends_at = now + max(15.0, left)
+        print(f"[SHOW] Resume: intermission, {int(left)}s left.")
+
     state.show_phase = "intro"      # _start_song() flips it to live as the song lands
     state.show_phase_started_at = now
     _seq = {"context": "resume", "stage": "pre", "at": 0.0, "decade": decade, "path": path}
-    nxt = info.get("next_title") or (os.path.basename(path) if path else "a new song")
-    return f"{'Resumed' if own else 'Took over'} '{name}' -- next song: {nxt}."
+    if same:
+        el = int(song.get("elapsed") or 0)
+        where = f"'{song.get('title') or os.path.basename(path)}' at {el // 60}:{el % 60:02d}"
+    else:
+        where = "next song: " + (info.get("next_title") or (os.path.basename(path) if path else "a new song"))
+    if game_round:
+        where = f"{state.round_name} from its start (its points undone), " + where
+    if between:
+        where = "the intermission, " + where
+    return f"{'Resumed' if own else 'Took over'} '{name}' -- {where}."
+
+
+def _resume_same_song(song):
+    """(path, "") to bring the saved song back where it was, or None (too near its end / not here)."""
+    path = song.get("path") or ""
+    if not path or not os.path.exists(path):
+        fname = song.get("file") or ""
+        cand = os.path.join(config.MUSIC_DIR, fname) if fname else ""
+        path = cand if cand and os.path.exists(cand) else ""
+    if not path:
+        return None
+    elapsed = float(song.get("elapsed") or 0)
+    dur = float(song.get("duration") or 0)
+    if dur and elapsed > dur - config.RESUME_MIN_SECONDS_LEFT:
+        return None                 # nearly over: the next song is better
+    back = max(0.0, elapsed - config.RESUME_BACKUP_SECONDS)
+    show_runner.resume_on_song(path)
+    if back > 1.0:
+        deck_orchestrator.set_start_offset(path, back)
+    key = song.get("key") or ""
+    if song.get("quiz_done"):
+        state.resume_skip_question_key = key        # its question was played: not again
+    elif song.get("open_question"):
+        # It was on screen, not graded: asked again from the top, with a fresh clock.
+        state.asked_question_texts.discard(song["open_question"])
+        state.mystery_asked_songs.discard(key)
+    print(f"[SHOW] Resume: '{song.get('title') or os.path.basename(path)}' again from {back:.0f}s"
+          f"{' (its question was already played)' if song.get('quiz_done') else ''}.")
+    return path, ""
+
+
+def _restore_night(night, run_id):
+    """The night (2026-12-15): its show list, which show this is, the night totals so far."""
+    state.show_run_id = run_id
+    state.show_end_by_host = False
+    shows = [n for n in (night.get("shows") or []) if show_library.get(n)]
+    if len(shows) < 2 or len(shows) != len(night.get("shows") or []):
+        return
+    state.night_shows = shows
+    state.night_index = max(0, min(int(night.get("index") or 0), len(shows) - 1))
+    state.night_started_at = float(night.get("started_at") or 0) or time.time()
+    state.night_prev_show = str(night.get("prev") or "")
+    state.night_scores = {k: int(v) for k, v in (night.get("scores") or {}).items()}
+    state.night_break = False
+    state._night_folded = state.night_index if night.get("folded") else None
+    print(f"[SHOW] Resume: night of {len(shows)} shows, on show {state.night_index + 1}.")
+
+
+def _resume_next_of_night(snap, own, run_id):
+    """The saved show had finished (or the night's break was on): the night carries on with its next show."""
+    night = snap.get("night") or {}
+    shows = night.get("shows") or []
+    i = int(night.get("index") or 0)
+    if len(shows) < 2 or i + 1 >= len(shows):
+        return "The last show was already over." if own else "The other Pi's show was already over -- this Pi is now in charge."
+    nxt = shows[i + 1]
+    if not show_library.get(nxt):
+        return f"The night's next show, '{nxt}', isn't on this Pi."
+    state.show_phase = "setup"
+    _restore_night(night, run_id)
+    if not night.get("folded"):
+        for pid, v in (snap.get("cumulative") or {}).items():
+            state.night_scores[pid] = state.night_scores.get(pid, 0) + int(v)
+    _restore_players(snap)
+    for p in state.quiz_players.values():
+        p["score"] = 0
+    state.night_prev_show = (snap.get("show") or {}).get("name", "")
+    state.night_index = i + 1
+    state._night_folded = None
+    state.setup_music = False
+    if not start_show(nxt, _night_next=True):
+        return f"Couldn't start '{nxt}'."
+    state.show_run_id = run_id
+    for pid in list(state.show_cumulative_scores):
+        state.show_cumulative_scores[pid] = 0       # a new show of the night: its own scores start at 0
+    begin_intro()
+    return f"{'Resumed' if own else 'Took over'} the night -- show {i + 2} of {len(shows)}, '{nxt}'."
 
 
 def _restore_players(snap):
@@ -433,6 +573,12 @@ def _restore_players(snap):
             setattr(state, key, bool(s[key]))
     print(f"[FAILOVER] Restored {len(players)} player(s), round {state.game_round_number}, "
           f"{len(state.asked_question_texts)} asked question(s).")
+    if any(p.get("bot") for p in players.values()):
+        try:
+            from drivers import bot_engine
+            bot_engine.revive_later()
+        except Exception as exc:
+            print(f"[BOTS] Couldn't arrange the bots' return: {exc}")
 
 
 def begin_intro():
@@ -451,6 +597,7 @@ def begin_intro():
     state.show_wheel_landed = False
     state.show_wheel_target = ""
     _intro_moved_on = False
+    _intro_cues_done.clear()
     _seq = None
     decade, path = show_runner.opening()
     _seq = {"context": "intro", "stage": "hold", "at": 0.0, "decade": decade, "path": path}
@@ -465,6 +612,88 @@ def begin_intro():
         state.show_intro_waiting = False
         print("[SHOW] No intro -- straight in.")
         _move_on(now, swell=False)
+
+
+_intro_cues_done = set()
+
+
+def _intro_cues(now):
+    """The how-to-play screens' sounds and lights (2026-12-13, config.SHOW_INTRO_*): four bell dings a beat
+    apart + the green light on "ALL WIN? WE ALL TOAST"; the red strobe and the duck-call honk on "ALL WRONG? ANGRY DUCK!".
+    Each fires once, and only on time (a lagging frame up to 1 s late still counts); a press that moved
+    the intro on before a cue means it never comes."""
+    c = config
+    el = now - state.show_phase_started_at
+    cues = [(f"bell{k}", c.SHOW_INTRO_TOAST_AT_SECONDS + k * c.SHOW_INTRO_BEAT_SECONDS)
+            for k in range(int(c.SHOW_INTRO_BELLS))]
+    cues += [("green", c.SHOW_INTRO_TOAST_AT_SECONDS), ("red", c.SHOW_INTRO_ALL_WRONG_AT_SECONDS),
+             ("honk", c.SHOW_INTRO_ALL_WRONG_AT_SECONDS + c.SHOW_INTRO_HONK_AFTER_SECONDS)]
+    for name, at in cues:
+        if name in _intro_cues_done or not (at <= el < at + 1.0):
+            continue
+        _intro_cues_done.add(name)
+        try:
+            if name.startswith("bell"):
+                if state.sfx_enabled and not state.blackout_active:
+                    from audio.audio_engine import raw_ding
+                    play_processed_sound(raw_ding)
+            elif name == "green":
+                from drivers import green_light_engine
+                green_light_engine.hold_for(c.SHOW_INTRO_ALL_WRONG_AT_SECONDS - at, "show open: we all toast")
+            elif name == "red":
+                from drivers import strobe_engine
+                strobe_engine.flash(c.SHOW_INTRO_GAME_AT_SECONDS - at, "(show open: angry duck)")
+            elif name == "honk":
+                from drivers import honk_engine
+                ok, msg = honk_engine.honk("(show open: angry duck)")
+                if not ok:
+                    print(f"[SHOW] Intro honk skipped: {msg}")
+        except Exception as exc:
+            print(f"[SHOW] Intro cue {name} failed: {exc!r}")
+
+
+def restart_intro(play=True):
+    """Remote RESTART INTRO (play=True) / BACK TO BEGIN (2026-12-13, operator): anywhere in the open -- the
+    how-to-play, the practice round, its hold, the wheel -- everything it started stops and the show is
+    back at BLACK; RESTART INTRO then begins it again from the top."""
+    global _seq, _intro_moved_on
+    if state.show_phase != "intro":
+        return False
+    from inputs import gamepad
+    from audio.audio_engine import fade_out_game_music, set_game_music_duck
+    try:
+        gamepad.cancel_question()          # the practice question, if it's up
+    except Exception as exc:
+        print(f"[SHOW] Restart intro: cancelling the question failed: {exc!r}")
+    fade_out_game_music(300)               # Pac-Man Fever
+    try:
+        set_game_music_duck(1.0)
+    except Exception:
+        pass
+    show_bed.stop_all(fade_ms=300)         # intro theme, wheel theme, stab
+    try:
+        from drivers import green_light_engine, strobe_engine
+        green_light_engine._hold_until = 0.0
+        strobe_engine._event_until = 0.0
+    except Exception:
+        pass
+    state.mode = state.MODE_DJ
+    state.show_practice_started_at = 0.0
+    state.show_practice_hold = False
+    state.show_practice_done = False
+    state.show_wheel_started_at = 0.0
+    state.show_wheel_landed = False
+    state.show_spin_active = False
+    state.show_intro_waiting = False
+    _seq = None
+    _intro_moved_on = False
+    _intro_cues_done.clear()
+    state.show_phase = "dark"
+    state.show_phase_started_at = time.time()
+    print(f"[SHOW] Intro {'restarted from the top' if play else 'stopped -- back to BLACK'} (remote).")
+    if play and not (state.blackout_active or state.show_paused):
+        begin_intro()          # (blacked out / paused: it waits at BLACK -- BEGIN when you're back)
+    return True
 
 
 def skip_intro():
@@ -500,6 +729,23 @@ def opening_stage():
     return {"pre": "theme"}.get(stage, stage)       # "practice" while it runs, "practice_hold" after it
 
 
+def intro_dmx_look(now):
+    """The DMX rig during the open (2026-12-14, operator: no rapid flashing): "dark" until the centre
+    marquee lights up around TRIVIACADE (config.SHOW_INTRO_TWINKLE_START_SECONDS), then steady "white" held
+    through the open, the wheel and the stab. "yellow" for the Pac-Man practice round -- from the moment
+    the host presses PLAY PRACTICE ROUND (skip_intro) through the practice hold."""
+    stage = (_seq or {}).get("stage", "")
+    if stage in ("practice", "practice_hold"):
+        return "yellow"
+    if _intro_moved_on and stage == "pre" and practice_next():
+        return "yellow"
+    if stage in ("wheel", "stab") or _seq and _seq.get("practice_done"):
+        return "white"
+    if now - state.show_phase_started_at >= config.SHOW_INTRO_TWINKLE_START_SECONDS:
+        return "white"
+    return "dark"
+
+
 def after_practice_next():
     """What the host's press brings once the practice round is over: "wheel", "song" or ""."""
     if state.show_phase != "intro" or (_seq or {}).get("stage") != "practice_hold":
@@ -512,6 +758,13 @@ def _move_on(now, swell):
     global _intro_moved_on
     _intro_moved_on = True
     state.show_intro_waiting = False
+    if now - state.show_phase_started_at >= config.SHOW_INTRO_GOAL_AT_SECONDS:
+        # past GOAL: the song plays to its own end, then straight on the moment it goes silent (2026-12-13)
+        left = show_bed.finish_intro()
+        _seq["stage"] = "pre"
+        _seq["at"] = now
+        _seq["wait_intro_until"] = now + left + 2.0      # safety: never wait longer than this
+        return
     delay = show_bed.release_intro(swell=swell)
     _seq["stage"] = "pre"
     _seq["at"] = now + delay
@@ -569,6 +822,10 @@ def _update_seq(now):
         _seq["at"] = now
     if _seq is None or _seq["stage"] in ("hold", "practice_hold") or now < _seq["at"]:
         return
+    if _seq.get("wait_intro_until"):
+        if now < _seq["wait_intro_until"] and show_bed.intro_busy():
+            return                          # the intro song is still playing out
+        _seq["wait_intro_until"] = 0.0
     stage = _seq["stage"]
     if stage == "fade_deck":
         deck_orchestrator.dj_engine.stop_decks()
@@ -694,6 +951,26 @@ def practice_active():
     return bool(state.show_practice_started_at)
 
 
+def _practice_song_up():
+    return state.show_phase == "intro" and (_seq or {}).get("stage") in ("practice", "practice_hold")
+
+
+def set_practice_duck(on):
+    """Show Remote's LOWER VOLUME (2026-12-07): the practice song to config.PRACTICE_DUCK_LEVEL while the
+    host talks. Only while the practice song is up; the wheel / first song fades it out (and clears it)."""
+    from audio.audio_engine import set_game_music_duck, game_music_ducked
+    if not _practice_song_up():
+        return False
+    set_game_music_duck(config.PRACTICE_DUCK_LEVEL if on else 1.0)
+    print(f"[SHOW] Practice song {'ducked to ' + str(int(config.PRACTICE_DUCK_LEVEL * 100)) + '%' if on else 'back up'}.")
+    return game_music_ducked()
+
+
+def practice_ducked():
+    from audio.audio_engine import game_music_ducked
+    return _practice_song_up() and game_music_ducked()
+
+
 def practice_next():
     """The admin page's intro button (2026-12-03): True while the open will go into the practice round
     next -- the button then reads PLAY PRACTICE ROUND instead of GO TO THE MUSIC."""
@@ -768,11 +1045,13 @@ def accumulate_round_scores():
             )
 
 
-def stop_show():
+def stop_show(natural=False):
     """STOP GAME (web remote), a saved show's last song ending, or a cut on the
-    last song -- straight to the outro."""
+    last song -- straight to the outro.
+    natural=False (the host stopped it): the resume save keeps the point it was stopped at (2026-12-15)."""
     if state.show_phase != "live" or state.show_background:
         return False
+    state.show_end_by_host = not natural
     accumulate_round_scores()
 
     from inputs import gamepad  # lazy: gamepad imports this module for update()
@@ -810,6 +1089,7 @@ def start_outro():
     _end_questions()
     state.show_phase = "outro"
     state.show_phase_started_at = now
+    state.show_ended_at = now
     state.show_final_round_number = None
     state.show_spin_active = False
     state.show_song_ending = ""
@@ -823,13 +1103,15 @@ def start_outro():
         # the deck has faded, update() hands over to the mellow music + blackout.
         _outro_music_started = True
         state.show_outro_message = ""
+        state.show_outro_message2 = ""
+        _fold_night_scores()
         state.show_outro_music_ends_at = now + config.SHOW_OUTRO_DECK_FADE_SECONDS - 1.0
         print("[SHOW] Outro suppressed -- fading to blackout + mellow music.")
         return
-    state.show_outro_message = _compute_champion_message()
+    state.show_outro_message, state.show_outro_message2 = _compute_champion_message()
     state.show_outro_music_ends_at = (
         now + config.SHOW_OUTRO_DECK_FADE_SECONDS + show_end_sound.get_length())
-    print(f"[SHOW] Outro started -- {state.show_outro_message!r}")
+    print(f"[SHOW] Outro started -- {state.show_outro_message!r} {state.show_outro_message2!r}")
 
 
 def _end_questions():
@@ -861,21 +1143,50 @@ def _start_outro_music():
     play_processed_sound(pick_random_applause())
 
 
-def _compute_champion_message():
-    scores = state.show_cumulative_scores
+def _leaders(scores):
+    """The initials of the top scorer(s) of {player_id: points}, [] if nobody scored."""
+    scores = {pid: v for pid, v in (scores or {}).items() if v and pid in state.quiz_players}
     if not scores:
-        return "THANKS FOR PLAYING!"
+        return []
     top = max(scores.values())
-    initials = [
-        state.quiz_players[pid]["initials"]
-        for pid, s in scores.items()
-        if s == top and pid in state.quiz_players
-    ]
-    if not initials:
-        return "THANKS FOR PLAYING!"
-    names = " & ".join(initials)
-    verb = "WINS" if len(initials) == 1 else "WIN"
-    return f"{names} {verb} TRIVIA NIGHT!"
+    return [state.quiz_players[pid].get("initials") or "???" for pid, v in scores.items() if v == top]
+
+
+def _fold_night_scores():
+    """Adds this show's totals to the night's (once per show). Returns the night totals."""
+    if not state.night_shows:
+        return {}
+    key = state.night_index
+    if getattr(state, "_night_folded", None) != key:
+        state._night_folded = key
+        for pid, v in state.show_cumulative_scores.items():
+            state.night_scores[pid] = state.night_scores.get(pid, 0) + int(v)
+    return state.night_scores
+
+
+def _compute_champion_message():
+    """(stage one, stage two) of the outro banner (2026-12-12, operator): a show inside a night was won
+    by someone -- "X WINS THIS GAME!" -- not the whole night. A single show IS the night. The night's
+    last show adds a second stage: "...AND THE NIGHT!" when the same team also leads the night, else
+    "Y WINS TRIVIA NIGHT!"."""
+    night = bool(state.night_shows)
+    night_totals = _fold_night_scores()
+    game = _leaders(state.show_cumulative_scores)
+    last = (not night) or state.night_index >= len(state.night_shows) - 1
+
+    def line(names, what):
+        return f"{' & '.join(names)} {'WINS' if len(names) == 1 else 'WIN'} {what}!"
+    if not night:
+        return (line(game, "TRIVIA NIGHT") if game else "THANKS FOR PLAYING!"), ""
+    first = line(game, "THIS GAME") if game else "THANKS FOR PLAYING!"
+    if not last:
+        return first, ""
+    champs = _leaders(night_totals)
+    if not champs:
+        return first, ""
+    if game and set(champs) == set(game):
+        return first, "...AND THE NIGHT!"
+    return first, line(champs, "TRIVIA NIGHT")
 
 
 # ------------------------------------------------ after the show
@@ -1116,10 +1427,15 @@ def update(now):
             and now >= state.show_scheduled_start_at):
         start_show()
 
-    if (state.show_phase == "intro" and state.show_intro_waiting and state.show_hands_off
-            and now - state.show_phase_started_at >= config.SHOW_HANDS_OFF_INTRO_SECONDS):
-        print("[SHOW] Hands-off: moving the intro on.")
-        _move_on(now, swell=False)
+    if state.show_phase == "intro" and state.show_intro_waiting:
+        _intro_cues(now)
+        el = now - state.show_phase_started_at
+        if state.show_hands_off and el >= config.SHOW_HANDS_OFF_INTRO_SECONDS:
+            print("[SHOW] Hands-off: moving the intro on.")
+            _move_on(now, swell=False)
+        elif el >= config.SHOW_INTRO_AUTO_ADVANCE_SECONDS and not config.DEMO_MODE:
+            print("[SHOW] How-to-play done -- the intro song plays out, then the practice round.")
+            _move_on(now, swell=False)
 
     _update_seq(now)
 

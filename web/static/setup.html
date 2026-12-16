@@ -62,6 +62,9 @@
   .night-row .num { color: #888; font-size: .8rem; width: 4.2em; flex: none; }
   .night-row select { flex: 1; min-width: 0; padding: 9px; background: #111; color: #f2f2f2; border: 1px solid #333; border-radius: 8px; font-size: .95rem; }
   .night-row .x { flex: none; padding: 8px 10px; }
+  .nights-box { border: 1px solid #2a2a2e; border-radius: 8px; padding: 10px; margin-bottom: 12px; background: #131316; }
+  .nights-box .lbl { color: #999; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .nights-box select, .nights-box input { flex: 1; min-width: 0; padding: 9px; background: #111; color: #f2f2f2; border: 1px solid #333; border-radius: 8px; font-size: .95rem; }
   .break-line { color: #777; font-size: .75rem; margin: 6px 0 0 4.6em; }
 </style>
 </head>
@@ -88,6 +91,19 @@
   </div>
 
   <section>
+    <!-- Saved nights (2026-12-05): named lists of shows. The panel menu's hands-off auto-start runs the last one loaded. -->
+    <div class="nights-box">
+      <div class="lbl">Saved nights</div>
+      <div class="row" style="flex-wrap:nowrap">
+        <select id="nights-select" onchange="nightLoad(this.value)"></select>
+        <button class="btn" id="nights-del" onclick="nightDeleteAsk()" title="Delete this saved night">DELETE</button>
+      </div>
+      <div class="row" style="flex-wrap:nowrap;margin-top:8px">
+        <input id="nights-name" type="text" maxlength="60" placeholder="Name this night">
+        <button class="btn" onclick="nightSaveAs()">SAVE NIGHT</button>
+      </div>
+      <div id="nights-note" style="font-size:.75rem;color:#888;margin-top:6px"></div>
+    </div>
     <h2 style="margin-top:0" id="show-heading">Show</h2>
     <select id="show-select" onchange="onShowSelect()" style="width:100%;padding:10px;background:#111;color:#f2f2f2;border:1px solid #333;border-radius:8px;font-size:1rem"></select>
     <div id="show-summary" style="color:#999;font-size:.8rem;margin-top:6px"></div>
@@ -99,7 +115,16 @@
     <div id="night-total" style="font-size:.85rem;margin-top:8px"></div>
     <button class="btn primary big" id="start-btn" style="margin-top:14px" onclick="startGameNow()">START GAME</button>
     <div id="show-est-note" style="color:#666;font-size:.72rem;margin-top:6px"></div>
-    <div style="font-size:.8rem;margin-top:8px"><a href="/designer" style="color:#6cb4ff">Open the Show Designer</a> to edit playlists, intro, questions and decades.</div>
+    <div style="font-size:.8rem;margin-top:8px"><a href="/designer" style="color:#6cb4ff">Open the Show Designer</a> to edit playlists, intro, questions, decades and each round's wheel spin.</div>
+    <!-- TV view (2026-12-07): the full board on a screen plugged into the Pi's HDMI (graphics/tv_view.py) -->
+    <label id="tv-view-row" style="display:none;margin-top:12px;font-size:.9rem;cursor:pointer">
+      <input type="checkbox" id="tv-view-box" onchange="tvViewSet(this.checked)" style="transform:scale(1.3);margin-right:8px">
+      TV view: show the whole board on a screen plugged into the Pi's HDMI
+    </label>
+    <div id="tv-pic" style="display:none;margin-top:8px;font-size:.85rem">
+      <span id="tv-pic-text"></span>
+      <button class="btn" id="tv-pic-btn" onclick="tvPicRestart()" style="margin-left:8px;padding:4px 10px;font-size:.8rem">RESTART TV PICTURE</button>
+    </div>
     <!-- Self test (2026-11-23): drivers/selftest_engine.py -- folded away (2026-11-25) -->
     <details id="st-box" style="margin-top:12px;border:1px solid #2a2a2e;border-radius:8px;padding:6px 10px">
     <summary style="cursor:pointer;color:#ccc;font-size:.9rem;font-weight:600">Duration testing <span id="st-badge" style="font-weight:400;color:#888;font-size:.78rem"></span></summary>
@@ -113,6 +138,16 @@
     <div id="st-table" style="margin-top:8px;overflow-x:auto"></div>
     </details>
   </section>
+  <div id="nd-confirm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;align-items:center;justify-content:center" onclick="if(event.target===this)nightDeleteCancel()">
+    <div role="dialog" aria-modal="true" style="background:#1c1c20;border:1px solid #444;border-radius:12px;padding:18px;max-width:340px;margin:16px">
+      <div style="font-weight:700;margin-bottom:6px" id="nd-title">Delete this night?</div>
+      <div style="color:#aaa;font-size:.85rem;margin-bottom:14px">Only the saved list goes; its shows stay.</div>
+      <div class="row" style="gap:8px;justify-content:flex-end">
+        <button class="btn" id="nd-confirm-cancel" onclick="nightDeleteCancel()">CANCEL</button>
+        <button class="btn primary" onclick="nightDelete()">DELETE</button>
+      </div>
+    </div>
+  </div>
   <div id="st-confirm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;align-items:center;justify-content:center" onclick="if(event.target===this)selfTestClearCancel()">
     <div role="dialog" aria-modal="true" style="background:#1c1c20;border:1px solid #444;border-radius:12px;padding:18px;max-width:340px;margin:16px">
       <div style="font-weight:700;margin-bottom:6px">Clear all self-test results?</div>
@@ -130,6 +165,16 @@
   <!-- Backup-Pi failover (2026-11-08): filled by /failover.js -->
   <section id="failover-panel" style="display:none"></section>
   <script src="/failover.js" defer></script>
+
+  <!-- 2026-12-15 (operator): Pitch Demo -- the 30-second camera take (drivers/pitch_demo.py) -->
+  <section>
+    <button class="btn big" style="width:100%" onclick="location.href='/pitch'">PITCH DEMO</button>
+  </section>
+
+  <!-- 2026-12-15 (operator): the gamepad is the host spotlight's switch -- it can drop its connection -->
+  <section>
+    <button class="btn big" style="width:100%" onclick="reconnectGamepad()">RECONNECT GAMEPAD</button>
+  </section>
 
   <div class="toast" id="toast"></div>
   <script src="/listen.js"></script>
@@ -164,6 +209,18 @@ async function api(path, opts) {
     _onApiFailure();
     return null;
   }
+}
+
+async function reconnectGamepad() {
+  showToast('Reconnecting gamepad...');
+  const d = await api('/api/system/reconnect-gamepad', { method: 'POST' });
+  if (!d || !d.ok || !(d.devices || []).length) {
+    showToast('No paired Bluetooth gamepad found.');
+    return;
+  }
+  const connected = d.devices.filter((dev) => dev.connected);
+  showToast(connected.length ? `Reconnected: ${connected.map((dev) => dev.name).join(', ')}`
+                             : 'Could not reconnect -- make sure the gamepad is powered on nearby.');
 }
 
 let _toastTimer = null;
@@ -252,6 +309,7 @@ function onShowSelect() {
   document.getElementById('show-summary').textContent = showSummary(sh);
   renderShowEst();
   renderNight();
+  renderNights();
 }
 
 // ------------------------------------------
@@ -261,7 +319,7 @@ function onShowSelect() {
 let _night = [];          // names of show 2, 3, ...
 const _NIGHT_KEY = 'setupNight';
 const _BREAK_MIN = 10;
-function _saveNight() { try { localStorage.setItem(_NIGHT_KEY, JSON.stringify(_night)); } catch (e) {} }
+function _saveNight() { try { localStorage.setItem(_NIGHT_KEY, JSON.stringify(_night)); } catch (e) {} renderNights(); }
 function nightAdd() {
   const first = document.getElementById('show-select').value;
   const used = [first, ..._night];
@@ -307,10 +365,93 @@ function renderNight() {
     ` <span style="color:#888">including ${_night.length} break${_night.length === 1 ? '' : 's'}</span>`;
 }
 try { _night = JSON.parse(localStorage.getItem(_NIGHT_KEY) || '[]') || []; } catch (e) { _night = []; }
+// ------------------------------------------
+// SAVED NIGHTS (2026-12-05): drivers/night_library.py, nights.json on the machine.
+// ------------------------------------------
+let _nights = [], _nightLoaded = '';
+function _currentList() { return [document.getElementById('show-select').value, ..._night].filter(Boolean); }
+async function loadNights() {
+  const d = await api('/api/nights');
+  if (!d) return;
+  _nights = d.nights || [];
+  _nightLoaded = d.last_loaded || '';
+  renderNights();
+}
+function renderNights() {
+  const sel = document.getElementById('nights-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">' + (_nights.length ? '(no night loaded)' : '(no saved nights yet)') + '</option>' +
+    _nights.map((n) => `<option value="${_esc(n.name)}"${n.name === _nightLoaded ? ' selected' : ''}>${_esc(n.name)} (${n.shows.length} show${n.shows.length === 1 ? '' : 's'})</option>`).join('');
+  sel.value = _nightLoaded;
+  document.getElementById('nights-del').disabled = !_nightLoaded;
+  const n = _nights.find((x) => x.name === _nightLoaded);
+  const note = document.getElementById('nights-note');
+  if (!n) { note.textContent = 'Auto-start (no one at the panels for 90s) runs the last played show.'; return; }
+  const changed = JSON.stringify(n.shows) !== JSON.stringify(_currentList());
+  const missing = n.shows.filter((s) => !_shows.some((x) => x.name === s));
+  note.innerHTML = (changed ? '<span style="color:#ffcc00">Changed since loaded &mdash; SAVE NIGHT to keep it.</span> ' : '') +
+    (missing.length ? `<span style="color:#ff6b60">Missing show${missing.length === 1 ? '' : 's'}: ${_esc(missing.join(', '))}.</span> ` : '') +
+    `Auto-start runs &ldquo;${_esc(n.name)}&rdquo;${changed ? ' as saved' : ''}.`;
+}
+function nightLoad(name) {
+  api('/api/nights/load', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name}) })
+    .then((r) => {
+      if (!r || !r.ok) { showToast('Could not load that night.'); renderNights(); return; }
+      _nightLoaded = name;
+      const n = _nights.find((x) => x.name === name);
+      if (n) {
+        const have = n.shows.filter((s) => _shows.some((x) => x.name === s));
+        if (have.length) document.getElementById('show-select').value = have[0];
+        _night = have.slice(1);
+        document.getElementById('nights-name').value = n.name;
+        _saveNight();
+        onShowSelect();
+        showToast(`Loaded "${n.name}".`);
+      } else {
+        renderNights();
+      }
+    });
+}
+function nightSaveAs() {
+  const inp = document.getElementById('nights-name');
+  const name = inp.value.trim() || _nightLoaded;
+  if (!name) { showToast('Type a name for this night first.'); inp.focus(); return; }
+  const shows = _currentList();
+  if (!shows.length) { showToast('Pick at least one show.'); return; }
+  api('/api/nights/save', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, shows}) })
+    .then(async (r) => {
+      if (!r || !r.ok) { showToast((r && r.reason) || 'Could not save the night.'); return; }
+      inp.value = r.night.name;
+      await loadNights();
+      showToast(`Saved "${r.night.name}".`);
+    });
+}
+function nightDeleteAsk() {
+  if (!_nightLoaded) return;
+  document.getElementById('nd-title').textContent = `Delete the night "${_nightLoaded}"?`;
+  document.getElementById('nd-confirm').style.display = 'flex';
+  document.getElementById('nd-confirm-cancel').focus();
+}
+function nightDeleteCancel() { document.getElementById('nd-confirm').style.display = 'none'; }
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('nd-confirm').style.display !== 'none') nightDeleteCancel();
+});
+function nightDelete() {
+  const name = _nightLoaded;
+  nightDeleteCancel();
+  api('/api/nights/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name}) })
+    .then(async (r) => {
+      showToast(r && r.ok ? `Deleted "${name}".` : 'Could not delete that night.');
+      if (document.getElementById('nights-name').value.trim() === name) document.getElementById('nights-name').value = '';
+      await loadNights();
+    });
+}
 async function loadShows(selected) {
   const d = await api('/api/shows');
   if (!d) return;
-  _shows = d.shows || [];
+  // A-Z by name, numbers in order ("70s rock 2" before "70s rock 10") -- 2026-12-10
+  _shows = (d.shows || []).slice().sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
   if (d.linger_now != null) _lingerNow = d.linger_now;
   const sel = document.getElementById('show-select');
   sel.innerHTML = _shows.length
@@ -362,6 +503,7 @@ async function loadStatus() {
   if (!d) return;
   _defaults = {win_score: d.game_win_score, intermission_minutes: d.intermission_minutes};
   await loadShows(new URLSearchParams(location.search).get('show'));
+  await loadNights();
 
   // If a game is already live (e.g. this page was reached mid-show via
   // the hamburger menu rather than the intended flow), send the operator
@@ -498,6 +640,55 @@ async function refreshSelfTest() {
 }
 refreshSelfTest();
 setInterval(refreshSelfTest, 5000);
+
+// TV view (2026-12-07): hidden on practice boxes (they always draw the board)
+async function tvViewLoad() {
+  const d = await api('/api/tv-view');
+  if (!d || !d.ok || d.practice) return;
+  document.getElementById('tv-view-box').checked = !!d.enabled;
+  document.getElementById('tv-view-row').style.display = 'block';
+}
+async function tvViewSet(on) {
+  const d = await api('/api/tv-view', { method: 'POST', headers: {'Content-Type': 'application/json'},
+                                        body: JSON.stringify({enabled: on}) });
+  if (d && d.ok) {
+    document.getElementById('tv-view-box').checked = !!d.enabled;
+    tvPicRefresh();
+    showToast(d.enabled ? 'TV view on: the board appears on the Pi\'s screen' : 'TV view off');
+  } else {
+    document.getElementById('tv-view-box').checked = !on;
+  }
+}
+tvViewLoad();
+
+// TV picture status + RESTART TV PICTURE (2026-12-12): graphics/rig_view.py checks that its picture
+// really reaches the screen; the button does what pulling and replugging the HDMI cable did.
+async function tvPicRefresh() {
+  const box = document.getElementById('tv-pic');
+  if (!box) return;
+  let d;
+  try { d = await (await fetch('/api/tv-view', {cache: 'no-store'})).json(); } catch (e) { return; }
+  if (!d || !d.ok || d.practice) { box.style.display = 'none'; return; }
+  const s = d.screen || {};
+  let txt, col;
+  if (!d.enabled) { txt = 'TV view is off'; col = '#888'; }
+  else if (!s.connected) { txt = 'No TV detected on HDMI'; col = '#888'; }
+  else if (!s.window) { txt = s.settling ? 'TV found: opening the board...' : 'TV found: board not open'; col = '#ffcc00'; }
+  else if (s.ok === true) { txt = '\u2714 Board is on the TV' + (s.size ? ` (${s.size[0]}\u00d7${s.size[1]})` : ''); col = '#5fd35f'; }
+  else if (s.ok === false) { txt = '\u26a0 Board is NOT reaching the TV: fixing itself, or press RESTART'; col = '#ff6b6b'; }
+  else { txt = 'Board open: checking the TV...'; col = '#ffcc00'; }
+  document.getElementById('tv-pic-text').textContent = txt;
+  document.getElementById('tv-pic-text').style.color = col;
+  box.style.display = '';
+}
+async function tvPicRestart() {
+  const b = document.getElementById('tv-pic-btn');
+  b.disabled = true; b.textContent = 'RESTARTING...';
+  try { await fetch('/api/tv-view/restart', {method: 'POST'}); } catch (e) {}
+  setTimeout(() => { b.disabled = false; b.textContent = 'RESTART TV PICTURE'; tvPicRefresh(); }, 4000);
+  tvPicRefresh();
+}
+tvPicRefresh(); setInterval(tvPicRefresh, 4000);
 
 // A Cliffhanger pregame that needs the host (AUTO HOST off) while this page is open -- e.g. watching
 // the self-test table -- goes to its control panel, same as the remote does (2026-11-23).

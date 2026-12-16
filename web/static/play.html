@@ -120,10 +120,19 @@ body.qmode .choice { flex: 1 1 0; min-height: 44px; margin-bottom: 6px; padding:
 body.qmode .choice .k { flex: none; }
 body.qmode #lock-btn, body.qmode #locked-status { flex: none; margin-top: 2px; }
 body.qmode #lock-btn { padding: 12px 18px; }
-body.qmode #question-block.qopen #round-roster { display: none !important; }
-body.qmode #round-roster { flex: none; display: flex; gap: 6px; overflow-x: auto; margin: 0 0 6px; padding-bottom: 2px; }
-body.qmode #round-roster .roster-card { flex: none; flex-direction: row; align-items: center; gap: 6px; padding: 4px 8px; }
-body.qmode #round-roster .roster-card .eav { --eav-size: 26px; }
+/* 2026-12-12: while this phone waits (locked in, question still open) every team shows at once --
+   small chips that wrap onto more lines instead of a sideways-scrolling row that only fit one or two. */
+body.qmode #question-block.qopen:not(.waiting) #round-roster { display: none !important; }
+body.qmode #round-roster { flex: none; display: flex; flex-wrap: wrap; gap: 4px 5px; overflow-x: hidden; overflow-y: auto;
+  max-height: 28vh; margin: 0 0 6px; padding-bottom: 2px; }
+body.qmode #round-roster .roster-card { flex: none; flex-direction: row; align-items: center; gap: 4px; padding: 2px 7px 2px 4px; }
+body.qmode #round-roster .roster-card .eav { --eav-size: 20px; }
+body.qmode #round-roster .roster-initials { font-size: .74rem; }
+body.qmode #round-roster .roster-score { font-size: .66rem; }
+body.qmode #round-roster .roster-card--locked { border-color: var(--amber); }
+body.qmode #round-roster .roster-card--locked .roster-initials::after { content: " ✓"; color: var(--amber); }
+body.qmode #round-roster .roster-card--thinking { opacity: .6; }
+body.qmode #round-roster .roster-card--thinking .roster-initials::after { content: " …"; }
 body.qmode #round-roster .roster-status-text { display: none; }
 body.qmode #round-roster .roster-card--correct { border-color: var(--green); }
 body.qmode #round-roster .roster-card--incorrect { border-color: var(--pink); }
@@ -259,6 +268,13 @@ a.btn { display: block; text-align: center; text-decoration: none; box-sizing: b
 .solo-banner.win b { color: #45e07a; }
 .solo-banner.lose { border-color: #ff5a5a; background: rgba(255, 90, 90, .10); }
 .solo-banner.lose b { color: #ff5a5a; }
+/* Tipsy Simon round (2026-12-12): progress + the big closing score */
+.solo-banner.simon { border-color: #45e07a; text-align: center; }
+.solo-banner .simon-pts { font-size: 2.6rem; font-weight: 900; color: #ffcc33; line-height: 1.1; margin: 4px 0; }
+.solo-banner.simon-final { border-color: #ffcc33; background: rgba(255, 204, 51, .10); text-align: center;
+  animation: simonPop .6s ease-out; }
+.solo-banner.simon-final .simon-pts { font-size: 3.6rem; text-shadow: 0 0 14px rgba(255, 204, 51, .7); }
+@keyframes simonPop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
 .waiting-title { font-family: var(--display); font-size: 1.25rem; line-height: 1.15; color: var(--text); margin: 10px 0; text-wrap: balance; }
 .rename-link { font-size: .78rem; color: var(--faint); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; padding: 4px; margin-top: 4px; font-family: var(--body); }
 .hidden { display: none !important; }
@@ -430,7 +446,7 @@ emoji-picker { width: 100%; height: min(62vh, 460px); --num-columns: 8; --emoji-
 <body>
 <div id="emoji-sheet" class="hidden" onclick="if (event.target === this) closeEmojiPicker()">
   <div class="sheet">
-    <div class="sheet-top"><b>Pick your team emoji</b><button type="button" onclick="closeEmojiPicker()">Cancel</button></div>
+    <div class="sheet-top"><b>Pick your emoji</b><button type="button" onclick="closeEmojiPicker()">Cancel</button></div>
     <div id="emoji-sheet-body"><div class="sheet-msg">Loading emoji&hellip;</div></div>
   </div>
 </div>
@@ -449,15 +465,15 @@ emoji-picker { width: 100%; height: min(62vh, 460px); --num-columns: 8; --emoji-
 
   <section id="signup-section">
     <div id="reclaim-box" class="reclaim hidden">
-      <div class="reclaim-title">Already playing tonight? Tap your team</div>
+      <div class="reclaim-title">Already playing tonight? Tap your name</div>
       <div id="reclaim-list"></div>
       <div id="reclaim-msg" class="reclaim-msg"></div>
     </div>
     <div id="namematch" class="reclaim hidden"></div>
-    <div class="playing-as">Your team name <span style="color:var(--faint)">(or just your name)</span></div>
+    <div class="playing-as">Your name</div>
     <input type="text" id="initials-input" maxlength="20" placeholder="The Smartinis" autocomplete="off" style="font-size:1.25rem;text-transform:none;letter-spacing:0;font-family:var(--body)">
     <div class="playing-as" style="margin-top:14px">Pick your emoji</div>
-    <button type="button" id="emoji-btn" class="emoji-pick-btn empty" onclick="openEmojiPicker('signup')" aria-label="Pick your team emoji">TAP</button>
+    <button type="button" id="emoji-btn" class="emoji-pick-btn empty" onclick="openEmojiPicker('signup')" aria-label="Pick your emoji">TAP</button>
     <div class="emoji-hint" id="emoji-hint">Tap to choose any emoji</div>
     <button class="btn primary" onclick="join()">Join Game</button>
   </section>
@@ -469,12 +485,12 @@ emoji-picker { width: 100%; height: min(62vh, 460px); --num-columns: 8; --emoji-
     <div id="my-avatar-row">
       <span id="my-avatar" class="eav avatar--idle" style="--eav-size:72px">&#127925;</span>
       <div style="text-align:left">
-        <div class="playing-as" style="justify-content:flex-start">Team <b id="my-initials">---</b><span id="my-streak" class="streak-badge hidden"></span></div>
+        <div class="playing-as" style="justify-content:flex-start"><b id="my-initials">---</b><span id="my-streak" class="streak-badge hidden"></span></div>
         <div class="score" id="my-score">0</div>
       </div>
     </div>
     <div id="goal-inline" class="status" style="margin-top:0"></div>
-    <button class="rename-link" onclick="renamePrompt()">change team name</button>
+    <button class="rename-link" onclick="renamePrompt()">change name</button>
     <button class="rename-link" onclick="emojiPrompt()">change emoji</button>
     <div id="category-banner" class="category-banner hidden"></div>
 
@@ -864,7 +880,7 @@ async function claimTeam(pid) {
   });
   if (!d || !d.ok) {
     document.getElementById('reclaim-msg').textContent = d && d.reason === 'in use'
-      ? 'That team is playing on another phone.' : "That team isn't available any more.";
+      ? 'That name is playing on another phone.' : "That name isn't available any more.";
     document.getElementById('namematch').classList.add('hidden');
     loadReclaim();
     return;
@@ -897,10 +913,10 @@ async function join() {
     const hit = teams.find(t => (t.name || '').trim().toLowerCase() === name.toLowerCase());
     if (hit) {
       const nm = document.getElementById('namematch');
-      nm.innerHTML = `<div class="reclaim-title">Welcome back, ${esc(hit.name)}! Is this your team?</div>` +
+      nm.innerHTML = `<div class="reclaim-title">Welcome back, ${esc(hit.name)}! Is this you?</div>` +
         `<div style="font-size:2rem">${esc(hit.emoji)}</div>` +
         `<div class="row-btns"><button type="button" class="btn primary" onclick="claimTeam('${hit.player_id}')">Yes, that's me</button>` +
-        `<button type="button" class="btn" onclick="nameMatchNew()">No, new team</button></div>`;
+        `<button type="button" class="btn" onclick="nameMatchNew()">No, I'm new</button></div>`;
       nm.classList.remove('hidden');
       return;
     }
@@ -923,7 +939,7 @@ async function join() {
 }
 
 async function renamePrompt() {
-  const name = prompt('New team name:');
+  const name = prompt('New name:');
   if (!name) return;
   const d = await api('/api/player/rename', {
     method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -1382,8 +1398,8 @@ function linkBlock(link, myLink) {
 function liveShareText() {
   const d = lastD || {};
   const rank = d.my_rank, teams = d.team_count;
-  const who = d.name ? `Team ${d.name}` : 'We';
-  const standing = (rank && teams > 1) ? ` ${d.name ? 'is' : 'are'} #${rank} of ${teams} teams` : (d.name ? ' is playing' : ' are playing');
+  const who = d.name ? d.name : 'We';
+  const standing = (rank && teams > 1) ? ` ${d.name ? 'is' : 'are'} #${rank} of ${teams}` : (d.name ? ' is playing' : ' are playing');
   return `${who}${standing} at Triviacade, live music trivia! Want it at your bar? Book at triviacade.com`;
 }
 async function shareNow(btn) {
@@ -1438,7 +1454,7 @@ async function showResults(sid) {
     ${m ? `<div class="tc-big">You've got ${m.correct} / ${m.asked} correct (${m.percent}%)</div>
       <div class="tc-sub">Rank ${m.rank} / ${v.teams}${m.best_streak >= 3 ? ' &middot; best streak ' + m.best_streak : ''}</div>
       <button class="btn primary" onclick="openRecap()" style="margin-bottom:12px">View answers</button>`
-      : `<div class="tc-sub">${v.teams} teams &middot; ${v.asked} questions</div>`}
+      : `<div class="tc-sub">${v.teams} playing &middot; ${v.asked} questions</div>`}
     <div class="leaderboard">${rows}</div>
     ${linkBlock(v.link, v.my_link)}
     <div class="status">Thank you for playing! &#10084;&#65039;</div>
@@ -1502,8 +1518,8 @@ async function poll() {
   // "Still playing?" (2026-11-23): shown after a few missed questions; idle teams are off the boards.
   document.getElementById('still-here').classList.toggle('hidden', !(d.still_prompt || d.idle) || !!d.show_final);
   document.getElementById('still-here-sub').textContent = d.idle
-    ? 'Your team is paused and off the leaderboard. Your points are safe -- tap to jump back in.'
-    : "You've missed the last few questions. Tap YES or your team will be paused.";
+    ? "You're paused and off the leaderboard. Your points are safe -- tap to jump back in."
+    : "You've missed the last few questions. Tap YES or you'll be paused.";
   // Remember a finished night; forget it once a newer game is under way.
   if (d.session_id) {
     if (d.show_final) lsSet('results_session', d.session_id);
@@ -1583,13 +1599,58 @@ function renderSolo(s) {
   const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const mine = s.player_id === playerId;
   let html, cls = '';
-  if (s.phase === 'result') {
+  if (s.kind === 'points') {
+    // Tipsy Simon round (2026-12-12): who's playing, how far they've got, the score at the end.
+    const who = mine ? 'You' : esc(s.team);
+    const r = s.rounds || 0;
+    const cheers = ['Warming up...', 'Nice start!', 'On a roll!', 'Sharp memory!', 'Wow -- keep going!',
+                    'Unstoppable!', 'Simon is sweating!', 'LEGENDARY!'];
+    const cheer = cheers[Math.min(cheers.length - 1, Math.floor(r / 2))];
+    const st = s.stage;
+    if (s.phase === 'result') {
+      // the round is over (2026-12-13): every team keeps its best game; the best of the night's games here
+      cls = 'simon-final';
+      html = `<b>Tipsy Simon is over!</b><br>Best: ${who}<div class="simon-pts">${s.points} pts</div>` +
+        `${r} round${r === 1 ? '' : 's'}` + (s.delta ? ` &mdash; +${s.delta} added to ${mine ? 'your' : 'their'} night score` : '');
+    } else if (st === 'dethroned') {
+      cls = 'simon-final';
+      html = `<b>${who} dethroned ${esc(s.dethroned)}!</b><div class="simon-pts">${s.points} pts</div>`;
+    } else if (st === 'tally' || st === 'gameover') {
+      cls = 'simon-final';
+      html = `<b>${who} scored</b><div class="simon-pts">${s.points} pts</div>${r} round${r === 1 ? '' : 's'} of Tipsy Simon` +
+        (st === 'gameover' ? '<br><b>GAME OVER</b>' : '');
+    } else if (st === 'newplayer') {
+      cls = 'simon';
+      html = `<b>NEW PLAYER?</b><br>Step up to the buttons and beat ${esc(s.best_team)}'s ${s.best_points} pts!` +
+        `<br>Blue = YES, yellow = NO`;
+    } else if (st === 'jingle') {
+      cls = 'simon'; html = `<b>It's Tipsy Simon!</b><br>${who === '1 UP' ? 'A player' : who} is up next. ${esc(s.rule)}.`;
+    } else if (st === 'go') {
+      cls = 'simon'; html = `<b>Tipsy Simon${s.game > 1 ? ' &middot; game ' + s.game : ''}</b><br>${who === '1 UP' ? 'The player' : who + ' is'} getting ready -- green to go!` +
+        (s.best_team ? `<br>Score to beat: ${esc(s.best_team)}, ${s.best_points} pts` : '');
+    } else {
+      cls = 'simon';
+      html = `<b>${who} ${mine ? 'are' : 'is'} playing Tipsy Simon</b><div class="simon-pts">${s.points} pts</div>` +
+        `Round ${r + 1} &middot; ${r} cleared &middot; ${esc(cheer)}` +
+        (s.best_team && s.game > 1 ? `<br>Score to beat: ${s.best_points}` : '');
+    }
+    if (el._html !== html) { el.innerHTML = html; el._html = html; }
+    el.className = 'solo-banner ' + cls;
+    return;
+  }
+  if (s.phase === 'result' && s.tally) {
+    // Cliffhanger's closing tally (2026-12-12): the score, big, like Tipsy Simon's.
+    cls = 'simon-final';
+    const who = mine ? 'You' : esc(s.team);
+    html = `<b>${who} ${s.result === 'win' ? 'conquered' : 'fell off'} the Cliffhanger!</b>` +
+      `<div class="simon-pts">${s.delta >= 0 ? '+' : ''}${s.delta} pts</div>${esc(s.detail)}`;
+  } else if (s.phase === 'result') {
     cls = s.result === 'win' ? 'win' : 'lose';
     html = s.result === 'win'
-      ? `<b>${mine ? 'Your team' : esc(s.team)} won the ${esc(s.challenge)} challenge!</b><br>+${s.delta} night points`
-      : `<b>${mine ? 'Your team' : esc(s.team)} lost the ${esc(s.challenge)} challenge</b><br>${s.delta} night points`;
+      ? `<b>${mine ? 'You' : esc(s.team)} won the ${esc(s.challenge)} challenge!</b><br>+${s.delta} night points`
+      : `<b>${mine ? 'You' : esc(s.team)} lost the ${esc(s.challenge)} challenge</b><br>${s.delta} night points`;
   } else {
-    html = `<b>${mine ? 'Your team is' : esc(s.team) + ' is'} taking the challenge!</b><br>${esc(s.challenge)}: ${esc(s.rule)}` +
+    html = `<b>${mine ? 'You are' : esc(s.team) + ' is'} taking the challenge!</b><br>${esc(s.challenge)}: ${esc(s.rule)}` +
       ` &mdash; win +${s.stakes}, lose -${s.stakes}` + (s.round != null ? `<br>Rounds cleared: ${s.round}` : '') +
       (s.progress ? `<br>${esc(s.progress)}` : '');
   }
@@ -1643,7 +1704,7 @@ function render() {
     renderIntermissionBoard(d.last_round_board, d.last_round_number, nb ? nb.prev : '');
     renderNightBoard(d.night_board);
     document.getElementById('intermission-note').textContent = nb
-      ? (nb.next ? `Up next: ${nb.next}. New show, new scores -- your team carries on.` : 'New show, new scores -- your team carries on.')
+      ? (nb.next ? `Up next: ${nb.next}. New show, new scores -- you carry on.` : 'New show, new scores -- you carry on.')
       : d.last_round_reason === 'songs'
       ? 'Out of songs -- the round goes to the leader on points. Scores are reset -- next round starts soon.'
       : d.last_round_reason === 'solo'
@@ -1713,6 +1774,7 @@ function renderQuestion(d) {
     : Object.assign({}, p, {status: answered ? (right ? 'correct' : 'incorrect') : 'no_answer', score: p.score + pendingPts}))
     : d.round_roster);
   document.getElementById('question-block').classList.toggle('qopen', !revealed);
+  document.getElementById('question-block').classList.toggle('waiting', !revealed && myPick.locked);   // every team's status
   document.getElementById('q-share').classList.toggle('hidden', !revealed || practice);   // share once the answer is out
   const rr = d.round_roster || [];
   document.getElementById('locked-count').textContent =

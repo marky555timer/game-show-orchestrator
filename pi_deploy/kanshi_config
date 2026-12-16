@@ -1,0 +1,19 @@
+# ~/.config/kanshi/config on the rig (Pi 5). kanshi runs from labwc autostart and reapplies on hotplug.
+# 2026-12-14 (operator): the board is drawn ONCE, on the right screen --
+#   a monitor on HDMI port 1 (HDMI-A-2, the Cat6 extender / far TV) -> it gets the board, port 0 is off;
+#   nothing on port 1 -> port 0 (HDMI-A-1, next to USB-C power) gets the board.
+# Every screen runs 1080p: the KTC monitor is black at 4K60 (2026-12-10).
+# kanshi uses the first profile whose outputs exactly match what is plugged in.
+
+profile both {
+	output HDMI-A-1 disable
+	output HDMI-A-2 enable mode 1920x1080@60Hz position 0,0
+}
+
+profile port1 {
+	output HDMI-A-2 enable mode 1920x1080@60Hz position 0,0
+}
+
+profile port0 {
+	output HDMI-A-1 enable mode 1920x1080@60Hz position 0,0
+}

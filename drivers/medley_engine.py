@@ -356,8 +356,20 @@ def _plan(start_bpm=None, seed=None, first_name=None, source=None, songs=None, d
         from drivers.music_metadata_engine import get_metadata_for
         dset = set(decades)
         narrowed = [c for c in pool if (get_metadata_for(c["key"]) or {}).get("decade") in dset]
-        if len(narrowed) >= max(config.MEDLEY_MIN_TRACKS, int(songs or 0) + 2):
+        need = max(config.MEDLEY_MIN_TRACKS, int(songs or 0) + 2)
+        try:
+            from drivers import show_runner
+            wider = dset | {r.get("decade") for r in ((show_runner._show or {}).get("rounds") or []) if r.get("decade")}
+        except Exception:
+            wider = set(dset)
+        wide = [c for c in pool if (get_metadata_for(c["key"]) or {}).get("decade") in wider]
+        if len(narrowed) >= need:
             pool = narrowed
+        elif len(wide) >= need:
+            # 2026-12-12: too few in the round's decade -- borrow from the show's other decades first
+            print(f"[MEDLEY] Only {len(narrowed)} mixable songs from {', '.join(sorted(dset))} -- "
+                  f"adding {', '.join(sorted(wider - dset))}.")
+            pool = wide
         else:
             print(f"[MEDLEY] Only {len(narrowed)} mixable songs from {', '.join(sorted(dset))} -- using every decade.")
     prefer = set(prefer or ())

@@ -628,6 +628,9 @@ HONK_MAX_ON_SECONDS = 1.0        # hard cap on any single ON, whatever the patte
 HONK_MAX_TOTAL_SECONDS = 3.0     # hard cap on a whole pattern
 # SUPER BLAST when Simon is lost on the real buttons: a long solid, then a
 # random staccato tail. Motor runs 1.75 A steady (3.5 A at start) -- 3 s on is fine. Own caps.
+# 2026-12-15 (operator): OFF -- the super blast hangs the HDMI extender boxes (the TV picture freezes);
+# a lost Simon gets an ordinary honk. The ordinary honk's on-times are short enough not to.
+HONK_SUPER_ENABLED = False
 HONK_SUPER_SOLID_ON = (2.6, 3.0)
 HONK_SUPER_ELEMENTS = (5, 8)
 HONK_SUPER_MAX_ON_SECONDS = 3.0
@@ -1424,8 +1427,17 @@ SIMON_HW_COLOR_RGB_STEADY_SCALE = {
 # the real game starts the instant it finishes. Not tracked in git (see
 # pi_deploy/README.md's audio note) -- transferred to the Pi directly.
 SIMON_INTRO_SOUND_PATH = resource_path("audio", "gameMusic", "simon.wav")
+# DMX uplights during the Simon intro (2026-12-14): the lit pad's colour, changing on the beat only
+# (drivers/lighting_engine.py::_render_simon_intro_dmx). (r, g, b, amber) -- yellow leans on the amber
+# emitter like the marquee's yellow does. Several pads lit at once spread across the fixtures.
+SIMON_DMX_COLORS = {
+    "green": (0, 255, 0, 0),
+    "red": (255, 0, 0, 0),
+    "yellow": (255, 150, 0, 120),
+    "blue": (0, 0, 255, 0),
+}
 SIMON_INTRO_FALLBACK_SECONDS = 3.0   # used only if the intro sound fails to load/play
-SIMON_INTRO_MAX_SECONDS = 20.0       # hard cap so a stuck/looping sound can never hang the intro forever
+SIMON_INTRO_MAX_SECONDS = 36.0       # hard cap so a stuck/looping sound can never hang the intro forever (2026-12-14: the new simon.wav runs 32.8 s)
 # Loss sequence: the correct answer's LED (physical button + matrix panel
 # accent + marquee panel color) flashes at this rate for SIMON_FAIL_HOLD_
 # SECONDS while its own color's sound effect plays once.
@@ -1642,12 +1654,16 @@ CHASE_PACE_SLOW_SECONDS = 0.28
 #      it's ready the instant this fade begins. This is also where the
 #      stored/AI-predicted tempo resumes driving the pattern.
 DMX_SONG_INTRO_FLASH_SECONDS = 0.15
-# Game Mode question lighting: the white uplight chase/flashes run for this
-# long from the moment a question starts, then fade out and the song's own
-# DMX look fades back up (lighting_engine._render_game_uplights).
-DMX_QUESTION_FLASH_SECONDS = 5.0
-DMX_QUESTION_FADE_OUT_SECONDS = 1.0
-DMX_QUESTION_FADE_IN_SECONDS = 1.5
+# Game Mode question lighting (2026-12-11, replaces the white chase/flashes):
+# once per new question a percussive hit -- every uplight full white, decaying
+# to a steady DMX_QUESTION_WHITE_LEVEL white so the question is easy to read --
+# held DMX_QUESTION_WHITE_HOLD_SECONDS, then a slow fade into the song's own
+# color, solid (no chase, no flashes) at the same level, held until the next
+# question (lighting_engine._render_game_uplights).
+DMX_QUESTION_HIT_DECAY_SECONDS = 0.6     # full white -> steady white
+DMX_QUESTION_WHITE_LEVEL = 0.70          # steady white / theme level (0-1)
+DMX_QUESTION_WHITE_HOLD_SECONDS = 8.0    # reading time in steady white
+DMX_QUESTION_TO_THEME_SECONDS = 8.0      # slow white -> song color fade
 DMX_SONG_INTRO_BLACK_SECONDS = 1.0
 DMX_SPARKLE_INTRO_SECONDS = 15.0
 DMX_SPARKLE_FADE_IN_SECONDS = 1.0
@@ -1922,7 +1938,27 @@ SOLO_STAKES = 1500
 # challenge starts.
 CLIFF_STAKES_ROUND_TO = 100
 CLIFF_STAKES_MIN = 100
+CLIFF_STAKES_MAX = 500           # 2026-12-12 (operator): never worth more than this, win or lose
+CLIFF_TALLY_SECONDS = 9.0        # the closing score tally (like Tipsy Simon's) before the round ends
 SOLO_SIMON_WIN_ROUNDS = 10      # Simon challenge: clear this many rounds to win
+# Tipsy Simon ROUND (2026-12-12, drivers/simon_round.py): GET READY transition -> the Simon jingle
+# ("IT'S SIMON!") -> a playlist song starts under -> "1 UP" / panel 3 "GO!" (green) -> play until a
+# miss -> the score -> music back to full -> intermission.
+SIMON_ROUND_POINTS = 100              # per round cleared (2026-12-13: a flat 100 x the rounds cleared)
+SIMON_ROUND_DOUBLE_AFTER = 10         # (retired 2026-12-13 -- kept for old callers; no double points now)
+# Tipsy Simon game over (2026-12-13, operator): [X DETHRONED!] -> the team + a dinged score tally -> GAME OVER
+# (3 flashes, panels 3+4) -> NEW PLAYER? (yellow NO panel 5 / blue YES panel 6). YES = another game, NO = round over.
+SIMON_DETHRONE_SECONDS = 6.0          # the "X DETHRONED!" spread / flash / wipe
+SIMON_TALLY_STEP_MAX = 0.28           # a ding per round counted up, at most this far apart...
+SIMON_TALLY_COUNT_MAX_SECONDS = 4.0   # ...and the whole count-up no longer than this
+SIMON_TALLY_HOLD_SECONDS = 3.0        # the landed score stays up this long ("a moment passes")
+SIMON_GAMEOVER_SECONDS = 3.0          # GAME OVER flashes three times
+SIMON_NEW_PLAYER_WAIT_SECONDS = 60.0  # NEW PLAYER? with no answer counts as NO
+SIMON_ROUND_MUSIC_DUCK_PCT = 0.15     # music under the game, share of the master volume
+SIMON_ROUND_SOUND_VOLUME = 1.0        # Simon beeps / jingle in a round (SIMON_SOUND_VOLUME elsewhere)
+SIMON_ROUND_FINAL_SECONDS = 9.0       # the closing score screen
+SIMON_ROUND_START_DELAY = 3.0         # after the round begins, before the jingle (GET READY transition first)
+SIMON_ROUND_START_WAIT_MAX = 25.0     # ...but never wait longer than this for the transition to clear
 SOLO_RESULT_SECONDS = 10.0      # the result stays on the LEDs / phones this long
 # Cliffhanger (drivers/cliffhanger_engine.py, TV art in graphics/rig_view.py::_draw_cliff)
 CLIFF_SONGS = 5                 # 2026-11-20: 3 -> 5 so the years off compound
@@ -2216,6 +2252,8 @@ PRICE_GAME_EXCLUDE_WORDS = ("rent",)
 # clearly apart: at least $1 apart once the right price is $3 or more. The right price is rounded the
 # same way, so it may be fudged by a few percent.
 PRICE_GAME_TIDY_CHOICES = True
+PRICE_GAME_BALANCED_CHOICES = True   # 2026-12-12: right price lowest / middle / highest equally often
+NUMBER_CHOICES_BALANCED = True       # 2026-12-12: same for number trivia answers (drivers/number_choices.py)
 # 2026-11-29: under $1 everything snaps to the nickel EXCEPT items whose exact penny price people
 # remember (a 29-cent stamp). Whole-word match on the product / short name.
 PRICE_GAME_PENNY_EXACT_WORDS = ("stamp",)
@@ -2567,6 +2605,16 @@ QUESTION_SYNC_MAX_DELETES = 25
 # enough not to hammer subprocess spawns during a longer outage.
 TUNNEL_RETRY_SECONDS = 10.0
 
+# Permanent named tunnel (2026-12-11): the rig serves at a fixed address
+# instead of a new random trycloudflare name every start. Created on the rig
+# with `cloudflared tunnel create triviacade-rig` + `tunnel route dns ...`;
+# credentials live in ~/.cloudflared on the rig only. If the named tunnel
+# fails TUNNEL_NAMED_FAILS_BEFORE_QUICK times in a row (or isn't set up on
+# this machine), tunnel_engine falls back to a quick tunnel. "" = quick only.
+TUNNEL_NAMED = "triviacade-rig"
+TUNNEL_NAMED_URL = "https://play.triviacade.net"
+TUNNEL_NAMED_FAILS_BEFORE_QUICK = 2
+
 # Remote's "+10 Seconds" Auto-DJ button: how far to push the elapsed-track
 # window back (i.e. buy the DJ more time before the auto-advance transition
 # arms) -- the mirror image of WEB_AUTODJ_SKIP_SECONDS above.
@@ -2737,6 +2785,11 @@ HOUR_CLOCK_BELL_DIR = resource_path("audio", "HourClockBell")
 # sequential startup-sound loop, which never overlaps itself -- revisit if
 # a future SFX trigger genuinely needs to play concurrently with another.
 SFX_ALSA_CARD_NAME = "Device"
+# 2026-12-10: the USB card was taken offline. False = every sound that used
+# it (startup sound, buzzer/ding/coin/win, Simon tones, countdown siren) plays
+# on the MAIN speakers instead. Set True again if the USB card goes back in.
+SFX_AUX_CARD_ENABLED = False
+SFX_STARTUP_MAIN_VOLUME = 0.30  # startup sound level on the main speakers (0-1.0)
 SFX_STARTUP_SOUND = resource_path("audio", "sound_effects", "startup.wav")
 SFX_STARTUP_VOLUME = 0.10   # startup sound level relative to how loud it always played (1.0 = unchanged)
 SFX_STARTUP_HW_STEP = "14"  # card hardware step it plays at (0-37; this was the card's original setting, -23 dB)
@@ -2796,7 +2849,9 @@ SHOW_REVEAL_SWEEPER_ENABLED = False
 SHOW_WHEEL_EASE_POWER = 4.0              # wheel spin ease-out: 3 = old, higher = faster start, longer crawl at the end
 SHOW_INTRO_CHASE_SPACING = 4             # a lit bulb every ~4th bulb around the ring
 SHOW_INTRO_CHASE_STEP_SECONDS = 0.09     # time per 1-bulb shift of the whole ring
-SHOW_INTRO_TWINKLE_START_SECONDS = 10.0  # marquee twinkle + outline puddles begin their ramp
+SHOW_INTRO_TWINKLE_START_SECONDS = 10.0  # marquee twinkle + outline puddles begin their ramp (and the DMX goes steady white)
+SHOW_INTRO_DMX_WHITE_LEVEL = 255         # DMX steady white through the open (2026-12-14; was a rapid white chase)
+SHOW_PRACTICE_DMX_YELLOW = (255, 150, 0, 120)   # DMX solid yellow for the Pac-Man practice round (r, g, b, amber)
 SHOW_INTRO_TWINKLE_FULL_SECONDS = 14.0   # ...and reach full brightness
 SHOW_INTRO_TWINKLE_SPEED = 0.75          # twinkle roll rate relative to the normal 100%
 SHOW_INTRO_FADE_OUT_AT_SECONDS = 15.0    # twinkle + puddles fade out
@@ -2810,6 +2865,24 @@ SHOW_INTRO_WHEEL_DECADES = ["1960s", "1970s", "1980s", "1990s"]  # panels 3, 4, 
 # outside these slides the four-decade window to it (50s -> 50s-80s, 2000s ->
 # 70s-2000s), see drivers/intro_wheel.py::wheel_decades().
 SHOW_INTRO_SLIDE_SECONDS = 0.4
+# How-to-play screens (2026-12-13, operator's Vegas edit of introTheme.wav -- the song is the old one, 1 dB
+# down from 15 s, 12 s longer). The operator's whole-second marks, each snapped to the song's beat
+# (~127 BPM, a beat every 0.4716 s). "Let's Play / Trivia / cade" holds until the first one.
+SHOW_INTRO_HOW_TO_AT_SECONDS = 26.78     # top "HOW TO PLAY" (underlined); panels 3-4 "SCAN" "QR" flashing
+SHOW_INTRO_SPEED_AT_SECONDS = 38.10      # top "SPEED PAYS"
+SHOW_INTRO_ALL_WIN_AT_SECONDS = 45.17    # top "ALL WIN?"; "WE" p3, "ALL" p4, "TOAST" p6 pop on a beat apart
+SHOW_INTRO_TOAST_AT_SECONDS = 49.89      # same words: 4 bell dings a beat apart + the green light
+SHOW_INTRO_ALL_WRONG_AT_SECONDS = 53.19  # top "ALL WRONG?"; "ANGRY" p3, "DUCK!" p6, the angry duck on 4 + 5
+SHOW_INTRO_HONK_AFTER_SECONDS = 4.5      # ...and the duck-call honk this long after ALL WRONG
+# The red strobe is on for the whole ALL WRONG screen (until GAME 1).
+SHOW_INTRO_GAME_AT_SECONDS = 59.79       # top "GAME 1:" / "5 ROUNDS" on two lines (the night's game, its rounds)
+SHOW_INTRO_GOAL_AT_SECONDS = 64.04       # "GOAL" p3, "1000" p4 (the first round's goal)
+SHOW_INTRO_BEAT_SECONDS = 0.4716
+SHOW_INTRO_BELLS = 4
+# Once GOAL is up the song plays out to its own end (80.5 s), then the practice round starts -- hands-off
+# boots too (2026-12-13, operator: "let the intro song complete"). A press before GOAL still moves on
+# straight away; a press after it changes nothing (the show is already heading to the end of the song).
+SHOW_INTRO_AUTO_ADVANCE_SECONDS = SHOW_INTRO_GOAL_AT_SECONDS
 
 # Practice round (2026-12-03, operator): after the open's "Let's Play / Trivia / cade" slides away, one
 # non-scored question gets the room used to their phones. drivers/show_engine.py runs it when the show's
@@ -2827,6 +2900,7 @@ PRACTICE_QUESTION = {
 PRACTICE_MESSAGE = "This one doesn't count, but the next ones will!"
 PRACTICE_PANEL_LINES = ("What", "fever?")   # the board's wording: panel 1 only, Pac-Man has panel 2
 PRACTICE_MUSIC_FADE_MS = 1200            # the music fades as the show moves on to the wheel / first song
+PRACTICE_DUCK_LEVEL = 0.40               # Show Remote's LOWER VOLUME: the practice song while the host talks
 PRACTICE_SONG = ("Pac-Man Fever", "Buckner & Garcia")   # (title, artist) on the board while the host talks
 TF_SHORT_MAX_CHARS = 20                  # a False answer's 1-2 word truth on panels 5+6 (factoid_engine)
 PRACTICE_ANSWER_SECONDS = 60.0           # the practice question's answer clock (only that one) -- time to learn the phones
@@ -2886,7 +2960,9 @@ MENU_OUTLINE_COLORS = {"green": (0, 255, 0), "red": (255, 0, 0), "yellow": (255,
 # point it repeats loop-in -> loop-out, ducked under the host, until the show
 # moves on; then it swells back to full fast and fades out under what follows.
 SHOW_INTRO_LOOP_IN_SECONDS = 15.549
-SHOW_INTRO_LOOP_OUT_SECONDS = 41.875
+# 2026-12-13: the longer song plays straight through to its end (80.5 s) and the practice round follows
+# it, so it never needs to loop. (Was 41.875.)
+SHOW_INTRO_LOOP_OUT_SECONDS = 999.0
 # Duck (Mark, 2026-10-18: 40% was too quiet): to 60%, starting 2 s after the
 # loop-in point, as a slow 3 s fade.
 SHOW_INTRO_DUCK_LEVEL = 0.60
@@ -2894,7 +2970,7 @@ SHOW_INTRO_DUCK_DELAY_SECONDS = 2.0
 SHOW_INTRO_DUCK_RAMP_SECONDS = 3.0
 SHOW_INTRO_SWELL_SECONDS = 0.3
 SHOW_INTRO_RELEASE_FADE_SECONDS = 1.0
-SHOW_HANDS_OFF_INTRO_SECONDS = 10.0   # hands-off boot: the intro moves on by itself after this
+SHOW_HANDS_OFF_INTRO_SECONDS = SHOW_INTRO_AUTO_ADVANCE_SECONDS   # hands-off boot: the whole how-to-play, then on (was 10 s)
 SHOW_WHEEL_THEME_PATH = resource_path("audio", "gameMusic", "wheelTheme.wav")
 SHOW_LETS_PLAY_STAB_PATH = resource_path("audio", "gameMusic", "LetsPlayStab.wav")
 SHOW_STAB_LEAD_SECONDS = 1.0          # the next song starts this long before a stab ends
@@ -2939,6 +3015,7 @@ ACCENT_CARRYOVER_HOT_PCT = 65
 ACCENT_CARRYOVER_SPEED_PCT = 50
 ACCENT_CARRYOVER_BRIGHTNESS_PCT = 35
 MEDLEY_OPTIONS_FILE = "medley_options.json"  # {"source": latest|green|yellow, "songs": n} -- the remote's medley radio buttons
+FF_MIN_CLIPS = 8                # a Fastest Finger round plays at least this many clips (2026-12-12)
 MEDLEY_DEFAULT_SONGS = 10       # song count when nothing is saved (length is set by the song count; MEDLEY_MAX_SECONDS below is off)
 MEDLEY_SOURCES = ("latest", "green", "yellow")  # latest edited clips first | human-edited only | AI-included only
 MEDLEY_MIN_TRACKS = 4           # fewer mixable tracks than this = no medley
@@ -3289,6 +3366,11 @@ if DEMO_MODE:
     TUNNEL_REDIRECT_ADMIN_URL = ""
     # The intro waits for the presenter: any key on the board (graphics/rig_view.py) moves it on.
     SELFTEST_INTRO_PAUSE_SECONDS = 10 ** 9
+# The demo boots into the panel menu (2026-12-08): left/right arrows = green/red, spacebar = blue (START);
+# the chosen show then plays by itself with this many bot teams at this linger %.
+DEMO_BOT_TEAMS = 6
+DEMO_LINGER = 20
+if DEMO_MODE:
     RESULTS_PUBLIC_URL = ""
     FAILOVER_ENABLED = False
     FAILOVER_URL = ""
@@ -3297,3 +3379,31 @@ if DEMO_MODE:
     ANTHROPIC_API_KEY = ""
     AI_CLEANUP_ENABLED = False
     FACTOID_AI_ENABLED = False
+
+# RESUME (2026-12-15, drivers/show_engine.py::resume_from): the show comes back on the song it was on,
+# a few seconds before where it stopped -- unless that song had less than this left (then the next song).
+RESUME_BACKUP_SECONDS = 3.0
+RESUME_MIN_SECONDS_LEFT = 25.0
+MENU_RESUME_CONFIRM_SECONDS = 20.0     # panel RESUME? confirm page goes back to LOAD by itself after this
+
+# Host spotlight (2026-12-15, drivers/host_spot_engine.py): the Rockville uplight at DMX 145 (fixture 10)
+# is the host's spotlight now -- out of every uplight look. Any gamepad button fades it up to white /
+# out again (the gamepad's only job: GAMEPAD_SPOTLIGHT_ONLY retires every older gamepad function).
+HOST_SPOT_ENABLED = True
+HOST_SPOT_FIXTURE = 10                  # 1 + (10 - 1) * 16 = DMX 145
+HOST_SPOT_RGBW = (0, 0, 0, 255)         # the MINIRF4's own white emitter only
+HOST_SPOT_MAX_LEVEL = 1.0               # dimmer at full fade-up (0-1)
+HOST_SPOT_FADE_UP_SECONDS = 1.0
+HOST_SPOT_FADE_DOWN_SECONDS = 1.5
+GAMEPAD_SPOTLIGHT_ONLY = True
+
+# Pitch Demo (2026-12-15, drivers/pitch_demo.py): a 30-second timed show for the camera, run from /pitch.
+PITCH_DEMO_BUTTON = "red"               # the one panel button armed for the slam (green / red / yellow / blue)
+PITCH_DEMO_BUZZER = "buzzer.wav"        # audio/sound_effects/ -- the slam's sound
+PITCH_DEMO_SONG = resource_path("audio", "gameMusic", "pitchDemo.wav")   # 132.3 BPM; the steps sit on its beats
+PITCH_DEMO_SWEEP_BEATS = 2              # the colour sweep: a new colour front every this many beats
+PITCH_DEMO_START_DELAY = 1.0            # standby: a panel button starts the take this long later (hand out of the shot)
+# The uplights in the order the sweep crosses them (fixture numbers; the host spotlight is skipped anyway).
+# Reorder to match where they stand in the room, first to last.
+PITCH_DEMO_SWEEP_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11]
+PITCH_DEMO_MAX_HOLD_SECONDS = 600.0     # left on the logo (or in standby) this long untouched -> back to normal

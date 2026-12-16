@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network log</title>
+<link rel="icon" type="image/png" href="/art/icon-48.png">
+<!-- Network day log (2026-12-14, operator: "monitor that as the day goes and we can learn about the link
+     weaknesses"). drivers/net_health_engine.py writes one row a minute (net_log/net_<date>.csv); this charts
+     it: router response, router loss, internet response, the Pi's WiFi signal and resends. One measure per
+     chart, one time axis; hover or touch shows that minute in every chart. Shaky / trouble minutes are
+     shaded behind every chart. -->
+<style>
+  :root { color-scheme: dark; --bg: #0b0b0d; --card: #141418; --ink: #eceef2; --ink2: #9aa0ab; --grid: #26262c;
+          --line: #5b9cf5; --band: rgba(91,156,245,.22); --warn: rgba(224,160,48,.16); --bad: rgba(224,72,72,.20); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: var(--ink); font-family: -apple-system, Segoe UI, Roboto, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  h1 { font-size: 1.15rem; margin: 0; letter-spacing: .06em; color: #ffd228; flex: 1; }
+  select, button { background: #1c1c22; color: var(--ink); border: 1px solid #3a3a44; border-radius: 8px; padding: 7px 10px; font-size: .95rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .tile { background: var(--card); border-radius: 10px; padding: 10px 12px; }
+  .tile .k { font-size: .78rem; color: var(--ink2); }
+  .tile .v { font-size: 1.5rem; font-weight: 700; margin-top: 2px; }
+  .tile .s { font-size: .75rem; color: var(--ink2); margin-top: 2px; }
+  .chart { background: var(--card); border-radius: 10px; padding: 8px 10px 4px; margin-bottom: 8px; position: relative; }
+  .chart h2 { font-size: .85rem; font-weight: 600; margin: 0 0 2px; color: var(--ink); }
+  .chart h2 span { color: var(--ink2); font-weight: 400; }
+  svg { display: block; width: 100%; touch-action: pan-y; }
+  svg text { fill: var(--ink2); font-size: 11px; }
+  #tip { position: fixed; pointer-events: none; background: #1f1f26; border: 1px solid #44444f; border-radius: 8px;
+         padding: 8px 10px; font-size: .8rem; line-height: 1.45; display: none; z-index: 5; min-width: 190px; }
+  #tip b { color: #fff; }
+  .key { font-size: .78rem; color: var(--ink2); margin: 0 0 10px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+  #note { color: var(--ink2); font-size: .85rem; margin: 20px 0; text-align: center; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--ink2); font-size: .85rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .75rem; margin-top: 6px; }
+  th, td { padding: 3px 6px; border-bottom: 1px solid #222; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  .tablewrap { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+  a { color: #9cc9ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>NETWORK LOG</h1>
+    <select id="day" onchange="load(this.value)"></select>
+    <button onclick="load(cur.day)">Refresh</button>
+    <a href="/">Remote</a>
+  </header>
+  <div class="tiles" id="tiles"></div>
+  <div class="key">
+    <span><span class="sw" style="background:var(--line)"></span>median of the minute</span>
+    <span><span class="sw" style="background:var(--band)"></span>up to the slowest 10%</span>
+    <span><span class="sw" style="background:rgba(224,160,48,.45)"></span>banner said SHAKY</span>
+    <span><span class="sw" style="background:rgba(224,72,72,.5)"></span>banner said TROUBLE</span>
+  </div>
+  <div id="charts"></div>
+  <div id="note"></div>
+  <details><summary>Table (every minute)</summary><div class="tablewrap" id="table"></div></details>
+</div>
+<div id="tip"></div>
+<script>
+const CHARTS = [
+  {id: 'router', title: 'Router response', unit: 'ms', sub: 'Pi to the venue router — healthy is under 10 ms, steady',
+   mid: 'router_ms', hi: 'router_p90_ms', log: true},
+  {id: 'rloss', title: 'Lost to the router', unit: '%', sub: 'pings the router never answered', bar: 'router_lost_pct', max0: 25},
+  {id: 'inet', title: 'Internet response', unit: 'ms', sub: 'Pi to 1.1.1.1 — includes the router', mid: 'internet_ms', hi: 'internet_p90_ms', log: true},
+  {id: 'sig', title: 'WiFi signal at the Pi', unit: 'dBm', sub: 'higher is better: -55 strong, -67 good, -75 weak', mid: 'signal_dbm', lo: 'signal_min_dbm', fixed: [-90, -40]},
+  {id: 'res', title: 'WiFi resends', unit: '/min', sub: 'radio retries — climbs with interference', mid: 'resends_per_min', max0: 100},
+];
+const H = 120, PADL = 44, PADR = 10, PADT = 8, PADB = 20;
+let cur = {day: '', rows: []};
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fmt = (v, u) => v == null ? '—' : (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + ' ' + u;
+
+async function load(day) {
+  let d = null;
+  try { d = await (await fetch('/api/net/history' + (day ? '?day=' + day : ''), {cache: 'no-store'})).json(); } catch (e) {}
+  if (!d || !d.ok) { document.getElementById('note').textContent = 'Could not reach the show machine.'; return; }
+  cur = d;
+  const sel = document.getElementById('day');
+  sel.innerHTML = d.days.map((x) => `<option ${x === d.day ? 'selected' : ''}>${x}</option>`).join('');
+  draw();
+}
+
+function median(a) { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; }
+
+function tiles(rows) {
+  const last10 = rows.slice(-10);
+  const nowR = median(last10.map((r) => r.router_ms));
+  const dayR = median(rows.map((r) => r.router_ms));
+  let worst = null;
+  rows.forEach((r) => { if (r.router_p90_ms != null && (!worst || r.router_p90_ms > worst.router_p90_ms)) worst = r; });
+  const lossy = rows.filter((r) => (r.router_lost_pct || 0) >= 5).length;
+  const shaky = rows.filter((r) => r.level === 'warn' || r.level === 'bad').length;
+  const sig = median(last10.map((r) => r.signal_dbm));
+  const t = [
+    ['Router now', fmt(nowR, 'ms'), 'median, last 10 minutes'],
+    ['Router typical', fmt(dayR, 'ms'), 'median, whole day'],
+    ['Slowest minute', worst ? fmt(worst.router_p90_ms, 'ms') : '—', worst ? 'at ' + worst.time : ''],
+    ['Minutes losing packets', String(lossy), '5% or more lost to the router'],
+    ['Minutes shaky', String(shaky), 'banner showing'],
+    ['Signal now', fmt(sig, 'dBm'), rows.length ? (rows[rows.length - 1].band || '') + (rows[rows.length - 1].channel ? ' ch ' + rows[rows.length - 1].channel : '') : ''],
+  ];
+  document.getElementById('tiles').innerHTML = t.map(([k, v, s]) =>
+    `<div class="tile"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+}
+
+function draw() {
+  const rows = cur.rows || [];
+  tiles(rows);
+  const box = document.getElementById('charts');
+  if (!rows.length) {
+    box.innerHTML = '';
+    document.getElementById('note').textContent = 'No minutes logged yet today — the first row appears a minute after the show app starts.';
+    document.getElementById('table').innerHTML = '';
+    return;
+  }
+  document.getElementById('note').textContent = rows.length + ' minutes logged' + (cur.day === cur.days[0] ? ' · updates every minute' : '');
+  const W = Math.max(320, box.clientWidth || 900) - 20;
+  const t0 = mins(rows[0].time), t1 = Math.max(t0 + 10, mins(rows[rows.length - 1].time));
+  const X = (t) => PADL + (t - t0) / (t1 - t0) * (W - PADL - PADR);
+  const step = (t1 - t0) > 600 ? 120 : (t1 - t0) > 240 ? 60 : (t1 - t0) > 90 ? 30 : 10;
+  box.innerHTML = CHARTS.map((c) => `<div class="chart"><h2>${c.title} <span>(${c.unit}) — ${c.sub}</span></h2><svg id="sv-${c.id}" viewBox="0 0 ${W} ${H}" height="${H}"></svg></div>`).join('');
+  CHARTS.forEach((c) => {
+    const vals = [];
+    rows.forEach((r) => [c.mid, c.hi, c.lo, c.bar].forEach((k) => { if (k && r[k] != null) vals.push(r[k]); }));
+    let lo, hi;
+    if (c.fixed) { [lo, hi] = c.fixed; vals.forEach((v) => { lo = Math.min(lo, v); hi = Math.max(hi, v); }); }
+    else if (c.log) { lo = 1; hi = Math.max(20, ...vals); hi = Math.pow(10, Math.ceil(Math.log10(hi))); }
+    else { lo = 0; hi = Math.max(c.max0 || 1, ...vals); }
+    const Y = c.log
+      ? (v) => PADT + (1 - (Math.log10(Math.max(lo, v)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * (H - PADT - PADB)
+      : (v) => PADT + (1 - (v - lo) / (hi - lo)) * (H - PADT - PADB);
+    let g = '';
+    // shaky / trouble minutes behind everything
+    rows.forEach((r) => {
+      if (r.level === 'warn' || r.level === 'bad') {
+        const x = X(mins(r.time));
+        g += `<rect x="${x - 1}" y="${PADT}" width="${Math.max(2, (W - PADL - PADR) / (t1 - t0) + 1)}" height="${H - PADT - PADB}" fill="var(--${r.level === 'bad' ? 'bad' : 'warn'})"/>`;
+      }
+    });
+    // grid + y labels
+    const ticks = c.log ? [1, 10, 100, 1000, 10000].filter((v) => v >= lo && v <= hi)
+      : (() => { const n = 4, out = []; for (let i = 0; i <= n; i++) out.push(lo + (hi - lo) * i / n); return out; })();
+    ticks.forEach((v) => {
+      const y = Y(v);
+      g += `<line x1="${PADL}" x2="${W - PADR}" y1="${y}" y2="${y}" stroke="var(--grid)"/>`;
+      g += `<text x="${PADL - 5}" y="${y + 4}" text-anchor="end">${Math.round(v)}</text>`;
+    });
+    for (let t = Math.ceil(t0 / step) * step; t <= t1; t += step) {
+      g += `<text x="${X(t)}" y="${H - 5}" text-anchor="middle">${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</text>`;
+    }
+    // runs of consecutive minutes (gaps break lines)
+    const runs = []; let run = [];
+    rows.forEach((r, i) => {
+      if (i && mins(r.time) - mins(rows[i - 1].time) > 2) { runs.push(run); run = []; }
+      run.push(r);
+    });
+    runs.push(run);
+    if (c.bar) {
+      const bw = Math.max(1.5, (W - PADL - PADR) / (t1 - t0) - 1);
+      rows.forEach((r) => { const v = r[c.bar]; if (v) g += `<rect x="${X(mins(r.time)) - bw / 2}" y="${Y(v)}" width="${bw}" height="${Y(0) - Y(v)}" rx="1" fill="var(--line)"/>`; });
+    } else {
+      const other = c.hi || c.lo;
+      runs.forEach((rn) => {
+        if (other) {
+          const pts = rn.filter((r) => r[c.mid] != null && r[other] != null);
+          if (pts.length > 1) {
+            const up = pts.map((r) => `${X(mins(r.time))},${Y(r[other])}`), dn = pts.slice().reverse().map((r) => `${X(mins(r.time))},${Y(r[c.mid])}`);
+            g += `<polygon points="${up.concat(dn).join(' ')}" fill="var(--band)"/>`;
+          }
+        }
+        const p = rn.filter((r) => r[c.mid] != null).map((r) => `${X(mins(r.time))},${Y(r[c.mid])}`);
+        if (p.length > 1) g += `<polyline points="${p.join(' ')}" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>`;
+        else if (p.length === 1) { const [x, y] = p[0].split(','); g += `<circle cx="${x}" cy="${y}" r="3" fill="var(--line)"/>`; }
+      });
+    }
+    g += `<line id="cx-${c.id}" x1="0" x2="0" y1="${PADT}" y2="${H - PADB}" stroke="#bbb" stroke-dasharray="3 3" visibility="hidden"/>`;
+    const sv = document.getElementById('sv-' + c.id);
+    sv.innerHTML = g;
+    const move = (ev) => {
+      const pt = ev.touches ? ev.touches[0] : ev;
+      const rect = sv.getBoundingClientRect();
+      const vx = (pt.clientX - rect.left) / rect.width * W;
+      const t = t0 + (vx - PADL) / (W - PADL - PADR) * (t1 - t0);
+      let best = rows[0];
+      rows.forEach((r) => { if (Math.abs(mins(r.time) - t) < Math.abs(mins(best.time) - t)) best = r; });
+      hover(best, X(mins(best.time)), pt.clientX, pt.clientY);
+    };
+    sv.addEventListener('mousemove', move);
+    sv.addEventListener('touchstart', move, {passive: true});
+    sv.addEventListener('touchmove', move, {passive: true});
+    sv.addEventListener('mouseleave', () => hover(null));
+  });
+  // table
+  const cols = ['time', 'router_ms', 'router_p90_ms', 'router_max_ms', 'router_lost_pct', 'internet_ms', 'internet_p90_ms', 'internet_lost_pct',
+                'signal_dbm', 'signal_min_dbm', 'resends_per_min', 'link_mbit', 'band', 'channel', 'level', 'phones'];
+  document.getElementById('table').innerHTML = '<table><tr>' + cols.map((c) => `<th>${c.replace(/_/g, ' ')}</th>`).join('') + '</tr>' +
+    rows.slice().reverse().map((r) => '<tr>' + cols.map((c) => `<td>${esc(r[c] == null ? '' : r[c])}</td>`).join('') + '</tr>').join('') + '</table>';
+}
+
+function hover(r, x, cx, cy) {
+  const tip = document.getElementById('tip');
+  CHARTS.forEach((c) => {
+    const l = document.getElementById('cx-' + c.id);
+    if (!l) return;
+    if (r) { l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('visibility', 'visible'); }
+    else l.setAttribute('visibility', 'hidden');
+  });
+  if (!r) { tip.style.display = 'none'; return; }
+  const lvl = {warn: ' · <b style="color:#ffd27a">SHAKY</b>', bad: ' · <b style="color:#ff8a8a">TROUBLE</b>'}[r.level] || '';
+  tip.innerHTML = `<b>${esc(r.time)}</b>${lvl}<br>` +
+    `Router ${fmt(r.router_ms, 'ms')} (slow 10%: ${fmt(r.router_p90_ms, 'ms')}, max ${fmt(r.router_max_ms, 'ms')})<br>` +
+    `Lost to router ${fmt(r.router_lost_pct, '%')}<br>` +
+    `Internet ${fmt(r.internet_ms, 'ms')} · lost ${fmt(r.internet_lost_pct, '%')}<br>` +
+    `Signal ${fmt(r.signal_dbm, 'dBm')} (low ${fmt(r.signal_min_dbm, 'dBm')}) · ${esc(r.band || '')} ch ${esc(r.channel == null ? '' : r.channel)}<br>` +
+    `Resends ${fmt(r.resends_per_min, '/min')} · link ${fmt(r.link_mbit, 'Mbit/s')}` + (r.phones ? `<br>Phones ${r.phones}` : '');
+  tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, cx + 14) + 'px';
+  tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, cy - h - 12)) + 'px';
+}
+
+window.addEventListener('resize', () => draw());
+load('');
+setInterval(() => { if (!cur.day || cur.day === (cur.days || [])[0]) load(cur.day); }, 60000);
+</script>
+</body>
+</html>

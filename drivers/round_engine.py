@@ -133,6 +133,11 @@ def song_questions_on():
         return False
     if night_over():
         return False
+    if state.setup_blank:
+        return False    # STOP GAME / START NEW GAME: panels dark, music only -- no hidden questions (2026-12-12)
+    from drivers import show_runner
+    if show_runner.spin_owed():
+        return False    # the round's opening wheel spin comes first (2026-12-12)
     return state.round_type == "trivia" or state.show_phase != "live"
 
 
@@ -214,12 +219,17 @@ def begin_round():
         state.round_goal = 0          # no goal: most points after the last question / clip wins
         n = int(spec.get("songs") or 0)
         state.round_song_limit = n if n > 0 else _default_count(rtype)
+        if rtype == "fastest_finger":
+            # 2026-12-12 (operator): fewer than this and the round is over before it gets going
+            state.round_song_limit = max(state.round_song_limit, int(config.FF_MIN_CLIPS))
     state.round_name = str(spec.get("name") or f"Round {state.round_index + 1}")
     if _prog["idx"] != state.round_index or state.round_index == 0 and not state.round_results:
         _prog["idx"], _prog["began"] = state.round_index, time.time()
+        _mark_round_start()
         if state.round_index == 0:
             _prog["done"] = {}
             _prog["show_began"] = _prog["began"]
+            state.show_ended_at = 0.0
     state.round_start_transition = state.transition_count
     state.round_wheel_pending = bool(spec.get("wheel")) and rtype == "trivia"
     _apply_decade(spec)
@@ -262,16 +272,28 @@ def reset_for_show(show):
     begin_round()
 
 
+_round_start = {"idx": -1, "scores": {}}
+
+
+def _mark_round_start():
+    """Every team's round + night points as this round began (RESUME, 2026-12-15: a game round cut
+    mid-game restarts from its beginning with these put back)."""
+    _round_start["idx"] = state.round_index
+    _round_start["scores"] = {pid: [int(p.get("score", 0) or 0), int(state.show_cumulative_scores.get(pid, 0))]
+                              for pid, p in state.quiz_players.items()}
+
+
 def snapshot():
     """Where the night is in its round list, for RESUME LAST SHOW / backup takeover
     (drivers/failover_engine.py). "between" = the round just ended (win celebration or intermission):
     its scores are already folded into the night totals and round_index already points at the next."""
     return {"index": state.round_index, "results": list(state.round_results),
             "last_reason": state.last_round_reason, "songs": songs_in_round(),
-            "between": bool(state.win_sequence_active or state.intermission_active)}
+            "between": bool(state.win_sequence_active or state.intermission_active),
+            "start_scores": (dict(_round_start["scores"]) if _round_start["idx"] == state.round_index else {})}
 
 
-def restore(snap):
+def restore(snap, undo_game_points=False):
     """RESUME LAST SHOW / backup takeover (2026-11-23): pick the round list up at the round that was
     running (from its start; a trivia round keeps its song count), or at the next one if the restart
     came between rounds. Called after the show is loaded and the players restored. A report from
@@ -291,6 +313,16 @@ def restore(snap):
     if between:
         for player in state.quiz_players.values():
             player["score"] = 0     # already in the night totals
+    elif undo_game_points and isinstance(snap.get("start_scores"), dict):
+        # RESUME (2026-12-15, operator): a game round (Fastest Finger, Cliffhanger, Tipsy Simon,
+        # Wait how much?) cut mid-game starts over -- its points so far are taken back.
+        start = snap["start_scores"]
+        for pid, player in state.quiz_players.items():
+            rnd, cum = (start.get(pid) or [0, state.show_cumulative_scores.get(pid, 0)])[:2]
+            player["score"] = int(rnd)
+            state.show_cumulative_scores[pid] = int(cum)
+        print("[ROUND] Resume: the game round starts over -- points back to where they were at its start.")
+    _prog["idx"] = -1           # begin_round() marks the round's start scores afresh
     begin_round()
     songs = 0
     if not between and state.round_type == "trivia":
@@ -628,6 +660,10 @@ def update(now):
             cliffhanger_engine.pregame_tick(now)    # a Cliffhanger round opens on its pregame
         cliffhanger_engine.auto_tick(now)           # AUTO HOST (2026-11-23), when switched on
         return
+    if (state.round_type == "solo_challenge" and state.round_solo_game == "simon"
+            and not solo_challenge.active()):
+        from drivers import simon_round
+        simon_round.maybe_begin(now, _sp.get("began_at", now))    # 2026-12-12: starts on its own
     if solo_challenge.active() or state.round_type == "solo_challenge":
         return      # a challenge holds everything; a solo round waits for the host
     if state.round_type == "wait_how_much":
@@ -740,6 +776,11 @@ def progress(now=None):
     return out
 
 
+def show_over():
+    """The show in hand has ended: its outro or the after-show background music (not an encore)."""
+    return state.show_ended_at > 0 and (state.show_phase == "outro" or bool(state.show_background))
+
+
 def _progress(now):
     from drivers import win_sequence_engine, show_library
     rounds = list(state.rounds or [])
@@ -747,6 +788,16 @@ def _progress(now):
     out = {"ok": True, "phase": phase, "rounds": len(rounds)}
     if state.night_break:               # between two shows of a night: only the night bar means anything
         out["night_break_left_s"] = round(win_sequence_engine.get_intermission_remaining_seconds(now))
+        return out
+    if rounds and show_over():
+        # 2026-12-12: the show is done (outro / after-show music) -- full bars and the time it ended,
+        # not a forecast for a round that already finished.
+        began = _prog["show_began"]
+        out.update({"ended": True, "ended_at": state.show_ended_at, "round": len(rounds), "rounds_left": 0,
+                    "type": "", "type_label": "", "name": "", "in_break": False, "category": "",
+                    "round_left_s": 0, "show_left_s": 0, "finish_at": state.show_ended_at,
+                    "part_elapsed_s": 1, "marks_s": [], "basis": "",
+                    "show_elapsed_s": round(max(1.0, state.show_ended_at - began)) if began else 1})
         return out
     if not rounds or phase not in ("intro", "live"):
         return out

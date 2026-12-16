@@ -2,6 +2,10 @@
 
 Things only Mark can do (content, hardware, decisions). Claude adds items here when they come up.
 
+## Scheduled
+
+- [x] **Permanent Cloudflare tunnel** — done 2026-12-11: the rig serves at https://play.triviacade.net (domain triviacade.net bought at Cloudflare). triviacade.com/play forwards there. Falls back to a temporary address on its own if the permanent one fails.
+
 ## Content
 
 - [ ] **Replace the medley sweepers with less aggressive, less cartoony sound effects** (added 2026-10-06).

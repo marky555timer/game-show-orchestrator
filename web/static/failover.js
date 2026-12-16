@@ -10,6 +10,7 @@
   // RESUME LAST SHOW (2026-11-12) is offered on the Setup page only.
   const onSetup = location.pathname === '/setup';
   let resumeArmedUntil = 0;
+  let resumeArmed = '';
   let resumeBusy = false;
   let resumeNote = '';
 
@@ -87,34 +88,39 @@
         ${d.taking || busy ? 'disabled' : ''}>${d.taking || busy ? 'TAKING CONTROL...' : armed ? 'TAP AGAIN TO TAKE OVER' : 'TAKE CONTROL'}</button>`;
       html += `<div style="font-size:.78rem;color:#888;margin-top:4px">Runs the show on this Pi (${esc(d.me.name)}) from the next song, with the same players and scores. The other Pi stops.</div>`;
     }
-    const ls = onSetup ? d.last_show : null;
-    if (ls) {
-      const armed = Date.now() < resumeArmedUntil;
+    // 2026-12-15: two saves -- the last show and the one before it -- each picks up where it was.
+    const saves = onSetup ? [['last', d.last_show, 'RESUME LAST SHOW'], ['prev', d.prev_show, 'RESUME PREVIOUS SHOW']] : [];
+    for (const [which, ls, label] of saves) {
+      if (!ls) continue;
+      const armed = resumeArmed === which && Date.now() < resumeArmedUntil;
       const when = ls.age < 5400 ? ago(ls.age) : ls.age < 172800 ? Math.round(ls.age / 3600) + ' hours ago' : Math.round(ls.age / 86400) + ' days ago';
       html += '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #333;font-size:.9rem;line-height:1.45">';
-      html += `Last show: <b>${esc(ls.show)}</b>, stopped ${when}<br>`;
+      html += `${which === 'prev' ? 'Previous' : 'Last'} show: <b>${esc(ls.show)}</b>${ls.night ? ' (' + esc(ls.night) + ' of the night)' : ''}, saved ${when}<br>`;
       if (ls.phase === 'live' && ls.title) {
         const num = ls.song_count ? `song ${ls.song_number || '?'} of ${ls.song_count}, ` : '';
         html += `It was on ${num}<b>${esc(ls.title)}</b>${ls.artist ? ' &ndash; ' + esc(ls.artist) : ''}<br>`;
-        html += ls.next_title ? `Resumes on: ${esc(ls.next_title)}${ls.next_artist ? ' &ndash; ' + esc(ls.next_artist) : ''}<br>`
-                              : (ls.mode === 'play' ? 'That was its last song: resuming goes to the outro<br>' : 'Resumes on a song picked live<br>');
       } else {
         html += `It was ${esc(PHASES[ls.phase] || ls.phase)}<br>`;
       }
+      html += `Resumes at: <b>${esc(ls.resumes || 'the next song')}</b><br>`;
       html += `${ls.players} player${ls.players === 1 ? '' : 's'}, round ${ls.round}${ls.leader ? ', leading: ' + esc(ls.leader) : ''}`;
       html += '</div>';
-      html += `<button class="btn big" id="failover-resume-btn" style="margin-top:8px;width:100%;font-weight:700;${armed
+      html += `<button class="btn big" id="failover-resume-${which}" style="margin-top:8px;width:100%;font-weight:700;${armed
         ? 'background:#1f9d4d;border-color:#1f9d4d;color:#fff' : 'background:#0f3a1c;border-color:#1f9d4d;color:#b6ffcc'}"
-        ${resumeBusy ? 'disabled' : ''}>${resumeBusy ? 'RESUMING...' : armed ? 'TAP AGAIN TO RESUME' : 'RESUME LAST SHOW'}</button>`;
-      html += '<div style="font-size:.78rem;color:#888;margin-top:4px">Carries on from the next song with the same players, scores and questions already asked.</div>';
+        ${resumeBusy ? 'disabled' : ''}>${resumeBusy ? 'RESUMING...' : armed ? 'TAP AGAIN TO RESUME' : label}</button>`;
+    }
+    if (saves.some(([, ls]) => ls)) {
+      html += '<div style="font-size:.78rem;color:#888;margin-top:4px">Same players, scores, night and questions already asked. A song comes back where it was; a game round starts over with its points undone.</div>';
     }
     if (resumeNote) html += `<div style="margin-top:8px;font-size:.85rem;color:#ff9a9a">${esc(resumeNote)}</div>`;
     if (d.message) html += `<div style="margin-top:8px;font-size:.85rem;color:#ffd27a">${esc(d.message)}</div>`;
     box.innerHTML = html;
     const btn = document.getElementById('failover-take-btn');
     if (btn) btn.onclick = take;
-    const rbtn = document.getElementById('failover-resume-btn');
-    if (rbtn) rbtn.onclick = resumeLast;
+    for (const which of ['last', 'prev']) {
+      const rbtn = document.getElementById('failover-resume-' + which);
+      if (rbtn) rbtn.onclick = () => resumeLast(which);
+    }
   }
 
   async function take() {
@@ -133,8 +139,9 @@
     setTimeout(() => { busy = false; refresh(); }, 2500);
   }
 
-  async function resumeLast() {
-    if (Date.now() >= resumeArmedUntil) {
+  async function resumeLast(which) {
+    if (resumeArmed !== which || Date.now() >= resumeArmedUntil) {
+      resumeArmed = which;
       resumeArmedUntil = Date.now() + 4000;
       refresh();
       setTimeout(refresh, 4100);
@@ -145,12 +152,26 @@
     resumeNote = '';
     refresh();
     try {
-      const r = await fetch('/api/failover/resume-last', {method: 'POST'});
+      const r = await fetch('/api/failover/resume-last?which=' + which, {method: 'POST'});
       const d = await r.json();
       if (!d.ok) resumeNote = d.message || 'Could not resume.';
+      else goRemoteWhenRunning();
     } catch (e) { resumeNote = 'Could not reach the show machine.'; }
     setTimeout(() => { resumeBusy = false; refresh(); }, 2500);
     setTimeout(() => { resumeNote = ''; }, 15000);
+  }
+
+  // 2026-12-11: after RESUME LAST SHOW go to the remote page as soon as the show is running
+  // (the resume is queued, so wait for the phase to leave setup -- up to ~20s).
+  async function goRemoteWhenRunning() {
+    for (let i = 0; i < 40; i++) {
+      await new Promise((ok) => setTimeout(ok, 500));
+      try {
+        const st = await (await fetch('/api/show/status', {cache: 'no-store'})).json();
+        if (st && st.show_phase === 'countdown') { window.location = '/countdown'; return; }
+        if (st && st.show_phase && st.show_phase !== 'setup') { window.location = '/'; return; }
+      } catch (e) {}
+    }
   }
 
   refresh();

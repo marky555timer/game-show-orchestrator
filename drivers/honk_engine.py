@@ -110,6 +110,11 @@ def honk(reason="", super_blast=False):
     global _running
     if not config.HONK_ENABLED:
         return False, "honk is turned off (config.HONK_ENABLED)"
+    if super_blast and not config.HONK_SUPER_ENABLED:
+        # 2026-12-15 (operator): the super blast's long run hangs the TV's HDMI extender boxes --
+        # a lost Simon gets an ordinary honk instead.
+        print("[HONK] Super blast is off (config.HONK_SUPER_ENABLED) -- an ordinary honk instead.")
+        super_blast = False
     if state.blackout_active or state.show_paused or not state.sfx_enabled:
         return False, "muted"
     if not relay_engine.available():

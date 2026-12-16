@@ -4,6 +4,7 @@ import math
 import array
 import random
 import threading
+import time
 import pygame
 
 import config
@@ -319,7 +320,7 @@ def play_random_game_music(path=None, loop=False):
 
     `loop=True` is the one exception (2026-11-20, operator request): Cliffhanger's climb
     music loops so it covers a climb longer than the 15 s clip; the climb's end fades it out."""
-    global _game_music_active, _game_music_kill_timer
+    global _game_music_active, _game_music_kill_timer, _game_music_duck, _duck_ramp_token
     with _game_music_lock:
         if _game_music_active:
             print("[AUDIO] Price Game music already active -- ignoring duplicate start request.")
@@ -360,6 +361,8 @@ def play_random_game_music(path=None, loop=False):
             # drivers/price_game_engine.py::update() while the bed is up)
             # so a volume nudge mid-round is felt immediately, same as every
             # other channel in the show.
+            _game_music_duck = 1.0         # a host duck never carries into the next bed
+            _duck_ramp_token += 1
             pygame.mixer.music.set_volume(state.music_volume / 100.0)
             pygame.mixer.music.play(loops=-1 if loop else 0)
             _game_music_active = True
@@ -378,9 +381,43 @@ def sync_game_music_volume():
     if not _game_music_active:
         return
     try:
-        pygame.mixer.music.set_volume(state.music_volume / 100.0)
+        pygame.mixer.music.set_volume(state.music_volume / 100.0 * _game_music_duck)
     except Exception:
         pass
+
+
+# Host duck (2026-12-07): the Show Remote's LOWER VOLUME button under SPIN THE WHEEL in the practice
+# round drops the practice song to ~40% while the host talks. Cleared by the next play / fade-out.
+_game_music_duck = 1.0
+_duck_ramp_token = 0
+
+
+def set_game_music_duck(factor, ramp_ms=600):
+    """Ramps the game-music bed to `factor` x the show volume (1.0 = normal)."""
+    global _game_music_duck, _duck_ramp_token
+    factor = max(0.0, min(1.0, float(factor)))
+    start = _game_music_duck
+    _game_music_duck = factor
+    _duck_ramp_token += 1
+    token = _duck_ramp_token
+
+    def _ramp():
+        steps = max(1, int(ramp_ms / 30))
+        for i in range(1, steps + 1):
+            if token != _duck_ramp_token or not _game_music_active:
+                return
+            f = start + (factor - start) * i / steps
+            try:
+                pygame.mixer.music.set_volume(state.music_volume / 100.0 * f)
+            except Exception:
+                return
+            time.sleep(ramp_ms / 1000.0 / steps)
+
+    threading.Thread(target=_ramp, daemon=True).start()
+
+
+def game_music_ducked():
+    return _game_music_active and _game_music_duck < 1.0
 
 
 def is_game_music_playing():
@@ -402,11 +439,12 @@ def fade_out_game_music(fade_ms=1000):
     bookkeeping alone), guaranteeing the playback thread/stream is fully
     stopped and can't be left in a state where a stray re-trigger revives
     it into another duck/tween cycle."""
-    global _game_music_active, _game_music_kill_timer
+    global _game_music_active, _game_music_kill_timer, _duck_ramp_token
     with _game_music_lock:
         if not _game_music_active:
             return  # already faded/stopped -- nothing to unhook
         _game_music_active = False
+        _duck_ramp_token += 1      # a duck ramp mid-flight must not fight the fade
 
         try:
             pygame.mixer.music.fadeout(fade_ms)
@@ -525,6 +563,45 @@ _AUX_SFX = {
 _AUX_SFX = {k: v for k, v in _AUX_SFX.items() if os.path.exists(v)}
 
 
+# Sounds that keep following the master volume (2026-12-16, operator: "the volume will not follow the
+# global volume"): play_processed_sound() set a sound's level ONCE, at its start -- a jingle, game bed,
+# theme or loop already playing kept the old level when the volume was changed (or when Cliffhanger set
+# it). Longer sounds are remembered here; follow_master_volume() (every frame) rescales each still-playing
+# one by new/old master, so a caller's own fade on that channel is kept, only the master part changes.
+_FOLLOW_MIN_SECONDS = 1.5
+_follow = []                 # [channel, sound] pairs
+_follow_master = [None]      # the master level (0-1) they were last scaled to
+
+
+def _follow_add(channel, sound):
+    _follow[:] = [e for e in _follow if e[0] is not channel and e[0].get_busy() and e[0].get_sound() is e[1]]
+    _follow.append([channel, sound])
+    if _follow_master[0] is None:
+        _follow_master[0] = state.music_volume / 100.0
+
+
+def follow_master_volume():
+    """Per frame (drivers/midi_driver.py::update_fader_tween): a master-volume change reaches every
+    longer sound play_processed_sound() started that is still playing."""
+    m = max(0.0, min(1.0, state.music_volume / 100.0))
+    old = _follow_master[0]
+    if old is None or abs(m - old) < 1e-4:
+        _follow_master[0] = m
+        return
+    _follow_master[0] = m
+    keep = []
+    for ch, snd in _follow:
+        try:
+            if not ch.get_busy() or ch.get_sound() is not snd:
+                continue
+            cur = ch.get_volume()
+            ch.set_volume(max(0.0, min(1.0, cur * m / old)) if old > 0 else m)
+            keep.append([ch, snd])
+        except Exception:
+            pass
+    _follow[:] = keep
+
+
 def play_processed_sound(sound_asset, volume=1.0, loops=0):
     """Plays audio asset through the active reverb DSP filter if enabled, at
     `volume` (0.0-1.0, a call site's own RELATIVE level -- e.g. Space
@@ -549,6 +626,8 @@ def play_processed_sound(sound_asset, volume=1.0, loops=0):
 
     Wrapped in try/except so a mixer failure (e.g. exhausted channels) can
     never break game-state logic."""
+    if state.blackout_active or state.show_paused:
+        return None     # 2026-12-13: nothing new starts in a blackout / pause (paused sounds resume on release)
     try:
         aux_path = _AUX_SFX.get(id(sound_asset))
         if aux_path and loops == 0:
@@ -570,6 +649,8 @@ def play_processed_sound(sound_asset, volume=1.0, loops=0):
         channel = target.play(loops=loops)
         if channel is not None:
             channel.set_volume(final_volume)
+            if loops or target.get_length() > _FOLLOW_MIN_SECONDS:
+                _follow_add(channel, target)
         return channel
     except Exception as e:
         print(f"[AUDIO ERROR] Failed to play sound: {e}")

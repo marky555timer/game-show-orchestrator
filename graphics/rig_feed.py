@@ -12,6 +12,7 @@ process, so the show loop never waits for the TV.
 graphics/matrix_canvas.py::render_led_grid() calls send() once per frame.
 """
 import atexit
+import json
 import os
 import socket
 import subprocess
@@ -35,10 +36,22 @@ _spawned_at = -1e9
 _last_send = 0.0
 
 
+# 2026-12-11: the TV was switched on mid-show and the board window opened within a few seconds
+# of the HDMI port reporting "connected" -- while the compositor/kanshi were still bringing
+# the screen up (and switching it to 1080p). That window drew a frame or two and then
+# froze for good; a window opened a minute later was fine. So wait for the screen to settle.
+_SETTLE_S = 8.0
+_want_since = 0.0
+
+
 def _ensure_viewer(mono):
     """Starts the TV window process, and again if it ever dies (at most every 10 s)."""
-    global _proc, _spawned_at
+    global _proc, _spawned_at, _want_since
     if _proc is not None and _proc.poll() is None:
+        return
+    if not _want_since:
+        _want_since = mono
+    if mono - _want_since < _SETTLE_S:
         return
     if _proc is not None and config.DEMO_MODE:
         # Demo (2026-12-02): the board was closed (Esc) -- that ends the demo, app and all
@@ -71,6 +84,26 @@ def _stop_viewer():
 
 
 atexit.register(_stop_viewer)
+
+
+def stop_viewer():
+    """The real rig's TV view (graphics/tv_view.py) was switched off or its screen unplugged: close the
+    board window -- also one left over from before an in-place app restart (not our child then)."""
+    global _proc, _spawned_at, _want_since
+    _want_since = 0.0          # a screen plugged back in settles again before the window opens
+    if config.PRACTICE_RIG:
+        return
+    running = _proc is not None and _proc.poll() is None
+    _stop_viewer()
+    _proc = None
+    _spawned_at = -1e9
+    if sys.platform.startswith("linux"):
+        try:
+            subprocess.run(["pkill", "-f", "[g]raphics.rig_view"], timeout=3)
+        except Exception:
+            pass
+    if running:
+        print("[RIG VIEW] TV board window closed.")
 
 
 def _question_up():
@@ -112,6 +145,20 @@ def _edge_mode(now):
     return ""
 
 
+def _tv_video():
+    """Which full-screen clip the TV should play over the board, and where (graphics/tv_video.py).
+    2026-12-14: the Simon intro title card, in step with simon.wav."""
+    try:
+        if state.mode == state.MODE_SIMON and state.simon_phase == "intro":
+            from drivers import simon_intro_show
+            if simon_intro_show.available():
+                return {"clip": "simon_intro", "el": round(time.time() - state.simon_intro_started_at, 3),
+                        "paused": bool(state.blackout_active or state.show_paused)}
+    except Exception:
+        pass
+    return None
+
+
 def send(matrix_surface):
     global _last_send
     mono = time.monotonic()
@@ -125,7 +172,40 @@ def send(matrix_surface):
     try:
         from drivers import cliffhanger_engine
         _sock.sendto(rig_view.pack(lit, wled_engine._pixels, dict(accent_engine.view_state(), question=_question_up(), edge=_edge_mode(time.time()),
-                                                                   cliff=cliffhanger_engine.view()),
+                                                                   cliff=cliffhanger_engine.view(),
+                                                                   intro=state.show_phase == "intro" and state.show_intro_waiting,
+                                                                   tvvid=_tv_video()),
                                    simon_hardware.led_states()), _addr)
     except OSError:
         pass   # window not up yet / buffer full: the next frame replaces this one
+
+
+def screen_status():
+    """Setup page / remote "TV picture" line (2026-12-12): is a screen plugged in, is the board
+    window open, and did its self-check (graphics/rig_view.py) see its picture on the screen."""
+    from graphics import matrix_canvas
+    st = {"connected": bool(matrix_canvas._preview_on), "window": False, "ok": None,
+          "settling": False, "size": None}
+    try:
+        with open(rig_view.STATUS_PATH) as f:
+            d = json.load(f)
+        os.kill(int(d["pid"]), 0)                      # that window is still running
+        st.update(window=True, ok=d.get("ok"), size=d.get("size"))
+    except Exception:
+        pass
+    if st["connected"] and not st["window"] and _want_since:
+        st["settling"] = True                          # screen just appeared: opening shortly
+    return st
+
+
+def restart_viewer():
+    """RESTART TV PICTURE: what pulling and replugging the HDMI cable did -- close the board window;
+    it reopens on its own a few seconds later (after the settle wait)."""
+    global _want_since
+    stop_viewer()
+    try:
+        os.remove(rig_view.STATUS_PATH)
+    except OSError:
+        pass
+    _want_since = time.monotonic()
+    print("[RIG VIEW] TV picture restarted (Setup page / remote).")

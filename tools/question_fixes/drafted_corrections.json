@@ -1,0 +1,18 @@
+{
+ "b94487ed66d9": {"correction": "False: he returned to music in 2000.", "correction_short": "Back 2000"},
+ "6ee853c89ba0": {"correction": "False: their Grammy was Best New Artist (later revoked).", "correction_short": "New Artist"},
+ "2a02a480f2fc": {"correction": "False: Taupin was 19 when he wrote it in 1969.", "correction_short": "Age 19"},
+ "6b5a18c6acd5": {"correction": "False: 'Another One Bites the Dust' was also a US #1.", "correction_short": "Two #1s"},
+ "ba1daec4dd89": {"correction": "False: it samples 'The Edge' by David McCallum and David Axelrod.", "correction_short": "The Edge"},
+ "0aa0c8904039": {"correction": "False: it's about kids going to a rock show, not one club.", "correction_short": "Rock show"},
+ "151b958383a3": {"correction": "False: they split in 1968; the drug bust was in 1966.", "correction_short": "Split 1968"},
+ "8a9b402edfcb": {"correction": "False: it won Best Hard Rock Performance.", "correction_short": "Hard Rock"},
+ "b2a6342a8d15": {"correction": "False: it was inspired by gangs in Gary, Indiana.", "correction_short": "Gary, Indiana", "_note": "Shaky: only Jermaine's suggestion; the video used real LA gangs. Consider Remove."},
+ "48650235aaa9": {"correction": "False: his first solo single was 'Like I Love You' (2002).", "correction_short": "Like I Love You", "_note": "correction_short is 3 words; trim if the panels need 2."},
+ "1cc8eca3d2a7": {"correction": "False: they started out as the Four Aims.", "correction_short": "Four Aims"},
+ "f9d2ce7cef74": {"correction": "False: he was only a police trainee and quit in 1968.", "correction_short": "Trainee only", "_note": "Shaky: 'former NYPD cop' is the common story, and he was a trainee. Consider Remove."},
+ "4dfc4345fdb5": {"correction": "False: the band won Best New Artist, not Song of the Year.", "correction_short": "New Artist"},
+ "565020bb0509": {"correction": "False: he danced and slid on a moving floor, no skates.", "correction_short": "No skates"},
+ "62025be52303": {"correction": "False: it samples James Brown's grunt, not a horn line.", "correction_short": "A grunt"},
+ "36401efe3b48": {"correction": "False: Sherrie Swafford was his girlfriend then.", "correction_short": "Girlfriend"}
+}

@@ -340,6 +340,9 @@ def _clean_rounds(rounds):
                     "goal": _int("goal", 100, 20000), "songs": _int("songs", 1, 200),
                     "wheel": bool(r.get("wheel")),
                     "decade": r.get("decade") if r.get("decade") in DECADES else ""})
+        if r.get("break_song"):
+            # 2026-12-12: the intermission after this round ends on this song, played in full
+            out[-1]["break_song"] = os.path.basename(str(r["break_song"]))
     return out
 
 

@@ -73,11 +73,36 @@ def _siren(k):
     _sirened.add(key)
     print(f"[STROBE] Countdown pulse {k + 1}/{config.STROBE_COUNTDOWN_FLASHES} + siren")
     from drivers import sfx_engine
-    sfx_engine.play_replacing(config.STROBE_COUNTDOWN_SOUND)
+    if not sfx_engine.play_replacing(config.STROBE_COUNTDOWN_SOUND):
+        _siren_on_main()
+
+
+_siren_sound = None
+
+
+def _siren_on_main():
+    """USB card offline: the siren plays on the main speakers (master volume applies)."""
+    global _siren_sound
+    try:
+        import pygame
+        from audio import audio_engine
+        if _siren_sound is None:
+            _siren_sound = pygame.mixer.Sound(config.STROBE_COUNTDOWN_SOUND)
+        audio_engine.play_processed_sound(_siren_sound)
+    except Exception as e:
+        print(f"[STROBE] siren on main speakers failed: {e}")
 
 
 def _net_wants(now):
-    return (net_health_engine.show_on_panels()
+    # 2026-12-14 (operator): the strobe no longer flashes for network trouble at all -- the panels
+    # already show the warning. config.STROBE_NET_ALARM = True brings it back.
+    if not getattr(config, "STROBE_NET_ALARM", False):
+        return False
+    # Live show only (2026-12-07): on Setup, BLACK and the intro (host talking, "go to the music") a
+    # flashing strobe read as a question timer going off for no reason.
+    # Not in a Fastest Finger round (2026-12-14, operator): its every-20 s flash read as a game clock.
+    return (state.show_phase == "live" and state.round_type != "fastest_finger"
+            and net_health_engine.show_on_panels()
             and now % config.STROBE_NET_EVERY_SECONDS < config.STROBE_NET_ON_SECONDS)
 
 
@@ -94,7 +119,8 @@ def _step(now):
     global _on, _changed_at, _last_send
     want = _wanted(now)
     held = now - _changed_at
-    pulse = None if state.lights_out else _countdown_pulse()
+    # 2026-12-12: no countdown pulses / siren while the panels are blank for setup (nothing is on screen)
+    pulse = None if (state.lights_out or state.setup_blank) else _countdown_pulse()
     if pulse is not None:
         want = True                       # countdown pulses ignore the minimum blocks
         _siren(pulse)

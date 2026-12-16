@@ -112,6 +112,10 @@ def _update_intermission(now):
         if not state.intermission_paused and now >= state.intermission_ends_at:
             show_engine.next_night_show()
         return
+    if _story["path"] and not state.intermission_paused:
+        _story_tick(now)
+        _watchdog_auto_next(now)
+        return
     if state.intermission_paused:
         # The dead-air watchdog stays live even while the countdown itself
         # is frozen -- pausing is about giving the crowd more time, not
@@ -242,7 +246,89 @@ def _song_is_playing():
     return bool(state.now_playing_path) and state.active_deck in (1, 2)
 
 
+# A story song for the break (2026-12-12, operator): a round may name `break_song` (a library file,
+# e.g. Pink Floyd "On the Run") -- it is the LAST song of the intermission after that round, plays all
+# the way through (no cue-out, no fit, no overrun cap), the countdown reaches 0:00 as it ends, and the
+# next round starts right then (GET READY). The song before it is faded early if it would make the
+# break run long.
+_story = {"path": None, "t0": 0.0, "len": 0.0, "playing": False}
+
+
+def _story_begin(now):
+    _story.update(path=None, t0=now, len=0.0, playing=False)
+    try:
+        from drivers import round_engine, show_runner
+        f = round_engine._spec_for(state.round_index - 1).get("break_song")
+        if not f or state.show_phase != "live":
+            return
+        t = show_runner._library_by_file().get(f)
+        if not t:
+            print(f"[WIN SEQUENCE] Break song {f!r} isn't in the library -- an ordinary intermission.")
+            return
+        _story["path"] = t["path"]
+        _story["len"] = float(t.get("duration") or 0.0) or _file_seconds(t["path"])
+        deck_orchestrator.set_cued_track(t["path"])
+        print(f"[WIN SEQUENCE] Intermission ends on {t['artist']} - {t['title']} ({_story['len']:.0f}s), played in full.")
+    except Exception as exc:
+        print(f"[WIN SEQUENCE] Break song setup failed: {exc}")
+        _story["path"] = None
+
+
+def _file_seconds(path):
+    """The file's length from the cue-out cache (no decoding on the main thread)."""
+    try:
+        import json
+        import os
+        with open(config.resource_path(config.TRACK_CUES_FILE), encoding="utf-8") as fh:
+            return float((json.load(fh).get(os.path.basename(path)) or {}).get("duration") or 214.0)
+    except Exception:
+        return 214.0
+
+
+def _story_tick(now):
+    p = _story["path"]
+    if state.now_playing_path == p and state.now_playing_started_at:
+        L = float(state.now_playing_duration or _story["len"] or 214.0)
+        start = state.now_playing_started_at
+        if not _story["playing"]:
+            _story["playing"] = True
+            print("[WIN SEQUENCE] Break song started -- the countdown now ends with it.")
+        state.intermission_ends_at = start + L - 0.5
+        # never faded early: Auto-DJ moves on only at the very end of the file
+        state.auto_dj_track_duration = (start + L - state.auto_dj_track_started_at) + config.AUTODJ_PRE_SWITCH_SECONDS
+        if now >= state.intermission_ends_at:
+            _story["path"] = None
+            _end_intermission("break song over -- straight into the next round")
+        return
+    if _story["playing"]:
+        # it was playing and isn't any more (skipped by hand): an ordinary end
+        _story["path"] = None
+        _end_intermission("break song skipped")
+        return
+    # still to come: keep it first in line, and make the countdown honest
+    cued = deck_orchestrator.get_cued_track()
+    if not cued or cued.get("path") != p:
+        deck_orchestrator.set_cued_track(p)
+    L = _story["len"] or 214.0
+    if state.auto_dj_track_key and not deck_orchestrator.has_pending_move():
+        target = _story["t0"] + state.intermission_minutes * 60.0 - L
+        floor_at = state.auto_dj_track_started_at + config.INTERMISSION_FIT_MIN_PLAY_SECONDS
+        at = max(target, floor_at, now + 1.0)
+        if _song_end() > at + 1.0:
+            state.auto_dj_track_duration = (at - state.auto_dj_track_started_at) + config.AUTODJ_PRE_SWITCH_SECONDS
+            print(f"[WIN SEQUENCE] Fading this song early so the break song fits the break.")
+        state.intermission_ends_at = max(now, _song_end()) + L
+    elif not state.now_playing_path:
+        state.intermission_ends_at = now + L
+
+
+def story_running():
+    """The break song is playing (graphics/matrix_canvas.py: its countdown and the Oz vignettes)."""
+    return bool(_story["path"]) and _story["playing"]
+
+
 def _end_intermission(why):
+    _story["path"] = None
     state.intermission_active = False
     state.intermission_finishing = False
     state.intermission_ends_at = 0.0
@@ -250,6 +336,18 @@ def _end_intermission(why):
     from drivers import round_engine
     round_engine.begin_round()
     print(f"[WIN SEQUENCE] Intermission over ({why}) -- next game can begin.")
+    from drivers import show_runner
+    if show_runner.spin_owed() and not state.show_spin_active:
+        # 2026-12-12: the next round opens with a wheel spin -- run it now. Waiting for the intermission's
+        # leftover song to end let that song's "Who is this?" + questions (and their clock) start first.
+        from drivers import deck_orchestrator
+        if deck_orchestrator.has_pending_move():
+            # the auto DJ is already crossfading into the next song: spin the moment that lands
+            print("[WIN SEQUENCE] Next round opens with a wheel spin -- right after the song change in flight.")
+            deck_orchestrator.next_after_move("round-opening wheel spin")
+        else:
+            print("[WIN SEQUENCE] Next round opens with a wheel spin -- spinning now.")
+            deck_orchestrator.trigger_track_move("next")
 
 
 def get_intermission_remaining_seconds(now):
@@ -363,3 +461,4 @@ def _start_intermission(now):
     state.intermission_ends_at = now + state.intermission_minutes * 60.0
     print(f"[WIN SEQUENCE] Intermission started -- {state.intermission_minutes} minute(s), "
           f"all scores reset.")
+    _story_begin(now)

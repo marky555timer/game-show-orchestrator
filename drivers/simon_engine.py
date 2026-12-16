@@ -12,6 +12,7 @@ from drivers import relay_engine
 from drivers import honk_engine
 from drivers import strobe_engine
 from drivers import sfx_engine
+from drivers import simon_intro_show
 from audio.audio_engine import (
     simon_sounds, simon_intro_sound, play_processed_sound, raw_buzzer, pick_random_applause,
 )
@@ -54,6 +55,8 @@ _held_on_aux = False
 _intro_on_aux = False
 _last_update_at = None
 _intro_channel = None  # Channel simon_intro_sound is playing on, or None
+_intro_last_el = -1.0  # choreographed intro: how far the light hits have been fired
+_intro_hit_n = 0
 _prev_hw_buttons = {}
 _held_channel = None  # Channel a physically-held button's sustained tone is playing on, or None
 _held_color = None    # which color is currently held/sustaining, or None
@@ -64,7 +67,30 @@ def _aux_play(path, fallback_sound, loop=False, then=()):
     to fall back to the main mixer (else None)."""
     if sfx_engine.play_replacing(path, loop=loop, then=then):
         return None
-    return play_processed_sound(fallback_sound, volume=config.SIMON_SOUND_VOLUME, loops=-1 if loop else 0)
+    ch = play_processed_sound(fallback_sound, volume=_volume(), loops=-1 if loop else 0)
+    if then and not loop:
+        # 2026-12-12: the USB card is offline, so the chained sounds (the wrong-answer buzzer after
+        # the correct tone) play on the main speakers once the first one ends.
+        import threading
+        from audio.audio_engine import load_sound
+        delay = 0.0
+        try:
+            delay = fallback_sound.get_length()
+        except Exception:
+            pass
+        for path in then:
+            def _go(p=path):
+                try:
+                    play_processed_sound(load_sound(p), volume=_volume())
+                except Exception as e:
+                    print(f"[SIMON] Chained sound failed: {e}")
+            threading.Timer(delay, _go).start()
+    return ch
+
+
+def _volume():
+    """Simon's beeps: full in a Tipsy Simon round (the music is ducked under them, 2026-12-12)."""
+    return config.SIMON_ROUND_SOUND_VOLUME if state.simon_source == "round" else config.SIMON_SOUND_VOLUME
 
 
 _grid_cache = {"mtime": None, "data": {}}
@@ -267,8 +293,10 @@ def enter_simon_hardware():
     panels 3-6 (marquee color, matrix accent, and the physical LEDs
     together) while audio/gameMusic/simon.wav plays -- then falls into
     _begin_game() the instant that finishes (see _update_intro())."""
-    global _last_update_at, _intro_channel, _intro_on_aux, _downbeat_at
+    global _last_update_at, _intro_channel, _intro_on_aux, _downbeat_at, _intro_last_el, _intro_hit_n
     now = time.time()
+    _intro_last_el = -1.0
+    _intro_hit_n = 0
     _downbeat_at = None
     state.mode = state.MODE_SIMON
     state.simon_source = "hardware"
@@ -285,6 +313,50 @@ def enter_simon_hardware():
     _intro_on_aux = _intro_channel is None
     _start_intro_step(now)
     print("GAME MODE TRANSITION: Simon initialized via hardware button press")
+
+
+def enter_simon_round():
+    """Tipsy Simon ROUND (2026-12-12, drivers/simon_round.py): the "It's Simon!" jingle and rotation
+    (same as the hardware entry), but then the "1 UP / GO!" screen waits for the green button
+    instead of the short GET READY pause, there is no round cap, and the game ends on the "final"
+    score screen (simon_round.py scores it and hands over to the intermission)."""
+    enter_simon_hardware()
+    state.simon_source = "round"
+
+
+def round_points(rounds_cleared):
+    """2026-12-13 (operator): 100 x the rounds cleared, flat (the double-past-10 bonus is gone)."""
+    return config.SIMON_ROUND_POINTS * max(0, int(rounds_cleared))
+
+
+def round_new_player(now):
+    """Tipsy Simon round, NEW PLAYER? -> YES (drivers/simon_round.py): back to the GO! screen for the
+    next player -- no jingle; green starts their game."""
+    global _downbeat_at
+    _downbeat_at = None
+    state.simon_sequence = []
+    state.simon_round = 1
+    state.simon_active_pad = None
+    state.simon_active_pad_held = False
+    _stop_held_sound()
+    state.simon_phase = "go"
+    state.simon_go_started_at = now
+
+
+def _round_game_over(now, why):
+    """A Tipsy Simon round's game is over (miss / timeout): the final score screen."""
+    rounds_cleared = max(0, state.simon_round - 1)
+    state.simon_sequence = state.simon_sequence or [0]
+    state.simon_active_pad = None
+    state.simon_active_pad_held = False
+    _stop_held_sound()
+    state.simon_phase = "final"
+    state.simon_final_started_at = now
+    state.simon_final_rounds = rounds_cleared
+    state.simon_final_points = round_points(rounds_cleared)
+    print(f"[SIMON] Round game over ({why}): {rounds_cleared} round(s) = {state.simon_final_points} points.")
+    from drivers import simon_round
+    simon_round.on_game_over(rounds_cleared, state.simon_final_points)
 
 
 def exit_simon():
@@ -313,6 +385,14 @@ def press(pad, hold=False):
     Both are live whenever state.mode == MODE_SIMON, regardless of which
     one started the game. No-op outside the "input" phase (playback still
     running, or a miss is being displayed)."""
+    if state.simon_phase == "go":
+        # Tipsy Simon round: "1 UP / GO!" -- green starts the game.
+        if pad == 0:
+            # 2026-12-13 (operator): no green tone on GO -- it sounded like the first note of round 1's pattern
+            simon_hardware.pulse_led("green", duration=config.SIMON_FLASH_ON_SECONDS)
+            print("[SIMON] GO! pressed -- round 1.")
+            _begin_game(time.time())
+        return
     if state.simon_phase != "input":
         return
     now = time.time()
@@ -332,7 +412,7 @@ def press(pad, hold=False):
         state.simon_active_pad_held = False  # _update_fail owns simon_active_pad exclusively from here
         # Plays the CORRECT pad's sound (not the pressed one) -- the
         # repeating flash in _update_fail is visual-only after this.
-        if state.simon_source == "hardware":
+        if state.simon_source in ("hardware", "round"):
             # Correct tone once, then straight into the wrong-answer buzzer
             # (one aux-card sequence -- no held loop to be cut by release()).
             _aux_play(_PAD_WAVS[expected], simon_sounds[expected], then=(_BUZZER_WAV,))
@@ -341,7 +421,7 @@ def press(pad, hold=False):
         else:
             _aux_play(_PAD_WAVS[expected], simon_sounds[expected])
         print(f"[SIMON] Miss on step {state.simon_input_index} -- round {state.simon_round} over")
-        if state.simon_source == "hardware":
+        if state.simon_source in ("hardware", "round"):
             # The hardware path is the one that actually ENDS the game
             # (joystick misses just auto-restart into a fresh round 1) --
             # 2026-09-17 operator feedback: it felt "lonely" sitting through
@@ -350,7 +430,7 @@ def press(pad, hold=False):
             # very end. Chains the same wrong-answer buzzer the trivia
             # rounds use straight into a round of applause, and brings the
             # DJ deck back up right now instead of waiting.
-            play_processed_sound(pick_random_applause(), volume=config.SIMON_SOUND_VOLUME)
+            play_processed_sound(pick_random_applause(), volume=_volume())
             _restore_music()
             honk_engine.simon_lost()   # duck-call SUPER BLAST
             strobe_engine.flash(config.STROBE_SIMON_LOST_SECONDS, "(lost Simon)")
@@ -375,6 +455,10 @@ def press(pad, hold=False):
         # -- see release() below) THEN starts the break.
         state.simon_playback_step_started_at = now
         print(f"[SIMON] Round cleared -- {config.SIMON_ROUND_BREAK_SECONDS}s break, then round {state.simon_round}")
+        if state.simon_source == "round":
+            from drivers import simon_round
+            simon_round.on_round_cleared(state.simon_round - 1)
+            return      # a Tipsy Simon round has no cap: play on
         from drivers import solo_challenge
         if solo_challenge.simon_round_cleared(state.simon_round - 1):
             return      # a solo challenge was just won: Simon is closed
@@ -409,8 +493,24 @@ def _update_intro(now):
     same on/gap timing as a real playback step) and, once audio/gameMusic/
     simon.wav finishes playing (or, failing that, a fallback/hard-cap timer
     so a missing/stuck audio asset can never hang the intro forever), hands
-    off to the "get_ready" pause rather than starting the game directly."""
-    if state.simon_active_pad is not None:
+    off to the "get_ready" pause rather than starting the game directly.
+
+    2026-12-14: with the new simon.wav's choreography (drivers/simon_intro_show.py) the pads, marquee
+    colour and physical button LEDs follow the song's light hits instead of the free-running rotation."""
+    global _intro_last_el, _intro_hit_n
+    if simon_intro_show.available():
+        el = now - state.simon_intro_started_at
+        for h in simon_intro_show.hits_between(_intro_last_el, el):
+            pads = h["pads"]
+            state.simon_active_pad = pads[_intro_hit_n % len(pads)]
+            state.simon_active_pad_until = now + h["d"]
+            _intro_hit_n += 1
+            for p in pads:
+                simon_hardware.pulse_led(_pad_color(p), duration=h["d"])
+        _intro_last_el = el
+        if state.simon_active_pad is not None and now >= state.simon_active_pad_until:
+            state.simon_active_pad = None
+    elif state.simon_active_pad is not None:
         if now >= state.simon_active_pad_until:
             state.simon_active_pad = None
             state.simon_playback_step_started_at = now
@@ -429,9 +529,15 @@ def _update_intro(now):
     intro_done = intro_done or elapsed >= config.SIMON_INTRO_MAX_SECONDS
 
     if intro_done:
+        state.simon_active_pad = None
+        if state.simon_source == "round":
+            state.simon_phase = "go"
+            state.simon_go_started_at = now
+            from drivers import simon_round
+            simon_round.on_jingle_done(now)
+            return
         state.simon_phase = "get_ready"
         state.simon_get_ready_started_at = now
-        state.simon_active_pad = None
 
 
 def _update_get_ready(now):
@@ -464,6 +570,9 @@ def _update_fail(now):
         return
 
     simon_hardware.set_led(color, False)
+    if state.simon_source == "round":
+        _round_game_over(now, "miss")
+        return
     if state.simon_source == "hardware":
         state.simon_active_pad = None
         state.simon_phase = "score_review"
@@ -500,6 +609,10 @@ def _handle_input_timeout(now):
     started the game (still experimental/tunable per operator feedback,
     2026-09-13)."""
     rounds_cleared = state.simon_round - 1
+    if state.simon_source == "round":
+        print(f"[SIMON] No input for {config.SIMON_INPUT_TIMEOUT_SECONDS}s -- the round's game is over.")
+        _round_game_over(now, "timeout")
+        return
     state.simon_sequence = []
     state.simon_active_pad = None
     state.mode = state.MODE_DJ
@@ -577,6 +690,13 @@ def update(now):
 
     elif state.simon_phase == "score_review":
         _update_score_review(now)
+
+    elif state.simon_phase == "go":
+        pass        # waiting for the green button (press())
+
+    elif state.simon_phase == "final":
+        from drivers import simon_round
+        simon_round.update_final(now)
 
 
 def _close_trivia_confirm():
@@ -691,6 +811,13 @@ def poll_hardware(now):
     for color in released_colors:
         panel_led_engine.note_release(color, now)
 
+    from drivers import pitch_demo
+    if pitch_demo.active():
+        # Pitch Demo (drivers/pitch_demo.py): only its armed button does anything
+        for color in pressed_colors:
+            pitch_demo.on_press(color, now)
+        return
+
     if state.show_phase == "setup":
         # Boot menu (drivers/panel_menu.py) owns the buttons: presses and
         # releases both matter there (long presses act on release).
@@ -736,6 +863,11 @@ def poll_hardware(now):
     if state.mode == state.MODE_SIMON:
         if state.simon_phase == "input":
             press(config.SIMON_HW_COLOR_ORDER.index(pressed_colors[0]), hold=True)
+        elif state.simon_phase == "go" and "green" in pressed_colors:
+            press(0)
+        elif state.simon_phase == "final" and state.simon_source == "round":
+            from drivers import simon_round       # NEW PLAYER? yellow = NO, blue = YES (2026-12-13)
+            simon_round.on_button(pressed_colors[0])
         return
 
     if state.show_phase == "dark":

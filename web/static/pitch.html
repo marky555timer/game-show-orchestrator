@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pitch Demo</title>
+<link rel="icon" type="image/png" href="/art/icon-48.png">
+<style>
+  body { margin: 0; background: #0b0a16; color: #eee; font-family: system-ui, sans-serif; text-align: center; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 18px 14px 40px; }
+  h1 { font-size: 1.3rem; margin: 6px 0 2px; color: #ffb21e; letter-spacing: .05em; }
+  .clock { font-size: 3.6rem; font-weight: 800; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+  .step { font-size: 1.1rem; min-height: 1.4em; color: #9ad; }
+  .armed { color: #ff4040; font-weight: 800; animation: blink .4s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  button { display: block; width: 100%; border: 0; border-radius: 16px; font-weight: 800; color: #fff;
+           font-size: 1.5rem; padding: 26px 10px; margin: 14px 0; cursor: pointer; }
+  button:active { transform: scale(.98); }
+  #start { background: #1c9b3c; font-size: 2rem; padding: 40px 10px; }
+  #reset { background: #b07a00; }
+  #exit { background: #333; font-size: 1.1rem; padding: 16px 10px; }
+  ol { text-align: left; color: #888; font-size: .9rem; line-height: 1.5; padding-left: 1.4em; }
+  ol li.now { color: #fff; font-weight: 700; }
+  .msg { color: #f77; min-height: 1.2em; }
+  a { color: #9ad; }
+  .hint { color: #aaa; font-size: .95rem; margin: -4px 0 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PITCH DEMO</h1>
+  <div class="clock" id="clock">--</div>
+  <div class="step" id="step"></div>
+  <div class="msg" id="msg"></div>
+  <button id="start" onclick="send('start')">START</button>
+  <button id="reset" onclick="send('reset')">RESET &mdash; dark &amp; ready</button>
+  <div class="hint">After RESET, <b>any panel button</b> starts the take 1 second later &mdash;
+    start recording, press a button, get your hand out of the shot. On the logo, any button resets again.</div>
+  <ol id="steps">
+    <li>0 s &mdash; song starts, everything off</li>
+    <li>2.7 s &mdash; band comes in: marquee bulbs on, one by one</li>
+    <li>7.6 s &mdash; panels scroll TRIVIACADE! / TRIVIA NITE.</li>
+    <li>13.1 s &mdash; colour sweep across the room</li>
+    <li>16.7 s &mdash; your spotlight fades up: your line, then slam the <b id="btn-name">red</b> button</li>
+    <li>25.8 s &mdash; everything holds bright on the logo</li>
+  </ol>
+  <button id="exit" onclick="send('exit')">EXIT DEMO (rig back to normal)</button>
+  <a href="/setup">&larr; Setup</a>
+</div>
+<script>
+const T = [0, 2.66, 7.65, 13.09, 16.72, 25.79];
+async function send(what) {
+  document.getElementById('msg').textContent = '';
+  try {
+    const r = await fetch('/api/pitch/' + what, { method: 'POST' });
+    const d = await r.json();
+    if (!d.ok) document.getElementById('msg').textContent = d.reason || 'Not now.';
+  } catch (e) { document.getElementById('msg').textContent = 'No answer from the show machine.'; }
+  poll();
+}
+async function poll() {
+  let d;
+  try { d = await (await fetch('/api/pitch/status')).json(); } catch (e) { return; }
+  document.getElementById('btn-name').textContent = d.button;
+  const clock = document.getElementById('clock'), step = document.getElementById('step');
+  if (d.mode === 'running') {
+    clock.textContent = Math.min(d.el, 30).toFixed(1) + ' s';
+    step.innerHTML = d.armed ? '<span class="armed">SLAM THE ' + d.button.toUpperCase() + ' BUTTON</span>'
+                             : (d.slammed && d.el < 25.79 ? 'SLAMMED!' : d.step);
+  } else if (d.mode === 'standby') {
+    clock.textContent = '0.0 s';
+    step.textContent = d.starting ? 'Starting…' : 'Dark — ready. START here, or any panel button.';
+  } else {
+    clock.textContent = '--';
+    step.textContent = d.show_phase === 'setup' || d.show_phase === 'dark'
+      ? 'Rig is normal. START runs a take.' : 'A show is running — stop it first.';
+  }
+  const at = d.mode === 'running' ? d.el : -1;
+  document.querySelectorAll('#steps li').forEach((li, i) => {
+    li.classList.toggle('now', at >= T[i] && (i === T.length - 1 || at < T[i + 1]));
+  });
+}
+setInterval(poll, 250);
+poll();
+</script>
+</body>
+</html>

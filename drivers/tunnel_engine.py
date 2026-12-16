@@ -151,7 +151,7 @@ def _post_update(url):
         _last_report_result = result
 
 
-def _reader_loop(proc):
+def _reader_loop(proc, named=False):
     """Reads cloudflared's stderr line by line (it logs the assigned quick-
     tunnel URL there, not stdout) for as long as the process lives,
     updating _current_tunnel_url and reporting it to the redirector the
@@ -166,7 +166,7 @@ def _reader_loop(proc):
     an admin/guest QR that never stopped falling back to LAN-only. Now
     whatever cloudflared itself reports shows up right in the app's
     console for troubleshooting."""
-    global _current_tunnel_url
+    global _current_tunnel_url, _pending_url
     registered = False
     for line in proc.stderr:
         line = line.rstrip("\n")
@@ -174,6 +174,11 @@ def _reader_loop(proc):
             print(f"[CLOUDFLARED] {line}")
         if "Registered tunnel connection" in line:
             registered = True
+            if named:
+                # A named tunnel never prints its address -- it is fixed
+                # (config.TUNNEL_NAMED_URL). The first registered edge
+                # connection means it's worth checking.
+                line = config.TUNNEL_NAMED_URL
         elif "Lost connection with the edge" in line or "Connection terminated" in line:
             registered = False
         if _DNS_REFRESH_FAILURE_RE.search(line) and registered:
@@ -198,25 +203,131 @@ def _reader_loop(proc):
             print("[TUNNEL] DNS resolver refresh failed -- restarting cloudflared to recover.")
             proc.kill()
             break
-        match = _TUNNEL_URL_RE.search(line)
-        if not match:
-            continue
-        found = match.group(0)
+        if named:
+            if line != config.TUNNEL_NAMED_URL:
+                continue
+            found = line
+        else:
+            match = _TUNNEL_URL_RE.search(line)
+            if not match:
+                continue
+            found = match.group(0)
         with _lock:
-            changed = found != _current_tunnel_url
-            _current_tunnel_url = found
+            changed = found != _pending_url and found != _current_tunnel_url
+            if changed:
+                _pending_url = found
         if changed:
-            print(f"[TUNNEL] Public URL: {found}")
-            _set_status("live")
-            _post_update(found)
+            print(f"[TUNNEL] New tunnel address {found} -- checking it loads before publishing.")
+            threading.Thread(target=_verify_and_publish, args=(found, proc),
+                             daemon=True, name="tunnel-verify").start()
 
     print("[TUNNEL] cloudflared process ended.")
     with _lock:
         _current_tunnel_url = ""
+        _pending_url = ""
     _set_status("stopped")
 
 
-def _spawn_process(cloudflared_path):
+# 2026-12-10: cold boots showed "tunnel ok" and pointed triviacade.com/play at
+# a brand-new quick-tunnel name the instant cloudflared printed it -- before
+# Cloudflare's DNS knew the name. A phone that tried right then got "no such
+# host", and the phone/router CACHED that miss for minutes, so the link stayed
+# dead even after the tunnel was fine. Now the address is only shown/published
+# once it actually answers from the internet. The probe resolves the name via
+# Cloudflare DNS-over-HTTPS (not the house router) so our own early checks
+# can't poison the router's cache for the guests' phones.
+_pending_url = ""
+# A healthy new address answers in ~10s. 2026-12-10 11:36: Cloudflare handed
+# out an address that never got DNS at all (not via 1.1.1.1 or 8.8.8.8) even
+# though the tunnel itself registered -- a dud. Never publish one: kill
+# cloudflared and let _run_loop ask for a fresh address.
+_VERIFY_GIVE_UP_S = 45
+
+
+def _probe_public(url):
+    host = url.split("://", 1)[1].split("/", 1)[0]
+    try:
+        r = requests.get("https://1.1.1.1/dns-query", params={"name": host, "type": "A"},
+                         headers={"accept": "application/dns-json"}, timeout=5)
+        ips = [a["data"] for a in (r.json().get("Answer") or []) if a.get("type") == 1]
+    except Exception:
+        return False
+    if not ips:
+        return False
+    try:
+        out = subprocess.run(
+            ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-m", "8",
+             "--resolve", f"{host}:443:{ips[0]}", f"https://{host}/"],
+            capture_output=True, text=True, timeout=12).stdout.strip()
+    except Exception:
+        return False
+    return out[:1] in ("2", "3")
+
+
+def _verify_and_publish(url, proc):
+    global _current_tunnel_url
+    start = time.monotonic()
+    ok = False
+    while time.monotonic() - start < _VERIFY_GIVE_UP_S:
+        if proc.poll() is not None or _pending_url != url:
+            return   # tunnel died or was replaced while we checked
+        if requests is not None and _probe_public(url):
+            ok = True
+            break
+        time.sleep(3)
+    if proc.poll() is not None or _pending_url != url:
+        return
+    if not ok:
+        print(f"[TUNNEL] {url} never loaded from the internet in {_VERIFY_GIVE_UP_S}s (dud address) -- requesting a new one.")
+        try:
+            proc.kill()
+        except Exception:
+            pass
+        return
+    print(f"[TUNNEL] Public URL: {url} (loads from the internet after {time.monotonic() - start:.0f}s)")
+    with _lock:
+        _current_tunnel_url = url
+        _run_published[0] = True
+    _set_status("live")
+    _post_update(url)
+
+
+# Set True by _verify_and_publish once the current cloudflared run has a
+# working public address -- _run_loop uses it to count named-tunnel failures.
+_run_published = [False]
+
+
+def _named_available():
+    """The permanent tunnel only exists on the machine that holds its
+    credentials (the rig). Anywhere else (practice box, demo PC) go straight
+    to quick tunnels instead of failing twice first."""
+    if not getattr(config, "TUNNEL_NAMED", ""):
+        return False
+    import glob, os
+    return bool(glob.glob(os.path.expanduser("~/.cloudflared/*.json")))
+
+
+_NAMED_CONNECT_GIVE_UP_S = 60
+
+
+def _named_connect_watchdog(proc):
+    """cloudflared retries a named tunnel that can't connect forever without
+    exiting; kill it so _run_loop counts the failure (and can fall back)."""
+    time.sleep(_NAMED_CONNECT_GIVE_UP_S)
+    if proc.poll() is None and not _run_published[0] and not _pending_url:
+        print(f"[TUNNEL] Permanent tunnel didn't connect in {_NAMED_CONNECT_GIVE_UP_S}s -- restarting it.")
+        try:
+            proc.kill()
+        except Exception:
+            pass
+
+
+def _spawn_process(cloudflared_path, named=False):
+    if named:
+        cmd = [cloudflared_path, "tunnel", "--protocol", "http2", "run",
+               "--url", f"http://localhost:{config.WEB_REMOTE_PORT}", config.TUNNEL_NAMED]
+    else:
+        cmd = [cloudflared_path, "tunnel", "--protocol", "http2", "--url", f"http://localhost:{config.WEB_REMOTE_PORT}"]
     try:
         return subprocess.Popen(
             # --protocol http2 (2026-09-08): cloudflared defaults to QUIC,
@@ -233,7 +344,7 @@ def _spawn_process(cloudflared_path):
             # calls silently dying (2026-08-29), NOT app-side CPU/thread
             # contention. HTTP/2 uses a plain persistent TCP connection
             # instead, sidestepping this UDP-DNS refresh path entirely.
-            [cloudflared_path, "tunnel", "--protocol", "http2", "--url", f"http://localhost:{config.WEB_REMOTE_PORT}"],
+            cmd,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
             text=True,
@@ -259,13 +370,29 @@ def _run_loop(cloudflared_path):
     immediately, and just stay down for the rest of that session -- no
     visible symptom until a guest's QR failed to load."""
     global _proc
+    named_fails = 0
     while True:
-        proc = _spawn_process(cloudflared_path)
+        # 2026-12-11: permanent address first; after repeated failures fall
+        # back to a quick tunnel (new random address) for that run, then try
+        # the permanent one again the next time cloudflared has to restart.
+        named = _named_available() and named_fails < config.TUNNEL_NAMED_FAILS_BEFORE_QUICK
+        if _named_available() and not named:
+            print(f"[TUNNEL] Permanent tunnel failed {named_fails}x -- using a temporary quick tunnel as backup.")
+            named_fails = 0
+        _run_published[0] = False
+        proc = _spawn_process(cloudflared_path, named=named)
         _proc = proc
         if proc is not None:
             _set_status("connecting")
-            print("[TUNNEL] cloudflared starting -- public URL will appear shortly.")
-            _reader_loop(proc)
+            if named:
+                print(f"[TUNNEL] cloudflared starting permanent tunnel {config.TUNNEL_NAMED} -> {config.TUNNEL_NAMED_URL}")
+                threading.Thread(target=_named_connect_watchdog, args=(proc,), daemon=True,
+                                 name="tunnel-named-watchdog").start()
+            else:
+                print("[TUNNEL] cloudflared starting -- public URL will appear shortly.")
+            _reader_loop(proc, named=named)
+        if named:
+            named_fails = 0 if _run_published[0] else named_fails + 1
         if state.shutdown_requested:
             return
         print(f"[TUNNEL] Retrying in {config.TUNNEL_RETRY_SECONDS:.0f}s...")

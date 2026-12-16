@@ -4929,6 +4929,46 @@
   "sig": "6260045:1791922914",
   "slope": -5.48
  },
+ "Alan Jackson - Chasin' That Neon Rainbow.mp3": {
+  "body_db": -14.1,
+  "cue": 180.6,
+  "duration": 184.02,
+  "fade_start": 178.75,
+  "kind": "fade",
+  "last_audible": 183.75,
+  "sig": "5897740:1797335313",
+  "slope": -5.87
+ },
+ "Alan Jackson - Chattahoochee.mp3": {
+  "body_db": -14.3,
+  "cue": 144.0,
+  "duration": 146.08,
+  "fade_start": 140.75,
+  "kind": "fade",
+  "last_audible": 146.0,
+  "sig": "4769740:1797335382",
+  "slope": -4.24
+ },
+ "Alan Jackson - Here in the Real World.mp3": {
+  "body_db": -13.7,
+  "cue": 213.25,
+  "duration": 216.44,
+  "fade_start": 210.45,
+  "kind": "fade",
+  "last_audible": 216.35,
+  "sig": "6936150:1797335309",
+  "slope": -4.49
+ },
+ "Alan Jackson - Mercury Blues.mp3": {
+  "body_db": -14.3,
+  "cue": 215.45,
+  "duration": 216.44,
+  "fade_start": 214.6,
+  "kind": "hard",
+  "last_audible": 215.75,
+  "sig": "7023120:1797335393",
+  "slope": -37.72
+ },
  "Alannah Myles - Black Velvet (Lyrics).mp3": {
   "body_db": -17.0,
   "cue": 273.25,
@@ -5169,6 +5209,76 @@
   "sig": "7516844:1795917787",
   "slope": -0.6
  },
+ "Billy Currington - Good Directions.mp3": {
+  "body_db": -13.8,
+  "cue": 211.1,
+  "duration": 215.14,
+  "fade_start": 195.1,
+  "kind": "natural",
+  "last_audible": 214.15,
+  "sig": "6894309:1797335625",
+  "slope": 0.1
+ },
+ "Billy Currington - Must Be Doin' Somethin' Right.mp3": {
+  "body_db": -13.4,
+  "cue": 263.85,
+  "duration": 267.3,
+  "fade_start": 252.1,
+  "kind": "natural",
+  "last_audible": 266.4,
+  "sig": "8565321:1797335580",
+  "slope": -0.46
+ },
+ "Billy Currington - People Are Crazy.mp3": {
+  "body_db": -13.2,
+  "cue": 228.45,
+  "duration": 230.64,
+  "fade_start": 223.4,
+  "kind": "fade",
+  "last_audible": 230.4,
+  "sig": "7391342:1797335704",
+  "slope": -2.3
+ },
+ "Billy Currington - Pretty Good at Drinkin' Beer.mp3": {
+  "body_db": -13.5,
+  "cue": 172.15,
+  "duration": 177.8,
+  "fade_start": 165.95,
+  "kind": "fade",
+  "last_audible": 176.75,
+  "sig": "5698600:1797335705",
+  "slope": -1.28
+ },
+ "Blake Shelton - Nobody but Me.mp3": {
+  "body_db": -13.7,
+  "cue": 148.5,
+  "duration": 157.18,
+  "fade_start": 144.15,
+  "kind": "fade",
+  "last_audible": 155.55,
+  "sig": "5038383:1797335541",
+  "slope": -2.27
+ },
+ "Blake Shelton - Some Beach.mp3": {
+  "body_db": -13.5,
+  "cue": 198.8,
+  "duration": 203.82,
+  "fade_start": 195.85,
+  "kind": "fade",
+  "last_audible": 203.25,
+  "sig": "6531987:1797335542",
+  "slope": -4.04
+ },
+ "Blake Shelton - The Baby.mp3": {
+  "body_db": -13.6,
+  "cue": 229.95,
+  "duration": 233.26,
+  "fade_start": 224.4,
+  "kind": "fade",
+  "last_audible": 232.85,
+  "sig": "7475007:1797335492",
+  "slope": -1.67
+ },
  "Blondie - Heart of Glass.mp3": {
   "body_db": -14.6,
   "cue": 197.75,
@@ -5219,6 +5329,56 @@
   "sig": "8944351:1792779407",
   "slope": -1.09
  },
+ "Brad Paisley & Alison Krauss - Whiskey Lullaby.mp3": {
+  "body_db": -13.1,
+  "cue": 256.45,
+  "duration": 257.14,
+  "fade_start": 254.5,
+  "kind": "fade",
+  "last_audible": 256.8,
+  "sig": "8239822:1797335557",
+  "slope": -12.73
+ },
+ "Brad Paisley - Alcohol.mp3": {
+  "body_db": -13.5,
+  "cue": 281.65,
+  "duration": 289.78,
+  "fade_start": 273.7,
+  "kind": "fade",
+  "last_audible": 288.95,
+  "sig": "9285741:1797335590",
+  "slope": -0.72
+ },
+ "Brad Paisley - Mud on the Tires.mp3": {
+  "body_db": -13.8,
+  "cue": 203.95,
+  "duration": 207.94,
+  "fade_start": 201.3,
+  "kind": "fade",
+  "last_audible": 207.65,
+  "sig": "6664199:1797335550",
+  "slope": -5.91
+ },
+ "Brad Paisley - Online.mp3": {
+  "body_db": -14.0,
+  "cue": 287.55,
+  "duration": 293.04,
+  "fade_start": 275.45,
+  "kind": "natural",
+  "last_audible": 291.2,
+  "sig": "9389498:1797335667",
+  "slope": -0.12
+ },
+ "Brad Paisley - Ticks.mp3": {
+  "body_db": -12.7,
+  "cue": 264.6,
+  "duration": 270.73,
+  "fade_start": 232.2,
+  "kind": "natural",
+  "last_audible": 269.45,
+  "sig": "8674908:1797335662",
+  "slope": 0.43
+ },
  "Brooks & Dunn - Boot Scootin' Boogie.mp3": {
   "body_db": -14.6,
   "cue": 192.05,
@@ -5238,6 +5398,16 @@
   "last_audible": 175.95,
   "sig": "5712251:1795917780",
   "slope": -3.97
+ },
+ "Brooks & Dunn - My Maria.mp3": {
+  "body_db": -13.8,
+  "cue": 197.5,
+  "duration": 205.54,
+  "fade_start": 192.35,
+  "kind": "fade",
+  "last_audible": 204.35,
+  "sig": "6636860:1797335447",
+  "slope": -1.86
  },
  "Bruce Springsteen - Born in the U.S.A..mp3": {
   "body_db": -16.0,
@@ -5359,6 +5529,46 @@
   "sig": "6145411:1792779437",
   "slope": -1.53
  },
+ "Carrie Underwood - All-American Girl.mp3": {
+  "body_db": -13.9,
+  "cue": 206.95,
+  "duration": 210.56,
+  "fade_start": 204.25,
+  "kind": "fade",
+  "last_audible": 209.85,
+  "sig": "6747879:1797335662",
+  "slope": -6.75
+ },
+ "Carrie Underwood - Before He Cheats.mp3": {
+  "body_db": -14.2,
+  "cue": 192.8,
+  "duration": 197.22,
+  "fade_start": 190.95,
+  "kind": "fade",
+  "last_audible": 196.25,
+  "sig": "6320296:1797335627",
+  "slope": -7.36
+ },
+ "Carrie Underwood - Jesus, Take the Wheel.mp3": {
+  "body_db": -13.2,
+  "cue": 218.1,
+  "duration": 223.22,
+  "fade_start": 213.3,
+  "kind": "fade",
+  "last_audible": 222.45,
+  "sig": "7153709:1797335587",
+  "slope": -1.88
+ },
+ "Carrie Underwood - Wasted.mp3": {
+  "body_db": -13.8,
+  "cue": 260.9,
+  "duration": 271.0,
+  "fade_start": 257.75,
+  "kind": "fade",
+  "last_audible": 268.4,
+  "sig": "8684118:1797335635",
+  "slope": -2.64
+ },
  "Cheap Trick - I Want You to Want Me.mp3": {
   "body_db": -14.4,
   "cue": 213.5,
@@ -5419,6 +5629,16 @@
   "sig": "5052608:1791923032",
   "slope": -12.27
  },
+ "Collin Raye - Love, Me.mp3": {
+  "body_db": -13.2,
+  "cue": 227.95,
+  "duration": 231.04,
+  "fade_start": 210.65,
+  "kind": "natural",
+  "last_audible": 230.7,
+  "sig": "7403880:1797335340",
+  "slope": 0.06
+ },
  "Commodores - Brick House.mp3": {
   "body_db": -14.4,
   "cue": 201.3,
@@ -5429,6 +5649,16 @@
   "sig": "6712723:1791922965",
   "slope": -1.43
  },
+ "Confederate Railroad - Trashy Women.mp3": {
+  "body_db": -14.6,
+  "cue": 193.05,
+  "duration": 193.64,
+  "fade_start": 192.55,
+  "kind": "hard",
+  "last_audible": 193.35,
+  "sig": "6205661:1797335388",
+  "slope": -45.57
+ },
  "Coolio - Fantastic Voyage.mp3": {
   "body_db": -12.6,
   "cue": 331.4,
@@ -5438,6 +5668,26 @@
   "last_audible": 331.85,
   "sig": "10638776:1795917841",
   "slope": -31.33
+ },
+ "Craig Morgan - Redneck Yacht Club.mp3": {
+  "body_db": -14.0,
+  "cue": 211.0,
+  "duration": 223.64,
+  "fade_start": 205.1,
+  "kind": "fade",
+  "last_audible": 221.1,
+  "sig": "7167090:1797335589",
+  "slope": -1.58
+ },
+ "Craig Morgan - That's What I Love About Sunday.mp3": {
+  "body_db": -13.7,
+  "cue": 190.4,
+  "duration": 195.92,
+  "fade_start": 186.45,
+  "kind": "fade",
+  "last_audible": 195.15,
+  "sig": "6279306:1797335553",
+  "slope": -3.31
  },
  "Cream - Sunshine of Your Love.mp3": {
   "body_db": -14.6,
@@ -5528,6 +5778,26 @@
   "last_audible": 578.65,
   "sig": "18572057:1791923268",
   "slope": -1.61
+ },
+ "Darius Rucker - Alright.mp3": {
+  "body_db": -14.4,
+  "cue": 224.75,
+  "duration": 229.94,
+  "fade_start": 222.45,
+  "kind": "fade",
+  "last_audible": 229.25,
+  "sig": "7368738:1797335706",
+  "slope": -3.43
+ },
+ "Darius Rucker - Don't Think I Don't Think About It.mp3": {
+  "body_db": -13.7,
+  "cue": 176.4,
+  "duration": 181.44,
+  "fade_start": 172.7,
+  "kind": "fade",
+  "last_audible": 180.8,
+  "sig": "5814912:1797335678",
+  "slope": -1.64
  },
  "Daryl Hall & John Oates - Rich Girl.mp3": {
   "body_db": -14.7,
@@ -5629,6 +5899,36 @@
   "sig": "8859835:1792779624",
   "slope": -6.1
  },
+ "Diamond Rio - Beautiful Mess.mp3": {
+  "body_db": -13.4,
+  "cue": 213.6,
+  "duration": 226.4,
+  "fade_start": 207.4,
+  "kind": "fade",
+  "last_audible": 225.35,
+  "sig": "7254944:1797335493",
+  "slope": -1.69
+ },
+ "Diamond Rio - Meet in the Middle.mp3": {
+  "body_db": -14.1,
+  "cue": 185.35,
+  "duration": 195.32,
+  "fade_start": 180.95,
+  "kind": "fade",
+  "last_audible": 193.35,
+  "sig": "6260047:1797335348",
+  "slope": -2.04
+ },
+ "Diamond Rio - One More Day.mp3": {
+  "body_db": -13.4,
+  "cue": 211.05,
+  "duration": 215.14,
+  "fade_start": 208.65,
+  "kind": "fade",
+  "last_audible": 214.45,
+  "sig": "6894301:1797335491",
+  "slope": -6.72
+ },
  "Diana Ross & Lionel Richie - Endless Love.mp3": {
   "body_db": -13.9,
   "cue": 260.5,
@@ -5639,6 +5939,36 @@
   "sig": "8428087:1792779516",
   "slope": -0.43
  },
+ "Dierks Bentley - Come a Little Closer.mp3": {
+  "body_db": -13.3,
+  "cue": 271.3,
+  "duration": 279.92,
+  "fade_start": 263.85,
+  "kind": "fade",
+  "last_audible": 278.8,
+  "sig": "8969463:1797335597",
+  "slope": -0.78
+ },
+ "Dierks Bentley - Free and Easy (Down the Road I Go).mp3": {
+  "body_db": -13.1,
+  "cue": 199.35,
+  "duration": 199.44,
+  "fade_start": 192.9,
+  "kind": "hard",
+  "last_audible": 199.35,
+  "sig": "6391436:1797335664",
+  "slope": -0.28
+ },
+ "Dierks Bentley - What Was I Thinkin'.mp3": {
+  "body_db": -13.8,
+  "cue": 251.75,
+  "duration": 258.72,
+  "fade_start": 245.5,
+  "kind": "fade",
+  "last_audible": 257.9,
+  "sig": "8290854:1797335526",
+  "slope": -1.39
+ },
  "Dixie Chicks - Cowboy Take Me Away.mp3": {
   "body_db": -14.5,
   "cue": 282.05,
@@ -5648,6 +5978,36 @@
   "last_audible": 285.0,
   "sig": "9228120:1795917775",
   "slope": -4.64
+ },
+ "Dixie Chicks - Landslide.mp3": {
+  "body_db": -13.6,
+  "cue": 222.7,
+  "duration": 227.76,
+  "fade_start": 220.95,
+  "kind": "fade",
+  "last_audible": 226.95,
+  "sig": "7298452:1797335499",
+  "slope": -5.98
+ },
+ "Dixie Chicks - Not Ready to Make Nice.mp3": {
+  "body_db": -13.9,
+  "cue": 223.4,
+  "duration": 235.38,
+  "fade_start": 222.45,
+  "kind": "fade",
+  "last_audible": 233.25,
+  "sig": "7542797:1797335632",
+  "slope": -1.83
+ },
+ "Dixie Chicks - Travelin' Soldier.mp3": {
+  "body_db": -13.4,
+  "cue": 325.25,
+  "duration": 339.34,
+  "fade_start": 319.8,
+  "kind": "fade",
+  "last_audible": 336.85,
+  "sig": "10873074:1797335526",
+  "slope": -1.42
  },
  "Dixie Chicks - Wide Open Spaces.mp3": {
   "body_db": -14.2,
@@ -5669,6 +6029,16 @@
   "sig": "6395539:1788033219",
   "slope": -0.64
  },
+ "Dolly Parton - Coat of Many Colors.mp3": {
+  "body_db": -13.8,
+  "cue": 180.75,
+  "duration": 182.4,
+  "fade_start": 179.25,
+  "kind": "fade",
+  "last_audible": 181.95,
+  "sig": "5845855:1797335216",
+  "slope": -11.74
+ },
  "Dolly Parton - Here You Come Again.mp3": {
   "body_db": -14.6,
   "cue": 166.05,
@@ -5678,6 +6048,16 @@
   "last_audible": 174.55,
   "sig": "5598177:1795917735",
   "slope": -1.6
+ },
+ "Dolly Parton - I Will Always Love You.mp3": {
+  "body_db": -13.4,
+  "cue": 181.65,
+  "duration": 195.62,
+  "fade_start": 176.6,
+  "kind": "fade",
+  "last_audible": 195.55,
+  "sig": "6269256:1797335239",
+  "slope": -2.62
  },
  "Dolly Parton - Jolene.mp3": {
   "body_db": -14.1,
@@ -6119,6 +6499,36 @@
   "sig": "10691491:1792779653",
   "slope": -3.03
  },
+ "Faith Hill - Breathe.mp3": {
+  "body_db": -14.6,
+  "cue": 236.5,
+  "duration": 247.98,
+  "fade_start": 235.3,
+  "kind": "fade",
+  "last_audible": 245.55,
+  "sig": "7946096:1797335478",
+  "slope": -1.42
+ },
+ "Faith Hill - This Kiss.mp3": {
+  "body_db": -15.0,
+  "cue": 180.9,
+  "duration": 192.14,
+  "fade_start": 177.8,
+  "kind": "fade",
+  "last_audible": 190.3,
+  "sig": "6228481:1797335466",
+  "slope": -2.28
+ },
+ "Faith Hill - Wild One.mp3": {
+  "body_db": -14.2,
+  "cue": 159.2,
+  "duration": 164.12,
+  "fade_start": 156.1,
+  "kind": "fade",
+  "last_audible": 163.55,
+  "sig": "5260115:1797335387",
+  "slope": -4.8
+ },
  "Fats Domino - Blueberry Hill.mp3": {
   "body_db": -14.6,
   "cue": 139.8,
@@ -6259,6 +6669,16 @@
   "sig": "5691058:1792779667",
   "slope": -4.68
  },
+ "Garth Brooks - Ain't Goin' Down ('Til the Sun Comes Up).mp3": {
+  "body_db": -13.8,
+  "cue": 232.5,
+  "duration": 239.8,
+  "fade_start": 229.75,
+  "kind": "fade",
+  "last_audible": 239.3,
+  "sig": "7684226:1797335396",
+  "slope": -0.93
+ },
  "Garth Brooks - Callin' Baton Rouge.mp3": {
   "body_db": -14.8,
   "cue": 151.1,
@@ -6279,6 +6699,86 @@
   "sig": "8205505:1792779689",
   "slope": -2.42
  },
+ "Garth Brooks - If Tomorrow Never Comes.mp3": {
+  "body_db": -13.6,
+  "cue": 215.65,
+  "duration": 218.34,
+  "fade_start": 213.0,
+  "kind": "fade",
+  "last_audible": 218.05,
+  "sig": "6997234:1797335305",
+  "slope": -7.39
+ },
+ "Garth Brooks - Much Too Young (To Feel This Damn Old).mp3": {
+  "body_db": -14.0,
+  "cue": 173.55,
+  "duration": 175.5,
+  "fade_start": 171.75,
+  "kind": "fade",
+  "last_audible": 175.15,
+  "sig": "5624972:1797335299",
+  "slope": -11.36
+ },
+ "Garth Brooks - Papa Loved Mama.mp3": {
+  "body_db": -14.4,
+  "cue": 162.55,
+  "duration": 168.56,
+  "fade_start": 154.7,
+  "kind": "fade",
+  "last_audible": 167.8,
+  "sig": "5402372:1797335368",
+  "slope": -1.06
+ },
+ "Garth Brooks - Rodeo.mp3": {
+  "body_db": -14.0,
+  "cue": 220.9,
+  "duration": 230.78,
+  "fade_start": 214.25,
+  "kind": "fade",
+  "last_audible": 229.45,
+  "sig": "7395511:1797335354",
+  "slope": -0.78
+ },
+ "Garth Brooks - Shameless.mp3": {
+  "body_db": -14.7,
+  "cue": 250.8,
+  "duration": 256.74,
+  "fade_start": 248.7,
+  "kind": "fade",
+  "last_audible": 255.7,
+  "sig": "8227248:1797335341",
+  "slope": -4.23
+ },
+ "Garth Brooks - Standing Outside the Fire.mp3": {
+  "body_db": -14.4,
+  "cue": 222.75,
+  "duration": 229.7,
+  "fade_start": 217.9,
+  "kind": "fade",
+  "last_audible": 228.8,
+  "sig": "7361224:1797335397",
+  "slope": -1.82
+ },
+ "Garth Brooks - The Dance.mp3": {
+  "body_db": -14.0,
+  "cue": 204.65,
+  "duration": 218.14,
+  "fade_start": 197.45,
+  "kind": "fade",
+  "last_audible": 217.85,
+  "sig": "6990526:1797335325",
+  "slope": -0.54
+ },
+ "Garth Brooks - The River.mp3": {
+  "body_db": -13.5,
+  "cue": 256.4,
+  "duration": 262.04,
+  "fade_start": 242.25,
+  "kind": "natural",
+  "last_audible": 261.15,
+  "sig": "8397110:1797335381",
+  "slope": -0.24
+ },
  "Garth Brooks - The Thunder Rolls.mp3": {
   "body_db": -13.9,
   "cue": 217.4,
@@ -6288,6 +6788,16 @@
   "last_audible": 221.1,
   "sig": "7095964:1795917761",
   "slope": -5.85
+ },
+ "Garth Brooks - Unanswered Prayers.mp3": {
+  "body_db": -13.2,
+  "cue": 199.65,
+  "duration": 202.72,
+  "fade_start": 194.05,
+  "kind": "fade",
+  "last_audible": 202.35,
+  "sig": "6496850:1797335325",
+  "slope": -1.28
  },
  "Gene Vincent & His Blue Caps - Be-Bop-A-Lula.mp3": {
   "body_db": -14.5,
@@ -6309,6 +6819,26 @@
   "sig": "9042251:1792779696",
   "slope": -2.84
  },
+ "George Strait - All My Ex's Live in Texas.mp3": {
+  "body_db": -14.3,
+  "cue": 195.2,
+  "duration": 197.38,
+  "fade_start": 192.8,
+  "kind": "fade",
+  "last_audible": 197.2,
+  "sig": "6325323:1797335301",
+  "slope": -5.81
+ },
+ "George Strait - Amarillo by Morning.mp3": {
+  "body_db": -13.9,
+  "cue": 157.65,
+  "duration": 170.36,
+  "fade_start": 152.05,
+  "kind": "fade",
+  "last_audible": 170.1,
+  "sig": "5460113:1797335278",
+  "slope": -0.88
+ },
  "George Strait - Ocean Front Property.mp3": {
   "body_db": -14.2,
   "cue": 182.3,
@@ -6318,6 +6848,26 @@
   "last_audible": 185.35,
   "sig": "5944595:1795917762",
   "slope": -6.07
+ },
+ "George Strait - The Chair.mp3": {
+  "body_db": -14.2,
+  "cue": 164.0,
+  "duration": 168.04,
+  "fade_start": 161.45,
+  "kind": "fade",
+  "last_audible": 167.8,
+  "sig": "5385632:1797335278",
+  "slope": -4.37
+ },
+ "George Strait - Write This Down.mp3": {
+  "body_db": -13.7,
+  "cue": 210.95,
+  "duration": 216.5,
+  "fade_start": 208.65,
+  "kind": "fade",
+  "last_audible": 216.05,
+  "sig": "6937817:1797335479",
+  "slope": -4.57
  },
  "George Thorogood & The Destroyers - Bad to the Bone.mp3": {
   "body_db": -14.9,
@@ -6368,6 +6918,86 @@
   "last_audible": 203.85,
   "sig": "6538699:1792779695",
   "slope": -49.29
+ },
+ "Gretchen Wilson - Here for the Party.mp3": {
+  "body_db": -13.9,
+  "cue": 193.7,
+  "duration": 196.34,
+  "fade_start": 192.2,
+  "kind": "fade",
+  "last_audible": 196.25,
+  "sig": "6292685:1797335557",
+  "slope": -5.43
+ },
+ "Gretchen Wilson - Redneck Woman.mp3": {
+  "body_db": -14.4,
+  "cue": 217.1,
+  "duration": 219.35,
+  "fade_start": 216.4,
+  "kind": "hard",
+  "last_audible": 218.15,
+  "sig": "7029023:1797335555",
+  "slope": -22.93
+ },
+ "Hank Williams - Hey, Good Lookin'.mp3": {
+  "body_db": -14.0,
+  "cue": 171.9,
+  "duration": 173.14,
+  "fade_start": 170.75,
+  "kind": "fade",
+  "last_audible": 172.8,
+  "sig": "5607948:1797335203",
+  "slope": -15.91
+ },
+ "Hank Williams - I'm So Lonesome I Could Cry.mp3": {
+  "body_db": -13.0,
+  "cue": 163.0,
+  "duration": 165.1,
+  "fade_start": 161.35,
+  "kind": "fade",
+  "last_audible": 164.95,
+  "sig": "5350237:1797335213",
+  "slope": -8.89
+ },
+ "Hank Williams - Jambalaya (On the Bayou).mp3": {
+  "body_db": -13.2,
+  "cue": 170.65,
+  "duration": 171.62,
+  "fade_start": 169.85,
+  "kind": "hard",
+  "last_audible": 171.45,
+  "sig": "5558586:1797335203",
+  "slope": -24.0
+ },
+ "Hank Williams - Your Cheatin' Heart.mp3": {
+  "body_db": -13.6,
+  "cue": 158.7,
+  "duration": 160.3,
+  "fade_start": 153.95,
+  "kind": "fade",
+  "last_audible": 160.0,
+  "sig": "5196267:1797335212",
+  "slope": -4.09
+ },
+ "Hank Williams Jr. - A Country Boy Can Survive.mp3": {
+  "body_db": -16.0,
+  "cue": 251.35,
+  "duration": 253.06,
+  "fade_start": 249.15,
+  "kind": "fade",
+  "last_audible": 252.95,
+  "sig": "8109288:1797335280",
+  "slope": -8.35
+ },
+ "Hank Williams Jr. - Family Tradition.mp3": {
+  "body_db": -14.5,
+  "cue": 235.95,
+  "duration": 237.6,
+  "fade_start": 234.2,
+  "kind": "fade",
+  "last_audible": 237.55,
+  "sig": "7613920:1797335268",
+  "slope": -10.85
  },
  "Heart - Alone.mp3": {
   "body_db": -14.4,
@@ -6479,6 +7109,36 @@
   "sig": "6846065:1792779741",
   "slope": -1.99
  },
+ "Jason Aldean - Amarillo Sky.mp3": {
+  "body_db": -14.5,
+  "cue": 194.85,
+  "duration": 200.5,
+  "fade_start": 191.2,
+  "kind": "fade",
+  "last_audible": 199.35,
+  "sig": "6425720:1797335633",
+  "slope": -3.49
+ },
+ "Jason Aldean - Hicktown.mp3": {
+  "body_db": -14.4,
+  "cue": 300.25,
+  "duration": 305.02,
+  "fade_start": 295.0,
+  "kind": "fade",
+  "last_audible": 301.3,
+  "sig": "9773569:1797335606",
+  "slope": -3.12
+ },
+ "Jason Aldean - Why.mp3": {
+  "body_db": -13.7,
+  "cue": 204.65,
+  "duration": 211.0,
+  "fade_start": 196.35,
+  "kind": "fade",
+  "last_audible": 209.55,
+  "sig": "6762086:1797335602",
+  "slope": -0.55
+ },
  "Jerry Lee Lewis - Whole Lotta Shakin' Goin' On.mp3": {
   "body_db": -13.3,
   "cue": 168.45,
@@ -6499,6 +7159,26 @@
   "sig": "5410220:1792779753",
   "slope": -4.17
  },
+ "Jimmy Buffett - Come Monday.mp3": {
+  "body_db": -13.9,
+  "cue": 183.65,
+  "duration": 187.1,
+  "fade_start": 181.4,
+  "kind": "fade",
+  "last_audible": 186.9,
+  "sig": "6026058:1797335240",
+  "slope": -5.45
+ },
+ "Jimmy Buffett - Fins.mp3": {
+  "body_db": -15.7,
+  "cue": 202.25,
+  "duration": 203.14,
+  "fade_start": 201.65,
+  "kind": "hard",
+  "last_audible": 202.85,
+  "sig": "6539819:1797335253",
+  "slope": -29.68
+ },
  "Jimmy Buffett - Margaritaville.mp3": {
   "body_db": -14.2,
   "cue": 246.0,
@@ -6508,6 +7188,16 @@
   "last_audible": 248.15,
   "sig": "7985740:1792779765",
   "slope": -8.7
+ },
+ "Jimmy Buffett - Why Don't We Get Drunk.mp3": {
+  "body_db": -14.9,
+  "cue": 158.5,
+  "duration": 160.56,
+  "fade_start": 155.95,
+  "kind": "fade",
+  "last_audible": 160.4,
+  "sig": "5175927:1797335223",
+  "slope": -7.82
  },
  "Joe Diffie - John Deere Green.mp3": {
   "body_db": -13.9,
@@ -6529,6 +7219,76 @@
   "sig": "6865848:1795917774",
   "slope": -1.26
  },
+ "Joe Diffie - Third Rock from the Sun.mp3": {
+  "body_db": -14.0,
+  "cue": 176.8,
+  "duration": 182.24,
+  "fade_start": 171.8,
+  "kind": "stinger",
+  "last_audible": 181.8,
+  "sig": "5840837:1797335408",
+  "slope": -0.18
+ },
+ "Joe Nichols - Brokenheartsville.mp3": {
+  "body_db": -13.3,
+  "cue": 222.65,
+  "duration": 229.46,
+  "fade_start": 218.15,
+  "kind": "fade",
+  "last_audible": 228.8,
+  "sig": "7353684:1797335507",
+  "slope": -2.07
+ },
+ "Joe Nichols - Tequila Makes Her Clothes Fall Off.mp3": {
+  "body_db": -14.3,
+  "cue": 178.8,
+  "duration": 184.58,
+  "fade_start": 175.0,
+  "kind": "fade",
+  "last_audible": 183.75,
+  "sig": "5915321:1797335600",
+  "slope": -2.99
+ },
+ "John Michael Montgomery - Be My Baby Tonight.mp3": {
+  "body_db": -14.5,
+  "cue": 162.0,
+  "duration": 169.75,
+  "fade_start": 159.5,
+  "kind": "fade",
+  "last_audible": 169.65,
+  "sig": "5440877:1797335417",
+  "slope": -3.32
+ },
+ "John Michael Montgomery - I Swear.mp3": {
+  "body_db": -13.4,
+  "cue": 256.1,
+  "duration": 264.08,
+  "fade_start": 252.9,
+  "kind": "fade",
+  "last_audible": 264.0,
+  "sig": "8462385:1797335418",
+  "slope": -3.21
+ },
+ "John Michael Montgomery - Sold (The Grundy County Auction Incident).mp3": {
+  "body_db": -14.3,
+  "cue": 143.8,
+  "duration": 148.8,
+  "fade_start": 140.75,
+  "kind": "fade",
+  "last_audible": 147.95,
+  "sig": "4769822:1797335418",
+  "slope": -4.6
+ },
+ "Johnny Cash & June Carter - Jackson.mp3": {
+  "body_db": -15.3,
+  "cue": 192.3,
+  "duration": 192.39,
+  "fade_start": 189.45,
+  "kind": "fade",
+  "last_audible": 192.3,
+  "sig": "6252008:1797335214",
+  "slope": -1.61
+ },
  "Johnny Cash - Folsom Prison Blues.mp3": {
   "body_db": -15.6,
   "cue": 161.65,
@@ -6538,6 +7298,26 @@
   "last_audible": 161.65,
   "sig": "5269657:1792779757",
   "slope": -2.26
+ },
+ "Josh Turner - Long Black Train.mp3": {
+  "body_db": -13.2,
+  "cue": 247.0,
+  "duration": 247.32,
+  "fade_start": 245.2,
+  "kind": "stinger",
+  "last_audible": 247.15,
+  "sig": "7925187:1797335528",
+  "slope": -11.75
+ },
+ "Josh Turner - Your Man.mp3": {
+  "body_db": -13.4,
+  "cue": 208.4,
+  "duration": 210.42,
+  "fade_start": 207.75,
+  "kind": "hard",
+  "last_audible": 209.1,
+  "sig": "6743681:1797335603",
+  "slope": -30.15
  },
  "Journey - Faithfully.mp3": {
   "body_db": -14.5,
@@ -6599,6 +7379,76 @@
   "sig": "6616321:1792779764",
   "slope": -1.24
  },
+ "Keith Urban - Days Go By.mp3": {
+  "body_db": -14.1,
+  "cue": 221.1,
+  "duration": 224.2,
+  "fade_start": 215.55,
+  "kind": "fade",
+  "last_audible": 224.15,
+  "sig": "7184653:1797335563",
+  "slope": -1.31
+ },
+ "Keith Urban - Somebody Like You.mp3": {
+  "body_db": -14.2,
+  "cue": 311.55,
+  "duration": 318.5,
+  "fade_start": 305.85,
+  "kind": "fade",
+  "last_audible": 315.9,
+  "sig": "10205343:1797335514",
+  "slope": -1.64
+ },
+ "Keith Urban - You'll Think of Me.mp3": {
+  "body_db": -12.8,
+  "cue": 277.1,
+  "duration": 290.72,
+  "fade_start": 268.8,
+  "kind": "fade",
+  "last_audible": 290.15,
+  "sig": "9315874:1797335589",
+  "slope": -0.97
+ },
+ "Kenny Chesney & Uncle Kracker - When the Sun Goes Down.mp3": {
+  "body_db": -14.0,
+  "cue": 278.25,
+  "duration": 287.36,
+  "fade_start": 271.65,
+  "kind": "fade",
+  "last_audible": 286.1,
+  "sig": "9207954:1797335573",
+  "slope": -0.97
+ },
+ "Kenny Chesney - Beer in Mexico.mp3": {
+  "body_db": -15.0,
+  "cue": 254.45,
+  "duration": 268.6,
+  "fade_start": 246.15,
+  "kind": "fade",
+  "last_audible": 266.65,
+  "sig": "8607141:1797335679",
+  "slope": -0.89
+ },
+ "Kenny Chesney - Don't Blink.mp3": {
+  "body_db": -13.7,
+  "cue": 278.25,
+  "duration": 284.02,
+  "fade_start": 273.8,
+  "kind": "fade",
+  "last_audible": 282.8,
+  "sig": "9100823:1797335692",
+  "slope": -2.18
+ },
+ "Kenny Chesney - No Shoes, No Shirt, No Problems.mp3": {
+  "body_db": -13.9,
+  "cue": 202.8,
+  "duration": 208.34,
+  "fade_start": 198.25,
+  "kind": "fade",
+  "last_audible": 207.95,
+  "sig": "6676765:1797335530",
+  "slope": -1.75
+ },
  "Kenny Chesney - She Thinks My Tractor's Sexy.mp3": {
   "body_db": -14.6,
   "cue": 234.25,
@@ -6608,6 +7458,36 @@
   "last_audible": 241.85,
   "sig": "7833158:1795917749",
   "slope": -1.79
+ },
+ "Kenny Chesney - Summertime.mp3": {
+  "body_db": -14.7,
+  "cue": 192.55,
+  "duration": 203.14,
+  "fade_start": 186.5,
+  "kind": "fade",
+  "last_audible": 200.3,
+  "sig": "6510231:1797335638",
+  "slope": -1.53
+ },
+ "Kenny Chesney - There Goes My Life.mp3": {
+  "body_db": -13.6,
+  "cue": 292.8,
+  "duration": 298.7,
+  "fade_start": 287.4,
+  "kind": "fade",
+  "last_audible": 297.4,
+  "sig": "9571086:1797335537",
+  "slope": -1.71
+ },
+ "Kenny Chesney - Young.mp3": {
+  "body_db": -14.7,
+  "cue": 228.85,
+  "duration": 234.26,
+  "fade_start": 223.05,
+  "kind": "fade",
+  "last_audible": 233.3,
+  "sig": "7506800:1797335510",
+  "slope": -1.78
  },
  "Kenny Loggins - Danger Zone.mp3": {
   "body_db": -14.0,
@@ -6628,6 +7508,46 @@
   "last_audible": 246.9,
   "sig": "7920187:1792779519",
   "slope": -1.69
+ },
+ "Kenny Rogers - Coward of the County.mp3": {
+  "body_db": -13.9,
+  "cue": 257.05,
+  "duration": 258.7,
+  "fade_start": 255.35,
+  "kind": "fade",
+  "last_audible": 258.5,
+  "sig": "8349794:1797335257",
+  "slope": -11.15
+ },
+ "Kenny Rogers - Lady.mp3": {
+  "body_db": -13.5,
+  "cue": 214.55,
+  "duration": 230.0,
+  "fade_start": 213.4,
+  "kind": "fade",
+  "last_audible": 229.55,
+  "sig": "7430185:1797335268",
+  "slope": -1.28
+ },
+ "Kenny Rogers - Lucille.mp3": {
+  "body_db": -13.9,
+  "cue": 206.1,
+  "duration": 213.06,
+  "fade_start": 201.2,
+  "kind": "fade",
+  "last_audible": 212.6,
+  "sig": "6887972:1797335237",
+  "slope": -2.33
+ },
+ "Kenny Rogers - The Gambler.mp3": {
+  "body_db": -14.7,
+  "cue": 209.05,
+  "duration": 210.68,
+  "fade_start": 207.5,
+  "kind": "fade",
+  "last_audible": 210.45,
+  "sig": "6811830:1797335263",
+  "slope": -10.91
  },
  "Kiss - Beth.mp3": {
   "body_db": -14.0,
@@ -6709,6 +7629,26 @@
   "sig": "6347062:1792779789",
   "slope": -4.37
  },
+ "Lady Antebellum - American Honey.mp3": {
+  "body_db": -13.3,
+  "cue": 198.35,
+  "duration": 221.28,
+  "fade_start": 194.45,
+  "kind": "fade",
+  "last_audible": 220.55,
+  "sig": "7090944:1797335718",
+  "slope": -0.72
+ },
+ "Lady Antebellum - Need You Now.mp3": {
+  "body_db": -14.2,
+  "cue": 247.65,
+  "duration": 275.8,
+  "fade_start": 243.7,
+  "kind": "fade",
+  "last_audible": 273.5,
+  "sig": "8837249:1797335709",
+  "slope": -3.01
+ },
  "Last Caress.mp3": {
   "body_db": -12.6,
   "cue": 115.35,
@@ -6789,6 +7729,26 @@
   "sig": "7800502:1792779823",
   "slope": -3.0
  },
+ "Little Big Town - Boondocks.mp3": {
+  "body_db": -13.9,
+  "cue": 269.85,
+  "duration": 272.12,
+  "fade_start": 268.0,
+  "kind": "fade",
+  "last_audible": 271.8,
+  "sig": "8719263:1797335614",
+  "slope": -9.47
+ },
+ "Little Big Town - Bring It On Home.mp3": {
+  "body_db": -13.2,
+  "cue": 255.3,
+  "duration": 260.32,
+  "fade_start": 250.75,
+  "kind": "fade",
+  "last_audible": 259.5,
+  "sig": "8341894:1797335643",
+  "slope": -2.41
+ },
  "Little Richard - Long Tall Sally.mp3": {
   "body_db": -14.8,
   "cue": 127.4,
@@ -6829,6 +7789,46 @@
   "sig": "8073290:1795917743",
   "slope": -2.06
  },
+ "Lonestar - My Front Porch Looking In.mp3": {
+  "body_db": -14.7,
+  "cue": 214.35,
+  "duration": 222.16,
+  "fade_start": 209.95,
+  "kind": "fade",
+  "last_audible": 220.25,
+  "sig": "7119398:1797335541",
+  "slope": -2.81
+ },
+ "Lonestar - No News.mp3": {
+  "body_db": -14.3,
+  "cue": 163.2,
+  "duration": 168.8,
+  "fade_start": 159.0,
+  "kind": "fade",
+  "last_audible": 167.3,
+  "sig": "5409891:1797335449",
+  "slope": -3.11
+ },
+ "Loretta Lynn - Coal Miner's Daughter.mp3": {
+  "body_db": -14.0,
+  "cue": 176.75,
+  "duration": 178.9,
+  "fade_start": 174.6,
+  "kind": "fade",
+  "last_audible": 178.3,
+  "sig": "5733732:1797335216",
+  "slope": -10.63
+ },
+ "Loretta Lynn - You Ain't Woman Enough (To Take My Man).mp3": {
+  "body_db": -14.6,
+  "cue": 128.8,
+  "duration": 131.8,
+  "fade_start": 128.15,
+  "kind": "fade",
+  "last_audible": 131.15,
+  "sig": "4225083:1797335201",
+  "slope": -10.01
+ },
  "Los del R\u00edo - Macarena.mp3": {
   "body_db": -13.8,
   "cue": 302.3,
@@ -6838,6 +7838,26 @@
   "last_audible": 302.45,
   "sig": "9805386:1792780175",
   "slope": -60.63
+ },
+ "Luke Bryan - Rain Is a Good Thing.mp3": {
+  "body_db": -14.2,
+  "cue": 172.75,
+  "duration": 174.3,
+  "fade_start": 171.7,
+  "kind": "hard",
+  "last_audible": 173.6,
+  "sig": "5586461:1797335717",
+  "slope": -22.4
+ },
+ "Luke Bryan - Someone Else Calling You Baby.mp3": {
+  "body_db": -14.6,
+  "cue": 222.85,
+  "duration": 225.54,
+  "fade_start": 220.7,
+  "kind": "fade",
+  "last_audible": 224.95,
+  "sig": "7227346:1797335719",
+  "slope": -7.99
  },
  "Lynyrd Skynyrd - Gimme Three Steps.mp3": {
   "body_db": -13.7,
@@ -6919,6 +7939,16 @@
   "sig": "8929304:1795917884",
   "slope": -1.04
  },
+ "Mark Chesnutt - Brother Jukebox.mp3": {
+  "body_db": -13.8,
+  "cue": 179.85,
+  "duration": 182.78,
+  "fade_start": 177.5,
+  "kind": "fade",
+  "last_audible": 182.5,
+  "sig": "5858404:1797335328",
+  "slope": -7.16
+ },
  "Mark Morrison - Return of the Mack.mp3": {
   "body_db": -13.4,
   "cue": 203.4,
@@ -6938,6 +7968,36 @@
   "last_audible": 158.75,
   "sig": "5101163:1791922953",
   "slope": -5.16
+ },
+ "Martina McBride - A Broken Wing.mp3": {
+  "body_db": -13.8,
+  "cue": 208.65,
+  "duration": 214.08,
+  "fade_start": 204.25,
+  "kind": "fade",
+  "last_audible": 213.75,
+  "sig": "6860835:1797335462",
+  "slope": -2.09
+ },
+ "Martina McBride - My Baby Loves Me.mp3": {
+  "body_db": -14.6,
+  "cue": 149.45,
+  "duration": 155.91,
+  "fade_start": 145.6,
+  "kind": "fade",
+  "last_audible": 154.15,
+  "sig": "4997387:1797335398",
+  "slope": -3.16
+ },
+ "Martina McBride - Wild Angels.mp3": {
+  "body_db": -14.9,
+  "cue": 209.8,
+  "duration": 222.66,
+  "fade_start": 201.5,
+  "kind": "fade",
+  "last_audible": 219.55,
+  "sig": "7135290:1797335431",
+  "slope": -1.16
  },
  "Marvin Gaye - I Heard It Through the Grapevine.mp3": {
   "body_db": -14.6,
@@ -7099,6 +8159,26 @@
   "sig": "6197287:1791923067",
   "slope": -2.54
  },
+ "Miranda Lambert - Gunpowder & Lead.mp3": {
+  "body_db": -14.3,
+  "cue": 181.45,
+  "duration": 188.04,
+  "fade_start": 173.15,
+  "kind": "fade",
+  "last_audible": 187.2,
+  "sig": "6026595:1797335689",
+  "slope": -0.96
+ },
+ "Miranda Lambert - Kerosene.mp3": {
+  "body_db": -14.2,
+  "cue": 179.8,
+  "duration": 183.46,
+  "fade_start": 176.5,
+  "kind": "fade",
+  "last_audible": 182.8,
+  "sig": "5880155:1797335612",
+  "slope": -5.32
+ },
  "Molly Hatchet - Flirtin' with Disaster.mp3": {
   "body_db": -14.9,
   "cue": 296.4,
@@ -7108,6 +8188,16 @@
   "last_audible": 296.7,
   "sig": "9631199:1792779865",
   "slope": -46.42
+ },
+ "Montgomery Gentry - Something to Be Proud Of.mp3": {
+  "body_db": -14.1,
+  "cue": 247.85,
+  "duration": 253.24,
+  "fade_start": 245.15,
+  "kind": "fade",
+  "last_audible": 252.2,
+  "sig": "8115143:1797335617",
+  "slope": -5.5
  },
  "M\u00f6tley Cr\u00fce - Dr. Feelgood.mp3": {
   "body_db": -16.0,
@@ -7499,6 +8589,36 @@
   "sig": "7189686:1795917761",
   "slope": -0.94
  },
+ "Rascal Flatts - Mayberry.mp3": {
+  "body_db": -13.7,
+  "cue": 262.65,
+  "duration": 271.08,
+  "fade_start": 236.7,
+  "kind": "natural",
+  "last_audible": 269.05,
+  "sig": "8686626:1797335545",
+  "slope": -0.1
+ },
+ "Rascal Flatts - My Wish.mp3": {
+  "body_db": -14.4,
+  "cue": 235.05,
+  "duration": 241.82,
+  "fade_start": 230.15,
+  "kind": "fade",
+  "last_audible": 240.85,
+  "sig": "7749461:1797335648",
+  "slope": -1.89
+ },
+ "Rascal Flatts - What Hurts the Most.mp3": {
+  "body_db": -13.6,
+  "cue": 201.45,
+  "duration": 211.64,
+  "fade_start": 197.45,
+  "kind": "fade",
+  "last_audible": 211.0,
+  "sig": "6782185:1797335645",
+  "slope": -1.13
+ },
  "Ratt - Round and Round.mp3": {
   "body_db": -15.7,
   "cue": 257.8,
@@ -7519,6 +8639,16 @@
   "sig": "9837166:1795917886",
   "slope": -17.61
  },
+ "Reba McEntire & Linda Davis - Does He Love You.mp3": {
+  "body_db": -13.9,
+  "cue": 251.5,
+  "duration": 257.4,
+  "fade_start": 245.15,
+  "kind": "fade",
+  "last_audible": 257.15,
+  "sig": "8248189:1797335409",
+  "slope": -0.88
+ },
  "Reba McEntire - Fancy.mp3": {
   "body_db": -14.4,
   "cue": 278.5,
@@ -7528,6 +8658,26 @@
   "last_audible": 290.9,
   "sig": "9386987:1795917759",
   "slope": -1.61
+ },
+ "Reba McEntire - Is There Life Out There.mp3": {
+  "body_db": -13.9,
+  "cue": 178.85,
+  "duration": 188.72,
+  "fade_start": 174.35,
+  "kind": "fade",
+  "last_audible": 188.15,
+  "sig": "6048356:1797335376",
+  "slope": -2.14
+ },
+ "Reba McEntire - The Night the Lights Went Out in Georgia.mp3": {
+  "body_db": -13.9,
+  "cue": 248.4,
+  "duration": 254.06,
+  "fade_start": 245.25,
+  "kind": "fade",
+  "last_audible": 253.55,
+  "sig": "8141095:1797335355",
+  "slope": -3.57
  },
  "Rihanna - SOS.mp3": {
   "body_db": -13.7,
@@ -7598,6 +8748,26 @@
   "last_audible": 295.0,
   "sig": "9539205:1792779992",
   "slope": -1.44
+ },
+ "Rodney Atkins - These Are My People.mp3": {
+  "body_db": -14.4,
+  "cue": 197.0,
+  "duration": 209.68,
+  "fade_start": 191.3,
+  "kind": "fade",
+  "last_audible": 207.0,
+  "sig": "6719428:1797335651",
+  "slope": -1.53
+ },
+ "Rodney Atkins - Watching You.mp3": {
+  "body_db": -14.2,
+  "cue": 229.15,
+  "duration": 232.76,
+  "fade_start": 226.25,
+  "kind": "fade",
+  "last_audible": 231.85,
+  "sig": "7459112:1797335649",
+  "slope": -5.71
  },
  "Rose Royce - Car Wash.mp3": {
   "body_db": -13.8,
@@ -7699,6 +8869,16 @@
   "sig": "8783046:1792780027",
   "slope": -0.48
  },
+ "Shania Twain - Any Man of Mine.mp3": {
+  "body_db": -14.7,
+  "cue": 237.85,
+  "duration": 246.73,
+  "fade_start": 233.5,
+  "kind": "fade",
+  "last_audible": 246.65,
+  "sig": "7996088:1797335434",
+  "slope": -0.92
+ },
  "Shania Twain - Come On Over.mp3": {
   "body_db": -14.9,
   "cue": 173.65,
@@ -7738,6 +8918,16 @@
   "last_audible": 238.0,
   "sig": "7752894:1792780031",
   "slope": -2.28
+ },
+ "Shania Twain - Whose Bed Have Your Boots Been Under.mp3": {
+  "body_db": -14.6,
+  "cue": 256.15,
+  "duration": 264.54,
+  "fade_start": 251.6,
+  "kind": "fade",
+  "last_audible": 264.4,
+  "sig": "8565940:1797335451",
+  "slope": -2.53
  },
  "Shania Twain - You're Still the One.mp3": {
   "body_db": -14.2,
@@ -8028,6 +9218,36 @@
   "last_audible": 216.55,
   "sig": "7115918:1792780093",
   "slope": -1.57
+ },
+ "Sugarland - All I Want to Do.mp3": {
+  "body_db": -13.2,
+  "cue": 204.6,
+  "duration": 211.36,
+  "fade_start": 199.3,
+  "kind": "fade",
+  "last_audible": 210.8,
+  "sig": "6773810:1797335691",
+  "slope": -1.54
+ },
+ "Sugarland - Baby Girl.mp3": {
+  "body_db": -14.6,
+  "cue": 245.8,
+  "duration": 249.86,
+  "fade_start": 241.65,
+  "kind": "fade",
+  "last_audible": 248.6,
+  "sig": "8006343:1797335572",
+  "slope": -3.67
+ },
+ "Sugarland - Stay.mp3": {
+  "body_db": -15.1,
+  "cue": 268.7,
+  "duration": 280.42,
+  "fade_start": 267.55,
+  "kind": "fade",
+  "last_audible": 279.45,
+  "sig": "8985340:1797335679",
+  "slope": -3.22
  },
  "Sugarloaf - Green-Eyed Lady.mp3": {
   "body_db": -14.0,
@@ -8379,6 +9599,16 @@
   "sig": "4260399:1792779444",
   "slope": -14.11
  },
+ "The Charlie Daniels Band - In America.mp3": {
+  "body_db": -15.0,
+  "cue": 196.6,
+  "duration": 197.24,
+  "fade_start": 196.0,
+  "kind": "hard",
+  "last_audible": 196.9,
+  "sig": "6321135:1797335264",
+  "slope": -45.6
+ },
  "The Charlie Daniels Band - Long Haired Country Boy.mp3": {
   "body_db": -14.4,
   "cue": 237.05,
@@ -8659,6 +9889,26 @@
   "sig": "7183843:1795917853",
   "slope": -1.36
  },
+ "The Judds - Grandpa (Tell Me 'Bout the Good Old Days).mp3": {
+  "body_db": -15.9,
+  "cue": 248.5,
+  "duration": 251.78,
+  "fade_start": 240.3,
+  "kind": "natural",
+  "last_audible": 251.7,
+  "sig": "8068295:1797335284",
+  "slope": -0.48
+ },
+ "The Judds - Love Can Build a Bridge.mp3": {
+  "body_db": -15.1,
+  "cue": 238.95,
+  "duration": 318.72,
+  "fade_start": 237.6,
+  "kind": "fade",
+  "last_audible": 318.5,
+  "sig": "10212040:1797335347",
+  "slope": -2.45
+ },
  "The Kingsmen - Louie Louie.mp3": {
   "body_db": -13.4,
   "cue": 161.95,
@@ -8668,6 +9918,26 @@
   "last_audible": 162.45,
   "sig": "5213261:1791923066",
   "slope": -35.74
+ },
+ "The Marshall Tucker Band - Can't You See.mp3": {
+  "body_db": -15.3,
+  "cue": 356.4,
+  "duration": 359.7,
+  "fade_start": 354.7,
+  "kind": "fade",
+  "last_audible": 359.3,
+  "sig": "11524913:1797335237",
+  "slope": -7.24
+ },
+ "The Marshall Tucker Band - Heard It in a Love Song.mp3": {
+  "body_db": -14.5,
+  "cue": 288.8,
+  "duration": 292.34,
+  "fade_start": 287.45,
+  "kind": "fade",
+  "last_audible": 291.7,
+  "sig": "9367771:1797335251",
+  "slope": -8.76
  },
  "The Monkees - Daydream Believer.mp3": {
   "body_db": -15.6,
@@ -9089,6 +10359,56 @@
   "sig": "15112203:1791926590",
   "slope": -116.49
  },
+ "Tim McGraw - Don't Take the Girl.mp3": {
+  "body_db": -13.7,
+  "cue": 243.2,
+  "duration": 249.0,
+  "fade_start": 240.2,
+  "kind": "fade",
+  "last_audible": 248.8,
+  "sig": "7979577:1797335438",
+  "slope": -3.09
+ },
+ "Tim McGraw - I Like It, I Love It.mp3": {
+  "body_db": -15.6,
+  "cue": 199.05,
+  "duration": 202.52,
+  "fade_start": 193.15,
+  "kind": "fade",
+  "last_audible": 202.05,
+  "sig": "6490156:1797335455",
+  "slope": -1.32
+ },
+ "Tim McGraw - Indian Outlaw.mp3": {
+  "body_db": -15.0,
+  "cue": 171.9,
+  "duration": 179.02,
+  "fade_start": 167.45,
+  "kind": "fade",
+  "last_audible": 178.8,
+  "sig": "5737907:1797335429",
+  "slope": -2.19
+ },
+ "Tim McGraw - Live Like You Were Dying.mp3": {
+  "body_db": -13.8,
+  "cue": 281.8,
+  "duration": 293.64,
+  "fade_start": 277.15,
+  "kind": "fade",
+  "last_audible": 291.7,
+  "sig": "9408759:1797335575",
+  "slope": -2.12
+ },
+ "Tim McGraw - Something Like That.mp3": {
+  "body_db": -15.0,
+  "cue": 176.65,
+  "duration": 182.94,
+  "fade_start": 173.0,
+  "kind": "fade",
+  "last_audible": 180.15,
+  "sig": "5946615:1797335478",
+  "slope": -4.32
+ },
  "Toby Keith & Willie Nelson - Beer for My Horses.mp3": {
   "body_db": -14.3,
   "cue": 200.75,
@@ -9099,6 +10419,16 @@
   "sig": "6449169:1795917738",
   "slope": -48.89
  },
+ "Toby Keith - As Good as I Once Was.mp3": {
+  "body_db": -14.3,
+  "cue": 225.4,
+  "duration": 225.87,
+  "fade_start": 218.7,
+  "kind": "stinger",
+  "last_audible": 225.5,
+  "sig": "7238215:1797335617",
+  "slope": -1.99
+ },
  "Toby Keith - Courtesy of the Red, White and Blue (The Angry American).mp3": {
   "body_db": -14.0,
   "cue": 192.2,
@@ -9108,6 +10438,16 @@
   "last_audible": 192.85,
   "sig": "6197328:1795917727",
   "slope": -29.55
+ },
+ "Toby Keith - How Do You Like Me Now!.mp3": {
+  "body_db": -14.0,
+  "cue": 191.75,
+  "duration": 202.42,
+  "fade_start": 188.2,
+  "kind": "fade",
+  "last_audible": 200.35,
+  "sig": "6486813:1797335482",
+  "slope": -2.97
  },
  "Toby Keith - I Wanna Talk About Me.mp3": {
   "body_db": -14.5,
@@ -9128,6 +10468,16 @@
   "last_audible": 205.4,
   "sig": "6618182:1792780130",
   "slope": -1.95
+ },
+ "Toby Keith - Who's Your Daddy.mp3": {
+  "body_db": -13.8,
+  "cue": 223.9,
+  "duration": 234.02,
+  "fade_start": 218.65,
+  "kind": "fade",
+  "last_audible": 232.05,
+  "sig": "7499278:1797335515",
+  "slope": -1.5
  },
  "Tom Petty - Free Fallin'.mp3": {
   "body_db": -14.1,
@@ -9178,6 +10528,106 @@
   "last_audible": 262.45,
   "sig": "8411331:1792780147",
   "slope": 0.0
+ },
+ "Trace Adkins - Honky Tonk Badonkadonk.mp3": {
+  "body_db": -14.4,
+  "cue": 229.05,
+  "duration": 238.1,
+  "fade_start": 224.45,
+  "kind": "fade",
+  "last_audible": 234.75,
+  "sig": "7629819:1797335621",
+  "slope": -1.81
+ },
+ "Trace Adkins - Ladies Love Country Boys.mp3": {
+  "body_db": -14.7,
+  "cue": 211.1,
+  "duration": 219.6,
+  "fade_start": 205.15,
+  "kind": "fade",
+  "last_audible": 217.1,
+  "sig": "7037399:1797335657",
+  "slope": -1.3
+ },
+ "Tracy Lawrence - Alibis.mp3": {
+  "body_db": -14.1,
+  "cue": 177.8,
+  "duration": 181.96,
+  "fade_start": 175.25,
+  "kind": "fade",
+  "last_audible": 181.75,
+  "sig": "5831620:1797335407",
+  "slope": -5.24
+ },
+ "Tracy Lawrence - Find Out Who Your Friends Are.mp3": {
+  "body_db": -13.8,
+  "cue": 209.6,
+  "duration": 223.8,
+  "fade_start": 204.3,
+  "kind": "fade",
+  "last_audible": 220.85,
+  "sig": "7172123:1797335677",
+  "slope": -1.57
+ },
+ "Tracy Lawrence - Time Marches On.mp3": {
+  "body_db": -13.5,
+  "cue": 168.1,
+  "duration": 180.78,
+  "fade_start": 164.55,
+  "kind": "fade",
+  "last_audible": 178.75,
+  "sig": "5793976:1797335470",
+  "slope": -1.72
+ },
+ "Travis Tritt - Here's a Quarter (Call Someone Who Cares).mp3": {
+  "body_db": -15.0,
+  "cue": 146.9,
+  "duration": 150.44,
+  "fade_start": 144.25,
+  "kind": "fade",
+  "last_audible": 149.85,
+  "sig": "4822527:1797335350",
+  "slope": -6.03
+ },
+ "Travis Tritt - It's a Great Day to Be Alive.mp3": {
+  "body_db": -13.8,
+  "cue": 232.2,
+  "duration": 239.0,
+  "fade_start": 227.8,
+  "kind": "fade",
+  "last_audible": 237.9,
+  "sig": "7751573:1797335485",
+  "slope": -2.55
+ },
+ "Travis Tritt - T-R-O-U-B-L-E.mp3": {
+  "body_db": -14.9,
+  "cue": 177.55,
+  "duration": 178.7,
+  "fade_start": 176.7,
+  "kind": "hard",
+  "last_audible": 178.35,
+  "sig": "5727031:1797335366",
+  "slope": -22.73
+ },
+ "Trisha Yearwood - How Do I Live.mp3": {
+  "body_db": -13.3,
+  "cue": 234.1,
+  "duration": 239.76,
+  "fade_start": 223.0,
+  "kind": "natural",
+  "last_audible": 238.95,
+  "sig": "7683365:1797335466",
+  "slope": -0.18
+ },
+ "Trisha Yearwood - She's in Love with the Boy.mp3": {
+  "body_db": -14.3,
+  "cue": 231.45,
+  "duration": 242.18,
+  "fade_start": 226.35,
+  "kind": "fade",
+  "last_audible": 240.6,
+  "sig": "7760360:1797335376",
+  "slope": -1.18
  },
  "Twist And Shout (Remastered 2009) - The Beatles (128k).mp3": {
   "body_db": -16.8,
@@ -9289,6 +10739,26 @@
   "sig": "9102495:1791923259",
   "slope": -1.63
  },
+ "Vince Gill - Go Rest High on That Mountain.mp3": {
+  "body_db": -12.9,
+  "cue": 291.85,
+  "duration": 311.34,
+  "fade_start": 289.6,
+  "kind": "fade",
+  "last_audible": 310.8,
+  "sig": "9976084:1797335469",
+  "slope": -1.34
+ },
+ "Vince Gill - One More Last Chance.mp3": {
+  "body_db": -14.1,
+  "cue": 178.7,
+  "duration": 189.22,
+  "fade_start": 173.65,
+  "kind": "fade",
+  "last_audible": 187.15,
+  "sig": "6064248:1797335408",
+  "slope": -2.01
+ },
  "War - Low Rider.mp3": {
   "body_db": -14.3,
   "cue": 177.85,
@@ -9368,6 +10838,26 @@
   "last_audible": 205.65,
   "sig": "6605641:1791922928",
   "slope": -3.45
+ },
+ "Willie Nelson - Always on My Mind.mp3": {
+  "body_db": -13.8,
+  "cue": 205.2,
+  "duration": 208.7,
+  "fade_start": 201.85,
+  "kind": "fade",
+  "last_audible": 208.2,
+  "sig": "6774050:1797335291",
+  "slope": -4.97
+ },
+ "Willie Nelson - Blue Eyes Crying in the Rain.mp3": {
+  "body_db": -12.5,
+  "cue": 135.95,
+  "duration": 137.98,
+  "fade_start": 133.9,
+  "kind": "fade",
+  "last_audible": 137.7,
+  "sig": "4508967:1797335232",
+  "slope": -7.92
  },
  "Willie Nelson - On the Road Again.mp3": {
   "body_db": -13.7,
@@ -9468,5 +10958,55 @@
   "last_audible": 133.7,
   "sig": "4371806:1792780223",
   "slope": -9.48
+ },
+ "Zac Brown Band - Chicken Fried.mp3": {
+  "body_db": -13.5,
+  "cue": 231.55,
+  "duration": 236.08,
+  "fade_start": 230.15,
+  "kind": "fade",
+  "last_audible": 235.1,
+  "sig": "7565382:1797335694",
+  "slope": -7.38
+ },
+ "Zac Brown Band - Colder Weather.mp3": {
+  "body_db": -14.6,
+  "cue": 266.25,
+  "duration": 272.76,
+  "fade_start": 261.5,
+  "kind": "fade",
+  "last_audible": 272.1,
+  "sig": "8740186:1797335722",
+  "slope": -1.84
+ },
+ "Zac Brown Band - Knee Deep.mp3": {
+  "body_db": -13.2,
+  "cue": 197.1,
+  "duration": 202.04,
+  "fade_start": 193.35,
+  "kind": "fade",
+  "last_audible": 201.35,
+  "sig": "6475087:1797335720",
+  "slope": -3.1
+ },
+ "Zac Brown Band - Toes.mp3": {
+  "body_db": -13.3,
+  "cue": 252.3,
+  "duration": 259.34,
+  "fade_start": 249.05,
+  "kind": "fade",
+  "last_audible": 257.5,
+  "sig": "8310084:1797335709",
+  "slope": -2.64
+ },
+ "Zac Brown Band - Whatever It Is.mp3": {
+  "body_db": -13.7,
+  "cue": 201.15,
+  "duration": 206.72,
+  "fade_start": 198.7,
+  "kind": "fade",
+  "last_audible": 205.85,
+  "sig": "6624871:1797335693",
+  "slope": -4.03
  }
 }

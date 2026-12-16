@@ -1,7 +1,9 @@
 """Triviacade Demo (2026-12-02): the Windows laptop's desktop shortcut runs this.
 
 Plays saved shows for a demonstration: the full game board fills the screen with a live QR code --
-phones that scan it join the game for real, alongside bot teams. Each show waits at its intro (theme
+phones that scan it join the game for real, alongside bot teams. The board opens on the panel menu
+(2026-12-08): left / right arrow = the green / red buttons (browse the shows), spacebar = blue (START).
+While a show's intro waits, an ADMIN QR code shows at the bottom left. Each show waits at its intro (theme
 looping, as for a host) until any key is pressed, then runs wheel spins -> rounds -> intermissions ->
 outro by itself, then the next show waits at its intro. Esc on the board stops everything.
 Spacebar: whatever comes next -- the intro moves on, an intermission ends, or the next song.
@@ -16,11 +18,10 @@ Spacebar: whatever comes next -- the intro moves on, an intermission ends, or th
   * The shows come from the copy's shows.json (taken from the Lenovo when the demo was set up).
   * The show playing is drivers/selftest_engine.py's SELF TEST: no host, bots on this machine.
 
-  pythonw tools/demo_launcher.pyw ["show name"]     (no name = a random show)
+  pythonw tools/demo_launcher.pyw
 """
 import json
 import os
-import random
 import subprocess
 import sys
 import time
@@ -29,7 +30,6 @@ import urllib.request
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEMO = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "TriviacadeDemo")
 BASE = "http://127.0.0.1:8765"
-BOT_TEAMS = 6
 LOG = os.path.join(DEMO, "demo.log")
 NO_WINDOW = 0x08000000   # CREATE_NO_WINDOW
 
@@ -153,18 +153,10 @@ def main():
         say(f"The demo didn't start. Details are in\n{LOG}", error=True)
         kill_leftovers()
         return
-    names = [s["name"] for s in shows.get("shows", [])]
-    want = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in names else (random.choice(names) if names else "")
-    settings = next((s.get("settings") for s in shows.get("shows", []) if s["name"] == want), None) or {}
-    body = {"win_score": int(settings.get("win_score") or 1000),
-            "intermission_minutes": int(settings.get("intermission_minutes") or 5), "show_name": want}
-    time.sleep(3)
-    try:
-        r = api(f"/api/selftest/start?lingers=20&teams={BOT_TEAMS}", body, timeout=20)
-        note(f"show {want!r} started: {r}")
-    except Exception as e:
-        note(f"starting the show failed: {e}")
-        say(f"The demo couldn't start a show:\n{e}", error=True)
+    # (2026-12-08, operator) No show starts by itself any more: the board opens on the panel menu --
+    # left / right arrow = green / red (browse the saved shows), spacebar = blue (START). The chosen show
+    # then plays by itself with bot teams (drivers/panel_menu.py, config.DEMO_BOT_TEAMS).
+    note(f"app up ({len(shows.get('shows', []))} shows) -- waiting at the menu")
 
     app.wait()                               # until Esc on the board (or the app stops)
     note(f"app ended ({app.returncode})")

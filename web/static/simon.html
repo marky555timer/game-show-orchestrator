@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipsy Simon Host</title>
+<link rel="icon" type="image/png" href="/art/icon-48.png">
+<!-- Tipsy Simon host panel (2026-12-13, operator; drivers/simon_round.py). Opens over the Remote page
+     like the Cliffhanger controls as soon as a Tipsy Simon round's game starts. The host taps the team at
+     the controls -- any time up to NEW PLAYER?, so a team can still take credit for a game just played --
+     and can answer NEW PLAYER? here instead of the yellow (NO) / blue (YES) buttons. -->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #0b0b0d; color: #f2f2f2;
+         font-family: -apple-system, Segoe UI, Roboto, sans-serif; }
+  .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 1.2rem; letter-spacing: .1em; color: #ffd228; margin: 0; text-align: center; }
+  #status { text-align: center; font-size: 1.1rem; color: #ddd; min-height: 2.6em; }
+  #status b { color: #fff; }
+  #pts { text-align: center; font-size: 2.6rem; font-weight: 800; color: #ffd228; line-height: 1; }
+  #best { text-align: center; color: #9cc9ff; font-size: .95rem; min-height: 1.2em; }
+  label.small { color: #aaa; font-size: .9rem; margin-bottom: -6px; }
+  #teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  #teams button { font-size: 1.05rem; padding: 14px 8px; border-radius: 12px; border: 2px solid #444;
+                  background: #16161a; color: #fff; cursor: pointer; font-weight: 700; }
+  #teams button .n { display: block; font-size: .75rem; color: #999; font-weight: 400; margin-top: 2px; }
+  #teams button.on { border-color: #34d058; background: #133a1f; }
+  #ask { display: flex; gap: 10px; }
+  #ask button { flex: 1; font-size: 1.6rem; font-weight: 800; padding: 22px; border-radius: 14px; border: none; cursor: pointer; }
+  #yes { background: #2563eb; color: #fff; }
+  #no { background: #e0b100; color: #111; }
+  #ask-q { text-align: center; font-size: 1.3rem; font-weight: 800; color: #fff; }
+  #games { font-size: .85rem; color: #aaa; }
+  #games div { display: flex; justify-content: space-between; border-bottom: 1px solid #222; padding: 3px 0; }
+  #end { background: #2a2a2e; color: #ddd; font-size: 1rem; padding: 12px; border-radius: 12px; border: none; width: 100%; cursor: pointer; }
+  #back { background: #16161a; color: #fff; font-size: 1.05rem; font-weight: 700; padding: 14px; border-radius: 12px;
+          border: 2px solid #444; width: 100%; cursor: pointer; }
+  #msg { text-align: center; color: #ff8a80; min-height: 1.2em; }
+  .hidden { display: none !important; }
+  @media (max-height: 560px) {
+    body { padding: 8px 10px; }
+    .wrap { gap: 8px; }
+    #pts { font-size: 1.8rem; }
+    #teams button { padding: 8px 6px; font-size: .95rem; }
+    #ask button { padding: 12px; font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TIPSY SIMON</h1>
+  <div id="status">&hellip;</div>
+  <div id="pts" class="hidden"></div>
+  <div id="best"></div>
+  <div id="askbox" class="hidden">
+    <div id="ask-q">NEW PLAYER?</div>
+    <div id="ask" style="margin-top:8px">
+      <button id="no" onclick="answer(false)">NO</button>
+      <button id="yes" onclick="answer(true)">YES</button>
+    </div>
+  </div>
+  <label class="small" id="teams-label">At the controls</label>
+  <div id="teams"></div>
+  <div id="msg"></div>
+  <div id="games"></div>
+  <button id="end" onclick="endSimon()">END SIMON (no points)</button>
+  <button id="back" onclick="goBack()">BACK</button>
+</div>
+<script>
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(url, opts) {
+  try { const r = await fetch(url, Object.assign({cache: 'no-store'}, opts || {})); return await r.json(); }
+  catch (e) { return null; }
+}
+let _last = null, _busy = false;
+// 2026-12-14 (operator): BACK is always here -- with Simon not running the panel had no way out.
+// Opened inside the Remote page it closes the panel (like Cliffhanger's); opened on its own it loads the Remote page.
+const EMBED = window.parent !== window;
+function goBack() {
+  if (EMBED) { try { parent.cliffClose(); return; } catch (e) {} }
+  location.href = '/';
+}
+function post(url, body) {
+  return api(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+}
+async function pickTeam(pid) {
+  if (_busy) return;
+  _busy = true;
+  const r = await post('/api/solo/simon/team', {player_id: pid});
+  document.getElementById('msg').textContent = r && !r.ok ? (r.message || 'Could not set the team.') : '';
+  _busy = false;
+  refresh();
+}
+async function answer(yes) {
+  const r = await post('/api/solo/simon/answer', {yes});
+  document.getElementById('msg').textContent = r && !r.ok ? (r.message || '') : '';
+  refresh();
+}
+async function endSimon() {
+  if (!confirm('End Tipsy Simon now? No points are added.')) return;
+  await post('/api/solo/cancel', {});
+  refresh();
+}
+const STAGE = {
+  jingle: () => "It's Simon! -- the jingle is playing",
+  go: (g) => `Game ${g.game}: waiting for <b>GREEN</b> to start`,
+  playing: (g) => `Game ${g.game}: playing -- round ${g.rounds + 1}`,
+  dethroned: (g) => `<b>${esc(g.team)}</b> dethroned <b>${esc(g.dethroned)}</b>!`,
+  tally: (g) => `Game ${g.game} over: <b>${g.rounds}</b> round${g.rounds === 1 ? '' : 's'}`,
+  gameover: (g) => `Game ${g.game} over: <b>${g.rounds}</b> round${g.rounds === 1 ? '' : 's'}`,
+  newplayer: (g) => `NEW PLAYER? &middot; no answer = NO in ${g.ask_left} s`,
+};
+async function refresh() {
+  const d = await api('/api/solo/simon/host');
+  if (!d || !d.ok) return;
+  _last = d;
+  const g = d.game, v = d.view;
+  const st = document.getElementById('status'), pts = document.getElementById('pts');
+  const post = g && ['dethroned', 'tally', 'gameover', 'newplayer'].includes(g.stage);
+  if (g) {
+    st.innerHTML = (STAGE[g.stage] || (() => ''))(g);
+    pts.textContent = `${g.points} pts`;
+    pts.classList.toggle('hidden', !(g.stage === 'playing' || post));
+    document.getElementById('best').innerHTML = g.best_team
+      ? `Best so far: <b>${esc(g.best_team)}</b> &mdash; ${g.best_points} pts` : '';
+  } else if (v && v.phase === 'result') {
+    st.innerHTML = `Tipsy Simon is over. Best: <b>${esc(v.team)}</b>`;
+    pts.textContent = `${v.points} pts`; pts.classList.remove('hidden');
+    document.getElementById('best').textContent = 'Every team gets its best game on its night score.';
+  } else {
+    st.textContent = 'Tipsy Simon is not running.';
+    pts.classList.add('hidden');
+    document.getElementById('best').textContent = '';
+  }
+  document.getElementById('askbox').classList.toggle('hidden', !(g && g.stage === 'newplayer'));
+  // Teams: tap the one at the controls. After a game, the tap says who gets the game just played.
+  const live = !!g;
+  document.getElementById('teams-label').textContent = post
+    ? `Game ${g.game} goes to (change it until NEW PLAYER? is answered)` : 'At the controls';
+  document.getElementById('teams-label').classList.toggle('hidden', !live);
+  const sel = g ? g.player_id : '';
+  const html = live ? d.teams.map((t) =>
+    `<button class="${t.player_id === sel ? 'on' : ''}" onclick="pickTeam('${t.player_id}')">${esc(t.name)}` +
+    `<span class="n">${t.night} night pts</span></button>`).join('') : '';
+  const box = document.getElementById('teams');
+  if (box._html !== html) { box.innerHTML = html; box._html = html; }
+  const games = (g && g.games) || [];
+  document.getElementById('games').innerHTML = games.length
+    ? games.map((x, i) => `<div><span>Game ${i + 1}: ${esc(x.team)}</span><span>${x.rounds} rd &middot; ${x.points} pts</span></div>`).join('')
+    : '';
+  document.getElementById('end').classList.toggle('hidden', !live);
+}
+refresh();
+setInterval(refresh, 700);
+</script>
+</body>
+</html>

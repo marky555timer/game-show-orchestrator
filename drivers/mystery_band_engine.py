@@ -80,6 +80,11 @@ def check_new_track(title, artist, confident):
         return  # already evaluated this exact track
 
     state.mystery_track_key = track_key
+    if track_key and track_key == state.resume_skip_question_key:
+        # RESUME (2026-12-15): the show came back on this song and its question was already graded.
+        state.resume_skip_question_key = ""
+        print(f"[MYSTERY BAND] Resumed song '{track_key}' -- its question was already played, none again.")
+        return
     artist_key = _normalize_artist(artist)
 
     if track_key in state.mystery_asked_songs:
@@ -188,6 +193,13 @@ def _same_act(a, b):
     return wa <= wb or wb <= wa
 
 
+def _credit_list(name):
+    """An artist tag that is really a credits list -- "loafers, Badjack, Maxim Schunk, Benny Goran Bror
+    Andersson, ..." (2026-12-12) or "Fugees, Ms. Lauryn Hill, Wyclef Jean, Pras": four or more names, or
+    too long to read as one act. Never a wrong answer. ("Crosby, Stills, Nash & Young" is fine.)"""
+    return name.count(",") >= 3 or len(name) > 40
+
+
 def _library_decoys(correct_artist, count, taken=()):
     """Ordinary wrong answers: library artists with a song tagged with this song's decade, some from
     the decade on either side (2026-12-01). Further decades only if those run out, or the song's own
@@ -198,7 +210,7 @@ def _library_decoys(correct_artist, count, taken=()):
     distance = {}   # artist -> decades between their nearest song and this one
     for t in music_library.all_tracks():
         artist = (t.get("artist") or "").strip()
-        if not artist:
+        if not artist or _credit_list(artist):
             continue
         label = (music_metadata_engine.get_metadata_for(sanitize_track_key(t["title"], artist)) or {}).get("decade") or ""
         d = abs(int(label[:4]) - decade) // 10 if decade and label[:4].isdigit() else 99
@@ -241,6 +253,10 @@ def _build_identify_question(correct_artist):
     """Builds the "identify this band" question entirely locally from the
     loaded rekordbox.xml library -- no AI call, so it's instantly ready the
     moment Game Mode is entered anywhere inside the 10s teaser window."""
+    if _credit_list(correct_artist):
+        # 2026-12-12: a credits-list tag shows as its lead act ("Fugees", "Pitbull"), not the whole list
+        lead = correct_artist.split(",")[0].strip()
+        correct_artist = lead[:1].upper() + lead[1:] if lead else correct_artist
     correct_lower = correct_artist.strip().lower()
     era = _era_decoys(correct_artist)
     decoys = era + _library_decoys(correct_artist, 3 - len(era), era)

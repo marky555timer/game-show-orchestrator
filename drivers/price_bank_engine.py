@@ -249,6 +249,12 @@ def draw_price_question(target_year=None, decade=""):
     correct = _ensure_dollar_prefix((row.get("correct_price") or "").strip())
     wrongs = [_ensure_dollar_prefix((row.get(k) or "").strip()) for k in ("wrong1", "wrong2", "wrong3")]
     wrongs = [w for w in wrongs if w]
+    if getattr(config, "PRICE_GAME_BALANCED_CHOICES", True):
+        # 2026-12-12: the bank nearly always has one wrong price below and two above -- "second
+        # cheapest" won 98% of the time. Same spacing, random sides: the right price is the cheapest,
+        # either middle one or the dearest equally often.
+        from drivers import number_choices
+        wrongs = number_choices.spread_prices(correct, wrongs)
     tidy = _tidy_choices(correct, wrongs, _penny_exact(row)) if getattr(config, "PRICE_GAME_TIDY_CHOICES", False) else None
     if tidy:
         correct, wrongs = tidy

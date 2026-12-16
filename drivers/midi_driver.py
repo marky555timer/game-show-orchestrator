@@ -243,6 +243,11 @@ def update_fader_tween(now):
     """Per-frame pump for tween_channel_faders_to() -- called from
     drivers/price_game_engine.py::update()."""
     global _fader_tween, _current_fader_pct
+    try:
+        from audio import audio_engine
+        audio_engine.follow_master_volume()     # 2026-12-16: playing jingles/beds follow a volume change
+    except Exception:
+        pass
     if _fader_tween is None:
         return
 

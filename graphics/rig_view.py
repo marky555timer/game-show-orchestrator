@@ -29,9 +29,11 @@ LEDs, bulbs and strip cells that changed are redrawn.
 import json
 import math
 import os
+import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 
 import numpy as np
@@ -39,6 +41,7 @@ import pygame
 
 import config
 from config import MATRIX_WIDTH, MATRIX_HEIGHT, PANELS, TOP_COMBINED
+from graphics import tv_video
 
 _BG = (0, 0, 0)
 _BULB_OFF = (30, 30, 34)
@@ -98,12 +101,13 @@ def _demo_worker():
         time.sleep(5)
 
 
-def _demo_key(space=False):
-    """A key on the demo board: any key moves the intro on (GO TO THE MUSIC); the spacebar also
-    ends an intermission or changes to the next song (/api/demo/space decides which)."""
+def _demo_key(key):
+    """A key on the demo board (2026-12-08): left / right arrow and the spacebar are the panel menu's
+    green / red / blue buttons before a show, and during one the spacebar is whatever comes next
+    (an intermission ends, the next song); any key moves the intro on (/api/demo/key decides)."""
     import threading
     import urllib.request
-    path = "/api/demo/space" if space else "/api/show/skip-intro"
+    path = "/api/demo/key?k=" + key
 
     def go():
         try:
@@ -114,6 +118,52 @@ def _demo_key(space=False):
         except Exception as ex:
             print(f"[RIG VIEW] Key -> {path} failed: {ex}")
     threading.Thread(target=go, daemon=True).start()
+_admin_qr = {"img": None, "pos": (0, 0), "url": "", "shown": False, "box": None}
+
+
+def _admin_block(url, w):
+    """Demo (2026-12-08): "ADMIN" over a QR code of the demo's admin address, w pixels wide."""
+    qr = _qr_surface(url, w)
+    f = pygame.font.Font(None, max(18, w // 6))
+    cap = f.render("ADMIN", True, _GOLD, _BG)
+    surf = pygame.Surface((max(w, cap.get_width()), cap.get_height() + 6 + qr.get_height())).convert()
+    surf.fill(_BG)
+    surf.blit(cap, ((surf.get_width() - cap.get_width()) // 2, 0))
+    surf.blit(qr, ((surf.get_width() - qr.get_width()) // 2, cap.get_height() + 6))
+    return surf
+
+
+def _draw_admin_qr(screen, want, dirty):
+    """Shows / hides the admin QR code at the bottom left (the show's intro page only)."""
+    a = _admin_qr
+    box = a["box"]
+    if box is None:
+        return
+    url = _demo["admin"] if want else ""
+    if url and (url != a["url"] or a["img"] is None):
+        try:
+            a["img"], a["url"] = _admin_block(url, box[0]), url
+            a["pos"] = (box[1], box[2] - a["img"].get_height())
+            a["shown"] = False
+        except Exception as ex:
+            print(f"[RIG VIEW] Admin QR code failed: {ex}")
+            return
+    show = bool(url) and a["img"] is not None
+    if show == a["shown"]:
+        return
+    if a["img"] is None:
+        return
+    rect = pygame.Rect(a["pos"], a["img"].get_size())
+    if show:
+        screen.blit(a["img"], a["pos"])
+    else:
+        screen.fill(_BG, rect)
+        if _sign is not None:
+            screen.blit(_sign, _sign_pos)
+    a["shown"] = show
+    dirty.append(rect)
+
+
 _scan = None       # "SCAN TO PLAY" + arrow + QR code, bottom of the right column (2026-11-29)
 _scan_pos = (0, 0)
 
@@ -440,6 +490,10 @@ def _init(screen):
         fsize -= 1
     _ip_font = pygame.font.Font(None, fsize)
     _label_pos = (rx0, text_top)   # bottom left, level with the JOIN strip
+    # Demo admin QR code (2026-12-08): bottom of the left band, over the name sign's foot.
+    qw = min(band_l - 24, int(H * 0.26))
+    _admin_qr.update(img=None, url="", shown=False,
+                     box=(qw, (band_l - qw) // 2, H - margin) if DEMO and qw >= 80 else None)
     import threading
     threading.Thread(target=_demo_worker if DEMO else _ip_worker, name="rig-view-ip", daemon=True).start()
     # Join strip (2026-11-17, from a competitor's always-visible join code):
@@ -874,6 +928,11 @@ def draw(screen, lit, px, view, leds):
         except Exception as ex:
             print(f"[RIG VIEW] Demo QR code failed: {ex}")
 
+    if DEMO:
+        if _first:
+            _admin_qr["shown"] = False
+        _draw_admin_qr(screen, bool(view.get("intro")), dirty)
+
     # 1. LED panels: only the LEDs that changed since the last draw
     diff = (_cell_x >= 0) if _prev_lit is None else (lit != _prev_lit) & (_cell_x >= 0)
     if diff.any():
@@ -1025,12 +1084,89 @@ def _set_tv_mode(mode):
     opens: a Pi 3 cannot push 1080p frames fast enough. Best effort."""
     try:
         out = subprocess.run(["wlr-randr"], capture_output=True, text=True, timeout=10).stdout
-        name = next((ln.split()[0] for ln in out.splitlines() if ln and not ln[0].isspace()), None)
+        # the first ENABLED output (2026-12-14: kanshi can switch HDMI port 0 off when port 1 has the
+        # TV -- setting a mode on the dark port would wake it back up)
+        name, cur = None, None
+        for ln in out.splitlines():
+            if ln and not ln[0].isspace():
+                cur = ln.split()[0]
+            elif cur and ln.strip() == "Enabled: yes" and name is None:
+                name = cur
         if name:
             subprocess.run(["wlr-randr", "--output", name, "--mode", mode], timeout=10)
             print(f"[RIG VIEW] TV output {name} set to {mode}.")
     except Exception as e:
         print(f"[RIG VIEW] Could not set the TV to {mode} ({e}) -- staying at its current mode.")
+
+
+# Screen self-check (2026-12-11/12): twice the board window opened while the Pi was still bringing
+# the screen up (TV switched on mid-show; a boot with the TV already on) and its picture never
+# reached the screen, until the HDMI cable was pulled and replugged. Now the window compares a tiny
+# screenshot of the real screen (grim) with what it drew: if the bright parts it drew (sign, QR
+# code, lit LEDs) are mostly missing from the screen twice in a row, it closes and the show app
+# reopens a fresh one. The result also goes to STATUS_PATH for the Setup page / remote.
+STATUS_PATH = "/tmp/rig_view_status.json"
+_CHECK_SCALE = 0.05
+_chk = {"busy": False, "pending": False, "result": None, "bad": 0, "next": 0.0}
+
+
+def _write_status(**kw):
+    try:
+        with open(STATUS_PATH + ".tmp", "w") as f:
+            json.dump(dict(kw, at=time.time(), pid=os.getpid()), f)
+        os.replace(STATUS_PATH + ".tmp", STATUS_PATH)
+    except OSError:
+        pass
+
+
+def _check_worker(ours):
+    """ours: (w, h, 3) uint8 thumbnail of what the window drew. Leaves in _chk["result"] the share
+    of its bright pixels that are dark on the real screen (None = couldn't tell)."""
+    res = None
+    try:
+        out = subprocess.run(["grim", "-t", "ppm", "-s", str(_CHECK_SCALE), "-"],
+                             capture_output=True, timeout=5).stdout
+        magic, dims, _maxv, pix = out.split(bytes([10]), 3)
+        w, h = (int(v) for v in dims.split())
+        scr = np.frombuffer(pix[:w * h * 3], dtype=np.uint8).reshape(h, w, 3).transpose(1, 0, 2)
+        if magic == b"P6" and scr.shape == ours.shape:      # (a second screen = can't compare)
+            bright = ours.max(axis=2) > 110
+            if bright.sum() >= 20:
+                res = float((scr.max(axis=2)[bright] < 50).mean())
+    except Exception:
+        res = None
+    _chk["result"] = res
+    _chk["busy"] = False        # set last: main loop reads result once busy is False
+
+
+def _screen_check(screen, opened):
+    """Called every loop: True = the picture isn't reaching the screen, close the window."""
+    if not sys.platform.startswith("linux"):
+        return False
+    now = time.monotonic()
+    if _chk["pending"] and not _chk["busy"]:
+        _chk["pending"] = False
+        missing = _chk["result"]
+        if missing is not None:
+            ok = missing < 0.5
+            _chk["bad"] = 0 if ok else _chk["bad"] + 1
+            _write_status(ok=ok, missing=round(missing, 2), size=list(screen.get_size()))
+            if _chk["bad"] >= 2:
+                print(f"[RIG VIEW] The board isn't reaching the screen ({missing:.0%} of it missing) -- reopening.")
+                return True
+    if _chk["busy"] or now < _chk["next"] or now - opened < 10.0:
+        return False
+    # every 5 s for the first minute (where both failures happened), then every 30 s
+    _chk["next"] = now + (5.0 if now - opened < 70.0 else 30.0)
+    w = max(1, round(screen.get_width() * _CHECK_SCALE))
+    h = max(1, round(screen.get_height() * _CHECK_SCALE))
+    try:
+        ours = pygame.surfarray.array3d(pygame.transform.smoothscale(screen, (w, h)))
+    except Exception:
+        return False
+    _chk["busy"] = _chk["pending"] = True
+    threading.Thread(target=_check_worker, args=(ours,), daemon=True).start()
+    return False
 
 
 def main():
@@ -1054,15 +1190,25 @@ def main():
              {"kind": "off", "c1": (0, 0, 0), "c2": (0, 0, 0), "bri": 0, "speed": 128, "label": "waiting for the show app"},
              {})
     draw(screen, *frame)
+    size0, opened = screen.get_size(), time.monotonic()
+    _write_status(ok=None, missing=None, size=list(size0))   # opened, not checked yet
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
+                return
+            if (event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED, pygame.WINDOWDISPLAYCHANGED)
+                    and time.monotonic() - opened > 3.0):
+                # 2026-12-11: the screen changed under the window (TV switched on / mode change):
+                # the layout and window surface are stale -- this froze the board. Close; the
+                # show app reopens a fresh window in ~10 s.
+                print(f"[RIG VIEW] Screen changed ({pygame.event.event_name(event.type)}) -- reopening the board.")
                 return
             if event.type == pygame.KEYDOWN and DEMO:
                 if event.key == pygame.K_ESCAPE:
                     return      # demo (2026-12-02): Esc closes the board, and the app follows (rig_feed)
                 print(f"[RIG VIEW] Key {pygame.key.name(event.key)!r}.")
-                _demo_key(space=event.key == pygame.K_SPACE)   # space: next thing; any other: on from the intro
+                _demo_key({pygame.K_LEFT: "left", pygame.K_RIGHT: "right",
+                           pygame.K_SPACE: "space"}.get(event.key, "other"))
         data = None
         try:
             data = sock.recv(4096)
@@ -1083,8 +1229,20 @@ def main():
                 got = None
             if got is not None:
                 frame = got
+        tv_video.update(frame[2].get("tvvid"))
+        if tv_video.busy():
+            _chk["next"] = time.monotonic() + 10.0   # a clip covers the board: nothing to check
+        elif not DEMO and _screen_check(screen, opened):
+            return
+        if pygame.display.get_window_size() != size0 and time.monotonic() - opened > 3.0:
+            print(f"[RIG VIEW] Screen size changed {size0} -> {pygame.display.get_window_size()} -- reopening the board.")
+            return
         draw(screen, *frame)
 
 
 if __name__ == "__main__":
-    main()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))   # so a playing clip closes with the board
+    try:
+        main()
+    finally:
+        tv_video.close()

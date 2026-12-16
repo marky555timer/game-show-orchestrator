@@ -8,9 +8,16 @@ as a word (graphics/menu_pages.py draws view()):
 
   NETWORK      WiFi name, IP, tunnel -- moves on once all are good, or after
                30s regardless (blue = skip ahead)
-  LOAD SHOW    only if saves exist. green PREV / red MORE browse (most recently
-               played first; green is DIAG on the first one), yellow NEW = the
-               designer, blue START = run it
+  LOAD NIGHT / only if saves exist. green PREV / red MORE browse: saved nights
+  LOAD SHOW    first (last loaded night leading), then shows (most recently
+               played first) drawn in REVERSED text so the two can't be mixed
+               up (2026-12-10); green is DIAG on the first one, yellow RESUME =
+               the unfinished show picks up where it was (2026-12-15, replaced
+               NEW; dark when there is nothing to resume), blue START = run it
+               (a night runs all its shows)
+  RESUME?      yellow RESUME's confirm page (2026-12-15): the show's name and
+               where it picks up; blue RESUME does it, any other button = BACK
+               (also by itself after MENU_RESUME_CONFIRM_SECONDS)
   INTRO?       \\ designer: green YES / red NO, or green OLDER / red NEWER,
   QUESTIONS     } yellow BACK, blue NEXT (LOW pushes HIGH up; HIGH stops at LOW)
   LOW DECADE    }
@@ -44,14 +51,16 @@ _page_at = 0.0
 _boot_mono = None
 _touched = False
 _load_index = 0
-_load_names = []
+_load_names = []   # saved show names (most recently played first)
+_load_items = []   # what LOAD browses: ("night", name, [shows]) first, then ("show", name, None)
 _values = dict(show_library.DEFAULTS)
 _press_at = {}
 _diag_return = "network"
 _blink = []           # [(line1, line2, until_mono)] then -> BLACK
-_after_blink = None   # (show name, hands_off)
+_after_blink = None   # (show name, hands_off, night)
 
 _ssid = ""
+_band = ""   # "5GHz" / "2.4G" (diagnostics page, 2026-12-07)
 _ssid_thread = None
 
 
@@ -71,10 +80,23 @@ def _read_ssid():
     return ""
 
 
+def _read_band():
+    """WiFi band in use, "5GHz" / "2.4G" (Linux, via iwgetid -f -r: "5.765e+09"); "" if unknown."""
+    try:
+        for exe in ("/usr/sbin/iwgetid", "/sbin/iwgetid"):
+            if os.path.exists(exe):
+                hz = float(subprocess.run([exe, "-f", "-r"], capture_output=True, text=True, timeout=4).stdout.strip())
+                return "5GHz" if hz >= 4.9e9 else ("2.4G" if hz >= 2.3e9 else "")
+    except Exception:
+        pass
+    return ""
+
+
 def _ssid_loop():
-    global _ssid
+    global _ssid, _band
     while True:
         _ssid = _read_ssid()
+        _band = _read_band()
         time.sleep(5.0)
 
 
@@ -157,23 +179,36 @@ def reset(touched=False):
     _touched = _touched or touched
     _blink, _after_blink, _press_at = [], None, {}
     _refresh_saves()
-    _go("load" if _load_names else "intro")
+    _go("load" if _load_items else "intro")
     _page_at = time.monotonic()
 
 
 def refresh_saves():
     """drivers/web_sync.py: shows changed on the web page."""
     global _load_index
-    with_name = _load_names[_load_index] if _load_names else None
+    current = _load_items[_load_index][:2] if _load_items else None
     _refresh_saves()
-    if with_name in _load_names:
-        _load_index = _load_names.index(with_name)
+    keys = [it[:2] for it in _load_items]
+    if current in keys:
+        _load_index = keys.index(current)
 
 
 def _refresh_saves():
-    global _load_names, _load_index
+    global _load_names, _load_items, _load_index
     _load_names = [s["name"] for s in show_library.all_shows("played")]
-    _load_index = min(_load_index, max(0, len(_load_names) - 1))
+    nights = []
+    try:
+        from drivers import night_library
+        data = night_library.all_nights()
+        last = (data["last_loaded"] or "").strip().lower()
+        for n in sorted(data["nights"], key=lambda n: n["name"].strip().lower() != last):
+            shows = [s for s in n["shows"] if show_library.get(s)]
+            if shows:
+                nights.append(("night", n["name"], shows))
+    except Exception as e:
+        print(f"[MENU] Could not list saved nights: {e}")
+    _load_items = nights + [("show", name, None) for name in _load_names]
+    _load_index = min(_load_index, max(0, len(_load_items) - 1))
 
 
 def _go(page):
@@ -182,12 +217,32 @@ def _go(page):
     _page_at = time.monotonic()
 
 
+def _can_resume():
+    try:
+        from drivers import failover_engine
+        return failover_engine.can_resume_last()
+    except Exception:
+        return False
+
+
 def _first_page():
-    return "load" if _load_names else "intro"
+    return "load" if _load_items else "intro"
+
+
+def _run_item(item):
+    """Start a LOAD-page entry: a night runs its shows in a row."""
+    kind, name, shows = item
+    if kind == "night":
+        from drivers import night_library
+        night_library.mark_loaded(name)
+        print(f"[MENU] Starting the night '{name}' ({len(shows)} shows).")
+        _run(shows[0], created=False, night=shows)
+    else:
+        _run(name, created=False)
 
 
 # -------------------------------------------------------------- actions
-def _run(name, created, hands_off=False):
+def _run(name, created, hands_off=False, night=None):
     """Blink the confirmations, then load the show and hold BLACK."""
     global _blink, _after_blink
     now = time.monotonic()
@@ -201,7 +256,7 @@ def _run(name, created, hands_off=False):
         t += period * config.MENU_NETWORK_DOWN_BLINKS
         seq.append(("NETWORK", "STILL DOWN", t))
     _blink = seq
-    _after_blink = (name, hands_off)
+    _after_blink = (name, hands_off, night)
     _go("blink")
     if not seq:
         _finish_blink()
@@ -209,10 +264,19 @@ def _run(name, created, hands_off=False):
 
 def _finish_blink():
     global _after_blink
-    name, hands_off = _after_blink
+    name, hands_off, night = _after_blink
     _after_blink = None
+    if config.DEMO_MODE:
+        # Demo laptop (2026-12-08, operator): the chosen show plays by itself with bot teams (SELF TEST),
+        # as tools/demo_launcher.pyw used to start a random one straight away.
+        from drivers import selftest_engine
+        state.show_selected = name
+        state.show_final_round_number = None
+        selftest_engine.request_start(name, {"lingers": [config.DEMO_LINGER], "teams": config.DEMO_BOT_TEAMS})
+        print(f"[MENU] Demo: '{name}' plays by itself with {config.DEMO_BOT_TEAMS} bot teams.")
+        return
     from drivers import show_engine
-    show_engine.start_show(name, hands_off=hands_off)
+    show_engine.start_show(name, hands_off=hands_off, night=night)
 
 
 def _create_from_values():
@@ -223,8 +287,8 @@ def _create_from_values():
 
 def _go_now():
     """Blue long press: start with what is on screen now."""
-    if _page == "load" and _load_names:
-        _run(_load_names[_load_index], created=False)
+    if _page == "load" and _load_items:
+        _run_item(_load_items[_load_index])
     elif _page in DESIGN_PAGES:
         _run(_create_from_values(), created=True)
     else:
@@ -268,17 +332,27 @@ def _short(color):
             else:
                 _diag_return = "load"   # first show: green is DIAG, not PREV
                 _go("diag")
-        elif color == "red" and _load_index < len(_load_names) - 1:
+        elif color == "red" and _load_index < len(_load_items) - 1:
             _load_index += 1
         elif color == "yellow":
-            _values.update(show_library.DEFAULTS)
-            _go("intro")
-        elif color == "blue" and _load_names:
-            _run(_load_names[_load_index], created=False)
+            # 2026-12-15 (operator): RESUME replaces NEW (the on-panel show designer is retired from
+            # here) -- the same as Setup's RESUME LAST SHOW: the unfinished show picks up where it was.
+            # Two steps: this shows what would be resumed; blue on that page does it.
+            if _can_resume():
+                _go("resume")
+        elif color == "blue" and _load_items:
+            _run_item(_load_items[_load_index])
+        return
+    if page == "resume":
+        if color == "blue" and _can_resume():
+            from drivers import failover_engine
+            r = failover_engine.request_resume_last()
+            print(f"[MENU] RESUME (confirmed with blue): {r.get('message')}")
+        _go(_first_page())
         return
     i = DESIGN_PAGES.index(page)
     if color == "yellow":
-        _go(DESIGN_PAGES[i - 1] if i > 0 else ("load" if _load_names else "intro"))
+        _go(DESIGN_PAGES[i - 1] if i > 0 else _first_page())
         return
     if color == "blue":
         if page == "start":
@@ -300,6 +374,9 @@ def _long(color):
     global _diag_return
     if _page == "blink":
         return
+    if _page == "resume":
+        _go(_first_page())      # a long press never confirms a resume
+        return
     if color == "yellow":
         _go(_first_page())
     elif color == "blue":
@@ -312,6 +389,13 @@ def _long(color):
 def on_press(color, now):
     mark_touched("panel button")
     _press_at[color] = time.monotonic()
+
+
+def key_press(color):
+    """Demo laptop keyboard (2026-12-08): left arrow = green, right arrow = red, spacebar = blue --
+    one short press of that panel button (web/remote_server.py /api/demo/key)."""
+    mark_touched("demo keyboard")
+    _short(color)
 
 
 def held():
@@ -351,10 +435,22 @@ def update(now):
         if _blink and mono >= _blink[-1][2] and _after_blink:
             _finish_blink()
         return
+    elif _page == "resume" and (mono - _page_at >= config.MENU_RESUME_CONFIRM_SECONDS or not _can_resume()):
+        _go(_first_page())
+    if config.DEMO_MODE:
+        return   # the demo waits for the presenter to pick a show (arrow keys + spacebar)
     if not _touched and mono - _boot_mono >= config.MENU_HANDS_OFF_SECONDS:
         from drivers import failover_engine
         if not failover_engine.hands_off_allowed():
             return   # the backup Pi never starts a show by itself
+        # A saved night last loaded on the Setup page (2026-12-05) beats the last played show.
+        from drivers import night_library
+        tonight = night_library.autostart_night()
+        if tonight:
+            nname, shows = tonight
+            print(f"[MENU] Hands-off for 90s -- running the night '{nname}' ({len(shows)} shows).")
+            _run(shows[0], created=False, hands_off=True, night=shows)
+            return
         show = show_library.last_played()
         print("[MENU] Hands-off for 90s -- running the last played show.")
         if show:
@@ -384,11 +480,20 @@ def view():
         buttons = {"blue": "SKIP"}
         return {"lines": (line1, line2), "buttons": buttons, "blink": False}
     if page == "load":
-        name = _load_names[_load_index] if _load_names else ""
+        kind, name, _ = _load_items[_load_index] if _load_items else ("show", "", None)
         buttons = {"green": "PREV" if _load_index > 0 else "DIAG",
-                   "red": "MORE" if _load_index < len(_load_names) - 1 else "",
-                   "yellow": "NEW", "blue": "START"}
-        return {"lines": ("LOAD SHOW", name), "buttons": buttons, "blink": False}
+                   "red": "MORE" if _load_index < len(_load_items) - 1 else "",
+                   "yellow": "RESUME" if _can_resume() else "", "blue": "START"}
+        if kind == "night":
+            return {"lines": ("LOAD NIGHT", name), "buttons": buttons, "blink": False}
+        # single shows: reversed text (lit panel, dark letters) -- the backup plan
+        return {"lines": ("LOAD SHOW", name), "buttons": buttons, "blink": False, "invert": True}
+    if page == "resume":
+        from drivers import failover_engine
+        name, where = failover_engine.resume_panel_lines()
+        line2 = name if int((mono - _page_at) / 2.5) % 2 == 0 else where
+        return {"lines": ("RESUME?", line2),
+                "buttons": {"green": "BACK", "red": "BACK", "yellow": "BACK", "blue": "RESUME"}, "blink": False}
     if page == "diag":
         # One page: IP + (cycling) extras on panels 1+2, the readings on the
         # four button panels (graphics/menu_pages.py "cells"), green = BACK.
@@ -406,7 +511,7 @@ def view():
         tunnel = "OK" if st["tunnel"] else ("NO" if st["internet"] else "NO NET")
         cells = {
             "green": ("BACK", ""),
-            "red": ("WIFI", f"{dbm}dB" if dbm is not None else "--"),
+            "red": (_band or "WIFI", f"{dbm}dB" if dbm is not None else "--"),
             "yellow": ("TEMP", f"{temp:.0f}C" if temp is not None else "--"),
             "blue": ("TUNL", tunnel),
         }

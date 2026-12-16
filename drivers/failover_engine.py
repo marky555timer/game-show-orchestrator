@@ -61,11 +61,16 @@ _last_message = ""           # last takeover/stand-down result, for the remote
 _last_message_at = 0.0
 # RESUME LAST SHOW (2026-11-12): {"saved_at": epoch, "snapshot": {...}} -- this
 # machine's own last report made while a show was really running. Kept in
-# config.LAST_SHOW_PATH so it survives a restart or a power cut; cleared when
-# the show reaches its outro.
+# config.LAST_SHOW_PATH so it survives a restart or a power cut.
+# 2026-12-15 (operator: "an accidental key stroke would take out the entire progress"): NOT cleared at
+# the outro any more -- marked "ended" (a night then carries on with its next show) -- and a NEW run
+# (another show started) moves the old save to _prev_show (LAST_SHOW_PATH + ".prev") instead of
+# overwriting it, so a wrong START can't lose a show either.
 _last_show = None
+_prev_show = None
 _last_show_written_at = 0.0
 _last_show_song = ""
+_last_show_kind = ""
 
 
 # ------------------------------------------------------------- identity
@@ -166,14 +171,33 @@ def _build_snapshot():
                      "correct": p.get("correct", 0), "asked": p.get("asked", 0),
                      "avatar_color": p.get("avatar_color", ""), "bot": bool(p.get("bot"))}
                for pid, p in list(state.quiz_players.items())}
+    now = time.time()
+    quiz_done = bool(state.quiz_graded_at and state.now_playing_started_at
+                     and state.quiz_graded_at >= state.now_playing_started_at)
+    open_q = (state.factoid_question if state.mode == state.MODE_GAME and not quiz_done else "")
     return {
-        "v": 1,
+        "v": 2,
+        "run_id": state.show_run_id,
+        # RESUME (2026-12-15): the night, the song to the second, the intermission's time left
+        "night": {"shows": list(state.night_shows), "index": state.night_index,
+                  "break": bool(state.night_break), "started_at": state.night_started_at,
+                  "scores": dict(state.night_scores), "prev": state.night_prev_show,
+                  "folded": getattr(state, "_night_folded", None) == state.night_index},
+        "intermission": {"active": bool(state.intermission_active and not state.night_break),
+                         "left": round(max(0.0, (state.intermission_paused_remaining if state.intermission_paused
+                                                 else state.intermission_ends_at - now)), 1),
+                         "board": list(state.last_round_board or [])},
+        "round_type": state.round_type,
+        "host_stopped": bool(state.show_end_by_host),
         "phase": state.show_phase,
         "background": bool(state.show_background),
         "medley": bool(state.medley_active),
         "show": show_runner.snapshot(),
         "song": {"title": title or "", "artist": artist or "",
                  "file": state.now_playing_path.rsplit("/", 1)[-1] if state.now_playing_path else "",
+                 "path": state.now_playing_path or "",
+                 "key": state.factoid_track_key or "",
+                 "quiz_done": quiz_done, "open_question": open_q or "",
                  "elapsed": round(max(0.0, elapsed), 1),
                  "duration": round(float(state.auto_dj_track_duration or 0), 1)},
         "round": state.game_round_number,
@@ -194,56 +218,120 @@ def _build_snapshot():
 
 
 # ------------------------------------------------------- resume last show
-def _load_last_show():
-    global _last_show
+def _read_save(path):
     try:
-        with open(config.LAST_SHOW_PATH, encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             d = json.load(f)
         if isinstance(d.get("snapshot"), dict) and (d["snapshot"].get("show") or {}).get("name"):
-            _last_show = d
-            print(f"[FAILOVER] Last show on file: '{d['snapshot']['show']['name']}' (RESUME LAST SHOW on the Setup page).")
+            return d
     except FileNotFoundError:
         pass
     except Exception as e:
-        print(f"[FAILOVER] Couldn't read {config.LAST_SHOW_PATH}: {e}")
+        print(f"[FAILOVER] Couldn't read {path}: {e}")
+    return None
+
+
+def _write_save(path, d):
+    try:
+        if d is None:
+            os.remove(path)
+            return
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        os.replace(tmp, path)
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        print(f"[FAILOVER] Couldn't save {path}: {e}")
+
+
+def _prev_path():
+    return config.LAST_SHOW_PATH + ".prev"
+
+
+def _load_last_show():
+    global _last_show, _prev_show
+    _last_show = _read_save(config.LAST_SHOW_PATH)
+    _prev_show = _read_save(_prev_path())
+    for label, d in (("Last", _last_show), ("Previous", _prev_show)):
+        if d:
+            print(f"[FAILOVER] {label} show on file: '{d['snapshot']['show']['name']}' "
+                  f"({_resume_plan(d) or 'finished'}).")
 
 
 def _remember_last_show(snap, now):
     """Main thread, each time the report is rebuilt (every 2s)."""
-    global _last_show, _last_show_written_at, _last_show_song
+    global _last_show, _prev_show, _last_show_written_at, _last_show_song, _last_show_kind
     phase = snap.get("phase")
     show = snap.get("show") or {}
-    if phase == "outro" or (snap.get("background") and _last_show):
-        if _last_show is not None:          # the show finished: nothing left to resume
-            _last_show = None
-            try:
-                os.remove(config.LAST_SHOW_PATH)
-            except OSError:
-                pass
+    if snap.get("background") or phase not in ("dark", "intro", "live", "outro") or not show.get("name"):
+        return                              # at the menu / after-show music: keep what we have
+    run = snap.get("run_id") or ""
+    if (_last_show and run and (_last_show["snapshot"].get("run_id") or "") != run
+            and _resume_plan(_last_show)):
+        # Another show was started: the old save becomes the PREVIOUS one (never just overwritten) --
+        # unless it has nothing left to resume (then the previous save stays as it was).
+        _prev_show = _last_show
+        _write_save(_prev_path(), _prev_show)
+        print(f"[FAILOVER] New show run -- '{_prev_show['snapshot']['show']['name']}' kept as the previous save.")
+    if phase == "outro" and snap.get("host_stopped") and _last_show and not _last_show.get("ended")             and (_last_show["snapshot"].get("run_id") or "") == run:
+        # The HOST stopped the show (2026-12-15: maybe by accident): keep the point it was stopped at.
+        if not _last_show.get("stopped"):
+            _last_show["stopped"] = True
+            _write_save(config.LAST_SHOW_PATH, _last_show)
+            print(f"[FAILOVER] Show stopped by the host -- RESUME picks it up where it was.")
         return
-    if phase not in ("dark", "intro", "live") or snap.get("background") or not show.get("name"):
-        return                              # at the menu: keep what we have
-    _last_show = {"saved_at": time.time(), "snapshot": snap}
+    # Outro (2026-12-15): the save stays, marked "ended" -- a night carries on with its next show.
+    _last_show = {"saved_at": time.time(), "snapshot": snap, "ended": phase == "outro"}
     song = (snap.get("song") or {}).get("file", "")
-    if song == _last_show_song and now - _last_show_written_at < 10.0:
+    night = snap.get("night") or {}
+    inter = snap.get("intermission") or {}
+    kind = f"{phase}|{night.get('index')}|{night.get('break')}|{inter.get('active')}|{snap.get('rounds', {}).get('index')}"
+    if song == _last_show_song and kind == _last_show_kind and now - _last_show_written_at < 5.0:
         return
-    _last_show_song, _last_show_written_at = song, now
-    try:
-        tmp = config.LAST_SHOW_PATH + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(_last_show, f)
-        os.replace(tmp, config.LAST_SHOW_PATH)
-    except Exception as e:
-        print(f"[FAILOVER] Couldn't save {config.LAST_SHOW_PATH}: {e}")
+    _last_show_song, _last_show_kind, _last_show_written_at = song, kind, now
+    _write_save(config.LAST_SHOW_PATH, _last_show)
 
 
-def _last_show_status():
-    d = _last_show
-    if not d or _show_running():
+def _night_next(snap):
+    night = snap.get("night") or {}
+    shows = night.get("shows") or []
+    i = int(night.get("index") or 0)
+    return shows[i + 1] if len(shows) > 1 and i + 1 < len(shows) else ""
+
+
+def _resume_plan(d):
+    """What RESUME would do with save `d`, in words -- "" when there's nothing to resume."""
+    if not d:
+        return ""
+    snap = d["snapshot"]
+    phase = snap.get("phase")
+    night = snap.get("night") or {}
+    if d.get("ended") or phase == "outro" or night.get("break"):
+        nxt = _night_next(snap)
+        return f"the night's next show, '{nxt}'" if nxt else ""
+    if phase in ("dark", "intro"):
+        return "the show's intro" if phase == "intro" else "the show's BLACK hold"
+    inter = snap.get("intermission") or {}
+    if inter.get("active"):
+        return f"the intermission ({int(inter.get('left', 0)) // 60}:{int(inter.get('left', 0)) % 60:02d} left)"
+    if snap.get("round_type") not in (None, "", "trivia"):
+        return "the start of the round that was on (its points undone)"
+    song = snap.get("song") or {}
+    if song.get("title"):
+        el = int(song.get("elapsed") or 0)
+        return f"'{song['title']}' at {el // 60}:{el % 60:02d}"
+    return "the next song"
+
+
+def _status_of(d):
+    if not d or not _resume_plan(d):
         return None
     snap = d["snapshot"]
     show = snap.get("show") or {}
     song = snap.get("song") or {}
+    night = snap.get("night") or {}
     return {
         "age": max(0.0, time.time() - d.get("saved_at", 0)),
         "show": show.get("name", ""),
@@ -258,21 +346,71 @@ def _last_show_status():
         "players": len(snap.get("players") or {}),
         "round": snap.get("round", 1),
         "leader": _leader(snap),
+        "night": (f"show {int(night.get('index') or 0) + 1} of {len(night.get('shows') or [])}"
+                  if len(night.get("shows") or []) > 1 else ""),
+        "resumes": _resume_plan(d),
     }
 
 
-def request_resume_last():
-    """Setup page RESUME LAST SHOW: pick this machine's last show back up."""
+def _last_show_status():
+    if _show_running():
+        return None
+    return _status_of(_last_show)
+
+
+def _prev_show_status():
+    if _show_running():
+        return None
+    return _status_of(_prev_show)
+
+
+def can_resume_last():
+    """drivers/panel_menu.py lights its yellow RESUME button only when request_resume_last() would work."""
+    return bool(_enabled and _resume_plan(_last_show) and not _show_running() and not other_owns())
+
+
+def resume_summary():
+    """drivers/panel_menu.py's confirm page: (show name, what resuming does)."""
+    if not _last_show:
+        return "", ""
+    return _last_show["snapshot"]["show"]["name"], _resume_plan(_last_show)
+
+
+def resume_panel_lines():
+    """The panel's RESUME? page (drivers/panel_menu.py): (show name, where it picks up) -- short, capitals."""
+    d = _last_show
+    if not d:
+        return "", ""
+    snap = d["snapshot"]
+    name = str((snap.get("show") or {}).get("name", "")).upper()
+    phase = snap.get("phase")
+    night = snap.get("night") or {}
+    if d.get("ended") or phase == "outro" or night.get("break"):
+        return name, "NEXT SHOW"
+    if phase in ("dark", "intro"):
+        return name, "THE INTRO"
+    if (snap.get("intermission") or {}).get("active"):
+        return name, "INTERMISSION"
+    if snap.get("round_type") not in (None, "", "trivia"):
+        return name, f"ROUND {int(snap.get('round') or 1)}"
+    n = int((snap.get("show") or {}).get("song_number") or 0)
+    return name, (f"SONG {n}" if n else "THE SONG")
+
+
+def request_resume_last(which="last"):
+    """Setup page RESUME LAST SHOW / RESUME PREVIOUS SHOW, panel RESUME: pick a saved show back up."""
     if not _enabled:
         return {"ok": False, "message": "Failover isn't running on this machine."}
-    if not _last_show:
+    d = _prev_show if which == "prev" else _last_show
+    if not _resume_plan(d):
         return {"ok": False, "message": "There is no unfinished show to resume."}
     if _show_running():
         return {"ok": False, "message": "A show is already running."}
     if other_owns():
         return {"ok": False, "message": "The other Pi has the show -- use TAKE CONTROL instead."}
-    _actions.put(("resume_last", _last_show["snapshot"]))
-    return {"ok": True, "message": "Resuming the last show..."}
+    snap = dict(d["snapshot"], _ended=bool(d.get("ended")))
+    _actions.put(("resume_last", snap))
+    return {"ok": True, "message": f"Resuming '{snap['show']['name']}' -- {_resume_plan(d)}..."}
 
 
 # ------------------------------------------------------- remote button
@@ -324,6 +462,7 @@ def status():
         "message": _last_message if time.time() - _last_message_at < 120 else "",
         "backup_admin_url": config.FAILOVER_BACKUP_ADMIN_URL,
         "last_show": _last_show_status(),
+        "prev_show": _prev_show_status(),
         "position": None if not snap else {
             "age": v.get("snapshot_age"),
             "phase": snap.get("phase"),

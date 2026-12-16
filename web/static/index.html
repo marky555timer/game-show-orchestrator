@@ -138,7 +138,7 @@
     border: 1px solid #555; border-radius: 22px; font-size: 1.05rem; font-weight: 700; padding: 10px 18px; cursor: pointer; }
   #tv-turn { position: fixed; top: 10px; right: 140px; z-index: 10001; background: rgba(40,40,44,.85); color: #fff;
     border: 1px solid #555; border-radius: 22px; font-size: 1.05rem; font-weight: 700; padding: 10px 16px; cursor: pointer; }
-  #tv-cliff { display: none; position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 10001;
+  #tv-cliff, #tv-simon { display: none; position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 10001;
     background: #ffd228; color: #000; border: none; border-radius: 22px; font-size: 1.05rem; font-weight: 800;
     padding: 12px 20px; cursor: pointer; }
   /* Cliffhanger control panel (2026-11-28): /cliff inside the Remote page, over everything (the TV too) */
@@ -149,9 +149,10 @@
      under it (phone upright) instead of covering it. Sizes are set in px by tvLayout(). */
   #cliff-tv { position: absolute; top: 8px; right: 8px; z-index: 1; background: rgba(40,40,44,.9); color: #fff;
     border: 1px solid #555; border-radius: 18px; font-size: .95rem; font-weight: 700; padding: 6px 12px; cursor: pointer; }
-  body.cliff-split #tv-turn, body.cliff-split #tv-cliff, body.cliff-split #cliff-tv { display: none !important; }
+  body.cliff-split #tv-turn, body.cliff-split #tv-cliff, body.cliff-split #tv-simon, body.cliff-split #cliff-tv { display: none !important; }
   body.cliff-split #tv-close { font-size: .9rem; padding: 6px 12px; }
-  #cliff-dock { display: none; position: sticky; top: 0; z-index: 50; width: 100%; margin: 0 0 10px;
+  #cliff-dock, #simon-dock { display: none; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 900;
+    width: auto; margin: 0; box-shadow: 0 4px 18px rgba(0,0,0,.6);
     background: #ffd228; color: #000; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: 800;
     padding: 14px; cursor: pointer; }
   .hamburger-btn {
@@ -186,6 +187,8 @@
   #begin-intro-btn:active, #go-music-btn:active { transform: scale(.97); filter: brightness(1.3); }
   #begin-intro-btn.sent, #go-music-btn.sent { background: #1f7a43; border-color: #3ba55c; opacity: 1; cursor: default; }
   #begin-intro-btn.failed, #go-music-btn.failed { background: #b35c00; border-color: #ff9a3c; }
+  #practice-duck-btn { font-size: 1.1rem; padding: 18px 14px; width: 100%; }
+  #practice-duck-btn.sent { background: #7a5a1f; border-color: #ffd228; }
   .btn .spin { display: inline-block; width: .8em; height: .8em; margin-right: .5em; vertical-align: -.08em; border: 3px solid rgba(255,255,255,.35);
                border-top-color: #fff; border-radius: 50%; animation: btnspin .8s linear infinite; }
   @keyframes btnspin { to { transform: rotate(360deg); } }
@@ -352,6 +355,8 @@
     <button class="btn primary big" id="begin-intro-btn" onclick="beginIntro()">BEGIN</button>
     <div class="lockdown-hint" id="begin-intro-hint">Starts the show. Any panel button does the same.</div>
     <button class="btn big" style="margin-top:10px" onclick="backToMenu()">BACK TO SHOW MENU</button>
+    <button class="btn danger big blackout-toggle" style="margin-top:10px" onclick="toggleBlackout()">BLACKOUT + MUTE</button>
+    <button class="btn big" style="margin-top:10px" onclick="reconnectGamepad()">RECONNECT GAMEPAD</button>
   </section>
 
   <!-- Show-start lockdown (2026-08-18): shown ONLY while show_phase ==
@@ -365,8 +370,21 @@
        only thing offered here. -->
   <section id="intro-lockdown" style="display:none">
     <div class="lockdown-label">Show is starting &mdash; intro playing</div>
+    <!-- 2026-12-07: the host's reminder of who sings the practice song -->
+    <div id="practice-song-note" style="display:none; margin:0 0 12px; padding:10px 12px; border:2px solid #ffd228;
+         border-radius:10px; text-align:center; font-size:1.15rem; line-height:1.35"></div>
     <button class="btn primary big" id="go-music-btn" onclick="skipIntro()">GO TO THE MUSIC</button>
     <div class="lockdown-hint" id="go-music-hint">The intro theme loops under the host until this (or any panel button):<br>then the wheel or "Let's Play" and the first song.</div>
+    <!-- 2026-12-07: the practice song down to ~40% while the host talks, until the wheel / first song -->
+    <button class="btn big" id="practice-duck-btn" onclick="practiceDuck()" style="display:none; margin-top:14px">LOWER VOLUME</button>
+    <!-- 2026-12-13 (operator): the open had no way back -- start it over, back to BLACK, stop, blackout. -->
+    <div class="row" style="margin-top:18px">
+      <button class="btn" style="flex:1" onclick="restartIntro(true)">RESTART INTRO</button>
+      <button class="btn" style="flex:1" onclick="restartIntro(false)">BACK TO BEGIN</button>
+    </div>
+    <button class="btn danger big blackout-toggle" style="margin-top:10px" onclick="toggleBlackout()">BLACKOUT + MUTE</button>
+    <button class="btn danger" style="margin-top:10px;width:100%" onclick="stopShow()">STOP GAME</button>
+    <button class="btn big" style="margin-top:10px" onclick="reconnectGamepad()">RECONNECT GAMEPAD</button>
   </section>
 
   <!-- Connection health (2026-10-18, drivers/net_health_engine.py): amber =
@@ -376,6 +394,9 @@
   <div id="net-banner" style="display:none; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
     <div style="font-weight:700; margin-bottom:4px;" id="net-banner-title"></div>
     <div style="font-size:.82rem; color:#ddd;" id="net-banner-text"></div>
+    <div style="font-size:.85rem; color:#fff; margin-top:6px;" id="net-banner-why"></div>
+    <div style="font-size:.78rem; color:#aab; margin-top:4px;" id="net-banner-link"></div>
+    <a href="/net" target="_blank" style="font-size:.78rem; color:#9cc9ff;">Network log for the day &rsaquo;</a>
     <button class="btn" style="margin-top:10px; display:none" id="net-continue-btn" onclick="netContinue()">CONTINUE ANYWAY</button>
   </div>
 
@@ -388,6 +409,7 @@
     <div class="pbar" id="pb-round"><div class="track"><div class="fill"></div></div><div class="lab"></div></div>
     <div class="pbar" id="pb-q" style="display:none"><div class="track"><div class="segs"></div></div><div class="lab"></div></div>
   </div>
+  <div id="uptime-solo" style="display:none;font-size:.8rem;color:#9ad;margin:0 0 12px"></div>
   <section id="q-panel" style="display:none">
     <div id="lb-q" style="display:none"></div>
     <!-- Up next (2026-11-28, was the "Upcoming Question (Host Preview)" block lower down) -->
@@ -547,6 +569,26 @@
         <td style="padding:5px 4px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;width:70px">${night}</td></tr>`;
     }).join('') + '</table>';
   }
+  // 2026-12-11: how long the machine has been on (battery estimate): under the Night line while a
+  // night runs, otherwise on its own line under the progress bars.
+  function upLine(d, nightOn) {
+    const old = document.getElementById('uptime-line'), solo = document.getElementById('uptime-solo');
+    if (old) old.remove();
+    solo.style.display = 'none';
+    if (!d || d.uptime_s == null) return;
+    const s = d.uptime_s, h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    const txt = `machine on ${h ? h + 'h ' : ''}${m}m`;
+    if (nightOn) {
+      const div = document.createElement('div');
+      div.id = 'uptime-line';
+      div.style.cssText = 'font-size:.8rem;color:#9ad';
+      div.textContent = txt;
+      _pb('pb-night', '.lab').appendChild(div);
+    } else {
+      solo.textContent = txt;
+      solo.style.display = '';
+    }
+  }
   async function progRefresh() {
     let d;
     try { d = await (await fetch('/api/show/progress', {cache: 'no-store'})).json(); } catch (e) { return; }
@@ -555,6 +597,7 @@
     const mins = (s) => s < 90 ? `${Math.max(0, Math.round(s))} s` : `${Math.round(s / 60)} min`;
     const nightOn = !!(d && d.ok && d.night);
     if (nightOn) nightBar(d.night, esc); else { document.getElementById('pb-night').style.display = 'none'; _nightFin = null; }
+    upLine(d, nightOn);
     const nb = nightOn && d.night.in_break;
     document.getElementById('pb-show').style.display = nb ? 'none' : '';
     if (nb) {          // between two shows: the round bar counts the break down
@@ -567,6 +610,16 @@
     }
     if (!d || !d.ok || !d.round) { el.style.display = nightOn ? '' : 'none'; document.getElementById('pb-round').style.display = nightOn ? 'none' : ''; document.getElementById('pb-show').style.display = nightOn ? 'none' : ''; _qBarLast = null; return; }
     document.getElementById('pb-round').style.display = '';
+    if (d.ended) {     // 2026-12-12: the show is over -- full bars and the time it ended
+      const at = new Date(d.ended_at * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+      barSet('pb-show', 1, 0, `<b>Show</b> &middot; finished<div>ended at <b class="fin">${at}</b></div>`);
+      _pb('pb-show', '.marks').innerHTML = '';
+      barSet('pb-round', 1, 0, `<b>Round ${d.round}/${d.rounds}</b> &middot; done`);
+      document.getElementById('pb-round').classList.remove('brk');
+      document.getElementById('pb-round').title = document.getElementById('pb-show').title = '';
+      el.style.display = '';
+      return;
+    }
     const fin = new Date(d.finish_at * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
     const past = d.show_elapsed_s || 0, all = past + d.show_left_s;
     barSet('pb-show', past, d.show_left_s, `<b>Show</b> &middot; ${mins(d.show_left_s)} left<div>ends about <b class="fin">${fin}</b></div>`);
@@ -589,6 +642,16 @@
   function nightBar(n, esc) {
     const now = Date.now() / 1000;
     const clock = (t) => new Date(t * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+    if (n.ended) {     // 2026-12-12: the night is over -- full bar and the time it ended
+      _nightFin = null; _nightWas = null;
+      barSet('pb-night', 1, 0, '');
+      _pb('pb-night', '.marks').innerHTML = '';
+      _pb('pb-night', '.lab').innerHTML = `<b>Night</b> &middot; all ${n.count} shows finished` +
+        `<div>ended at <b class="fin">${clock(n.ended_at)}</b></div>`;
+      document.getElementById('pb-night').title = '';
+      document.getElementById('pb-night').style.display = '';
+      return;
+    }
     const hm = (s) => { s = Math.max(0, Math.round(s / 60)); return s < 60 ? `${s} min` : `${Math.floor(s / 60)} h ${String(s % 60).padStart(2, '0')} m`; };
     if (_nightFin == null) _nightFin = n.finish_at;
     else if (Math.abs(n.finish_at - _nightFin) >= NIGHT_MOVE_S) {
@@ -611,6 +674,35 @@
   }
   lbRefresh(); setInterval(lbRefresh, 1000);
   progRefresh(); setInterval(progRefresh, 5000);
+
+// TV picture status + RESTART TV PICTURE (2026-12-12): graphics/rig_view.py checks that its picture
+// really reaches the screen; the button does what pulling and replugging the HDMI cable did.
+async function tvPicRefresh() {
+  const box = document.getElementById('tv-pic');
+  if (!box) return;
+  let d;
+  try { d = await (await fetch('/api/tv-view', {cache: 'no-store'})).json(); } catch (e) { return; }
+  if (!d || !d.ok || d.practice) { box.style.display = 'none'; return; }
+  const s = d.screen || {};
+  let txt, col;
+  if (!d.enabled) { txt = 'TV view is off'; col = '#888'; }
+  else if (!s.connected) { txt = 'No TV detected on HDMI'; col = '#888'; }
+  else if (!s.window) { txt = s.settling ? 'TV found: opening the board...' : 'TV found: board not open'; col = '#ffcc00'; }
+  else if (s.ok === true) { txt = '\u2714 Board is on the TV' + (s.size ? ` (${s.size[0]}\u00d7${s.size[1]})` : ''); col = '#5fd35f'; }
+  else if (s.ok === false) { txt = '\u26a0 Board is NOT reaching the TV: fixing itself, or press RESTART'; col = '#ff6b6b'; }
+  else { txt = 'Board open: checking the TV...'; col = '#ffcc00'; }
+  document.getElementById('tv-pic-text').textContent = txt;
+  document.getElementById('tv-pic-text').style.color = col;
+  box.style.display = '';
+}
+async function tvPicRestart() {
+  const b = document.getElementById('tv-pic-btn');
+  b.disabled = true; b.textContent = 'RESTARTING...';
+  try { await fetch('/api/tv-view/restart', {method: 'POST'}); } catch (e) {}
+  setTimeout(() => { b.disabled = false; b.textContent = 'RESTART TV PICTURE'; tvPicRefresh(); }, 4000);
+  tvPicRefresh();
+}
+tvPicRefresh(); setInterval(tvPicRefresh, 4000);
   </script>
 
   <section>
@@ -821,6 +913,7 @@
          rounds now). -->
 
     <button id="cliff-dock" onclick="cliffOpen()">&#9650; CLIFFHANGER CONTROLS</button>
+    <button id="simon-dock" onclick="simonOpen()">&#9650; TIPSY SIMON CONTROLS</button>
     <!-- Rounds box retired 2026-12-04 (operator): END ROUND, the night line and the solo-challenge picker
          are gone. The progress bars and leaderboard cover the rest, and Cliffhanger has its own host screen.
          What's left shows up only during a Tipsy Simon round, which still needs a team picked here. -->
@@ -837,6 +930,13 @@
         <button class="btn" style="flex:1" id="solo-cancel-btn" onclick="soloCancel()">CANCEL (no points)</button>
       </div>
     </section>
+
+    <!-- Lobby polls (2026-12-13): the phones' poll answers, all nights together, one vote per name
+         (drivers/poll_stats.py). -->
+    <details id="polls-section" class="advanced-group" ontoggle="pollsRefresh()">
+      <summary>Lobby polls &mdash; results</summary>
+      <div id="polls-body" style="font-size:.85rem;color:#ccc">&hellip;</div>
+    </details>
 
     <section id="show-controls-section">
       <h2>Show</h2>
@@ -869,6 +969,10 @@
           onchange="dmxHoldSend({brightness: parseInt(this.value, 10)})">
       </label>
       </details>
+      <div id="tv-pic" style="display:none;margin-top:8px;font-size:.85rem">
+      <span id="tv-pic-text"></span>
+      <button class="btn" id="tv-pic-btn" onclick="tvPicRestart()" style="margin-left:8px;padding:4px 10px;font-size:.8rem">RESTART TV PICTURE</button>
+    </div>
     </section>
 
     <details class="advanced-group" id="advanced-panel" ontoggle="advancedOnToggle()">
@@ -1128,6 +1232,11 @@
     <!-- Listen here (2026-11-25): web/static/listen.js (shared with Setup + Countdown) -->
     <section><div id="listen-slot"></div></section>
 
+    <!-- 2026-12-15 (operator): back, at the very end -- the gamepad is the host spotlight's switch now -->
+    <section>
+      <button class="btn big" onclick="reconnectGamepad()">RECONNECT GAMEPAD</button>
+    </section>
+
   </div>
 
   <div class="modal-backdrop" id="stop-modal">
@@ -1177,6 +1286,7 @@
   <button id="tv-turn" onclick="tvTurn()" title="Turn the picture if it sits sideways">&#8635; TURN</button>
   <button id="tv-close" onclick="tvClose()">&#10005; CLOSE</button>
   <button id="tv-cliff" onclick="cliffOpen()">CLIFFHANGER CONTROLS</button>
+  <button id="tv-simon" onclick="simonOpen()">TIPSY SIMON CONTROLS</button>
 </div>
 <div id="cliff-overlay">
   <iframe id="cliff-frame" title="Cliffhanger controls"></iframe>
@@ -1285,9 +1395,12 @@ document.addEventListener('keydown', (e) => {
 // over the Remote page and the TV, as soon as a Cliffhanger round's pregame comes up. It used to send this
 // page off to /cliff, which was easy to lose (and closed the TV). While a Cliffhanger is on, the yellow
 // CLIFFHANGER CONTROLS button (top of this page, and on the TV) always brings it back.
-function cliffOpen() {
+function cliffOpen() { ctlOpen('/cliff?embed=1'); }
+// Tipsy Simon controls (2026-12-13): the same overlay, the /simon page (team at the controls + NEW PLAYER?).
+function simonOpen() { ctlOpen('/simon?embed=1'); }
+function ctlOpen(src) {
   const ov = document.getElementById('cliff-overlay'), fr = document.getElementById('cliff-frame');
-  if (!fr.getAttribute('src') || fr.getAttribute('src') === 'about:blank') fr.src = '/cliff?embed=1';
+  if (fr.getAttribute('src') !== src) fr.src = src;
   ov.classList.add('open');
   if (_tv.open) tvRelayout();                                    // TV already up: share the screen with it
 }
@@ -2193,7 +2306,7 @@ function showToast(msg) {
 async function reconnectGamepad() {
   showToast('Reconnecting gamepad...');
   const d = await api('/api/system/reconnect-gamepad', { method: 'POST' });
-  if (!d || !d.ok || !d.devices.length) {
+  if (!d || !d.ok || !(d.devices || []).length) {
     showToast('No paired Bluetooth gamepad found.');
     return;
   }
@@ -2330,6 +2443,34 @@ function startButtonsRender(d) {
     ? 'The intro theme loops under the host until this (or any panel button):<br>then the practice question (not scored), the wheel or "Let\'s Play" and the first song.'
     : 'The intro theme loops under the host until this (or any panel button):<br>then the wheel or "Let\'s Play" and the first song.';
   if (hint.dataset.text !== hintText) { hint.dataset.text = hintText; hint.innerHTML = hintText; }
+  // LOWER VOLUME (2026-12-07): while the practice song is up
+  const duck = document.getElementById('practice-duck-btn');
+  const songUp = d.show_phase === 'intro' && (d.opening_stage === 'practice' || d.opening_stage === 'practice_hold');
+  duck.style.display = songUp ? '' : 'none';
+  const note = document.getElementById('practice-song-note'), ps = d.practice_song || [];
+  note.style.display = songUp && ps.length ? '' : 'none';
+  if (songUp && ps.length) {
+    const t = `<div style="font-size:.8rem;opacity:.75;letter-spacing:.05em">PRACTICE SONG</div>`
+      + `<b>&ldquo;${ps[0]}&rdquo;</b><br>by <b style="color:#ffd228">${ps[1]}</b>`;
+    if (note.dataset.t !== t) { note.dataset.t = t; note.innerHTML = t; }
+  }
+  if (!(_duckSent && Date.now() - _duckSent < 3000)) _duckRender(!!d.practice_ducked);
+}
+let _duckSent = 0, _ducked = false;
+function _duckRender(on) {
+  _ducked = on;
+  const b = document.getElementById('practice-duck-btn');
+  const t = on ? 'VOLUME LOWERED (40%) &mdash; TAP TO RESTORE' : 'LOWER VOLUME';
+  if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = t; }
+  b.classList.toggle('sent', on);
+}
+async function practiceDuck() {
+  const want = !_ducked;
+  _duckSent = Date.now();
+  _duckRender(want);
+  const d = await api('/api/show/practice-duck', { method: 'POST', headers: {'Content-Type': 'application/json'},
+                                                    body: JSON.stringify({on: want}) });
+  if (d && d.ok) _duckRender(!!d.ducked);
 }
 function beginIntro() { _startPress('begin-intro-btn', '/api/show/begin-intro', 'STARTING'); }
 
@@ -2359,7 +2500,8 @@ async function roundsRefresh() {
   // Only a Tipsy Simon round brings the box back (the team has to be picked here).
   const simon = !!d.goal && !d.in_intermission && d.type === 'solo_challenge' && d.solo_game === 'simon';
   const simonPlaying = _soloView && _soloView.phase === 'playing';
-  document.getElementById('rounds-section').style.display = simon || simonPlaying ? '' : 'none';
+  // 2026-12-13: the Tipsy Simon controls (/simon, over this page like Cliffhanger's) replace this box.
+  document.getElementById('rounds-section').style.display = 'none';
   if (!d.goal) { el.textContent = 'No round yet -- start a show.'; return; }
   el.innerHTML = d.in_intermission
     ? `<b>Intermission</b> &mdash; next: ${d.name} (${d.type})${d.goal ? ', first to ' + d.goal : ''}`
@@ -2369,7 +2511,7 @@ async function roundsRefresh() {
       ? `<b>${d.name}${planned}</b> (${d.solo_game === 'simon' ? 'Tipsy Simon' : 'solo challenge'}) &mdash; pick the team below and press START CHALLENGE`
       : `<b>${d.name}${planned}</b> (${d.type}) &mdash; ${d.goal ? 'first to ' + d.goal + 'p' : 'most points wins'} &middot; ${d.unit || 'song'} ${Math.min(d.songs_played, d.song_limit)} of ${d.song_limit}`;
 }
-let _soloTeamsKey = '', _soloRoundGame = '', _soloTeams = [], _soloView = null;
+let _soloTeamsKey = '', _soloRoundGame = '', _soloTeams = [], _soloView = null, _simonWas = false;
 async function soloRefresh() {
   const d = await api('/api/solo/status');
   if (!d || !d.ok) return;
@@ -2397,10 +2539,30 @@ async function soloRefresh() {
     sessionStorage.setItem('cliffPregame', d.pregame.id);
     cliffOpen();
   }
-  cliffActive(!!(d.pregame || d.cliff || (d.round_game === 'cliffhanger')));
+  const cliffOn = !!(d.pregame || d.cliff || (d.round_game === 'cliffhanger'));
+  cliffActive(cliffOn);
+  // Tipsy Simon round's game running: its controls open here once as it starts (CLOSE sticks; the
+  // TIPSY SIMON CONTROLS button at the top brings them back).
+  // 2026-12-14: the button stays up for the whole Tipsy Simon round (not only while a game runs), floats
+  // at the bottom of the screen, and is on the TV view too -- a closed panel can always come back.
+  // 2026-12-15: a Cliffhanger on screen always wins -- both buttons float in the same spot, and a stale
+  // Simon flag once forced the Simon panel up over the Cliffhanger controls.
+  const simonOn = !!d.simon_round && !cliffOn;
+  const simonDock = !cliffOn && (simonOn || d.round_game === 'simon');
+  document.getElementById('simon-dock').style.display = simonDock ? 'block' : 'none';
+  document.getElementById('tv-simon').style.display = simonDock ? 'block' : 'none';
+  if (simonOn && !_simonWas) simonOpen();
+  _simonWas = simonOn;
+  const anyDock = simonDock || document.getElementById('cliff-dock').style.display === 'block';
+  document.body.style.paddingBottom = anyDock ? '80px' : '';     // the floating button never hides the page's end
   const v = d.view;
   _soloView = v || null;
   const st = document.getElementById('solo-status');
+  if (v && v.kind === 'points') {
+    // Tipsy Simon round (2026-12-12): starts on its own; START only says which team is playing.
+    st.textContent = v.phase === 'result' ? `${v.team}: ${v.points} points (${v.detail})` + (v.delta ? ` -- +${v.delta} night score` : ' -- no team picked, not added')
+      : `Tipsy Simon: ${v.team === '1 UP' ? 'pick the team playing, then START' : v.team + ' is playing'} -- ${v.rounds} cleared, ${v.points} pts`;
+  } else
   if (v && v.phase === 'playing') st.textContent = `${v.team} is playing ${v.challenge}` + (v.round != null ? ` -- ${v.round} cleared` : '');
   else if (v && v.phase === 'result') st.textContent = `${v.team} ${v.result === 'win' ? 'WON' : 'lost'} (${v.delta >= 0 ? '+' : ''}${v.delta}) -- ${v.detail}`;
   else st.textContent = d.can_start ? (d.solo_round ? 'This round is a solo challenge -- ready.' : 'Ready.') : (d.why_not || '');
@@ -2416,6 +2578,9 @@ async function soloStart() {
   const team = sel.options[sel.selectedIndex].text;
   const t = _soloTeams.find(x => x.player_id === pid) || {};
   const amt = game === 'cliffhanger' ? (t.cliff_stakes || 0) : 1500;
+  if (_soloView && _soloView.kind === 'points') {
+    if (!confirm(`${team} is the team playing this Tipsy Simon round (100 points a round, double past 10)?`)) return;
+  } else
   if (!confirm(`${team} plays ${document.getElementById('solo-game').selectedOptions[0].text} -- win +${amt}, lose -${amt} (not below 0). Start?`)) return;
   const r = await api('/api/solo/start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
                                           body: JSON.stringify({ player_id: pid, challenge: game }) });
@@ -2430,6 +2595,31 @@ async function soloCancel() {
 }
 setInterval(soloRefresh, 2000);
 soloRefresh();
+// Lobby polls card (2026-12-13): every poll's answers so far -- one vote per person (by name), all nights.
+async function pollsRefresh() {
+  const box = document.getElementById('polls-section');
+  if (!box.open) return;
+  const d = await api('/api/polls/stats');
+  if (!d || !d.ok) return;
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const top = (p) => Math.max(0, ...p.options.map(o => o.votes));
+  const html = (d.polls || []).map(p => `
+    <div style="margin:10px 0 14px">
+      <div style="font-weight:700;color:#fff">${esc(p.question)}
+        ${p.question === d.showing ? '<span style="color:#ffd228;font-weight:400;font-size:.75rem"> &bull; on the phones now</span>' : ''}
+        ${p.retired ? '<span style="color:#888;font-weight:400;font-size:.75rem"> (no longer asked)</span>' : ''}</div>
+      <div style="color:#999;font-size:.75rem;margin-bottom:4px">${p.voters} ${p.voters === 1 ? 'person' : 'people'} answered</div>
+      ${p.options.map(o => `
+        <div style="position:relative;background:#18181b;border:1px solid #2c2c30;border-radius:6px;margin:3px 0;overflow:hidden">
+          <div style="position:absolute;inset:0 auto 0 0;width:${o.pct}%;background:${o.votes && o.votes === top(p) ? '#3a5f2a' : '#2a3a55'}"></div>
+          <div style="position:relative;display:flex;justify-content:space-between;padding:4px 8px">
+            <span>${esc(o.text)}</span><span style="font-variant-numeric:tabular-nums">${o.votes} &middot; ${o.pct}%</span></div>
+        </div>`).join('')}
+    </div>`).join('') || 'No polls set up.';
+  const body = document.getElementById('polls-body');
+  if (body._html !== html) { body.innerHTML = html; body._html = html; }
+}
+setInterval(pollsRefresh, 5000);
 
 let _nightBreak = false;
 async function intermissionEndNow() {
@@ -2525,6 +2715,12 @@ function renderNetHealth(n) {
     if (n.holding) text += ' — next question is waiting until it recovers.';
     else if (red && n.override) text += ' — continuing anyway.';
     document.getElementById('net-banner-text').textContent = text;
+    // 2026-12-14: the Pi's own WiFi (band, channel, signal now / worst lately, link speed) + ping times
+    document.getElementById('net-banner-link').textContent = n.link || '';
+    // 2026-12-14: best guess at where the weakness is (net_health_engine._diagnose)
+    const why = n.diagnosis || [];
+    document.getElementById('net-banner-why').innerHTML = why.length
+      ? '<b>Likely:</b> ' + why.map((t) => String(t).replace(/</g, '&lt;')).join('<br><b>Also:</b> ') : '';
     document.getElementById('net-continue-btn').style.display = n.holding ? '' : 'none';
   }
   // Per-phone list: only the ones worth a look.
@@ -2574,6 +2770,7 @@ async function refreshGamepadStatus() {
   showSign(d.show_selected);
   startButtonsRender(d);
   document.getElementById('intro-lockdown').style.display = (d.show_phase === 'intro') ? '' : 'none';
+  if (d.show_phase === 'dark' || d.show_phase === 'intro') refreshBlackout();
   document.getElementById('live-panel').style.display = (d.show_phase === 'live') ? '' : 'none';
 
   const banner = document.getElementById('show-banner');
@@ -2649,11 +2846,17 @@ async function refreshGamepadStatus() {
 }
 
 function renderBlackout(active) {
-  const b = document.getElementById('blackout-btn');
-  if (!b) return;
-  b.textContent = active ? 'BLACKOUT ON \u2014 PRESS TO RESUME' : 'BLACKOUT + MUTE';
-  b.style.background = active ? '#fff' : '';
-  b.style.color = active ? '#000' : '';
+  // every blackout button: the Application one and the copies on the BLACK / intro screens (2026-12-13)
+  document.querySelectorAll('#blackout-btn, .blackout-toggle').forEach(b => {
+    b.textContent = active ? 'BLACKOUT ON \u2014 PRESS TO RESUME' : 'BLACKOUT + MUTE';
+    b.style.background = active ? '#fff' : '';
+    b.style.color = active ? '#000' : '';
+  });
+}
+function restartIntro(play) {
+  if (!confirm(play ? 'Start the intro over from the top?' : 'Stop the intro and go back to BLACK (BEGIN)?')) return;
+  api('/api/show/restart-intro', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({play})}).then(refreshGamepadStatus);
 }
 
 function renderPause(paused) {

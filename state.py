@@ -2,6 +2,39 @@
 import time
 import config
 
+
+# Persisted DMX hold (2026-12-11): {"enabled", "override_color", "color_index", "brightness"}
+import json as _json, os as _os
+DMX_HOLD_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "dmx_hold.json")
+_DMX_HOLD_KEYS = {"enabled": "show_dmx_hold", "override_color": "show_dmx_hold_override_color",
+                  "color_index": "show_dmx_hold_color_index", "brightness": "show_dmx_hold_brightness"}
+
+
+def load_dmx_hold(st):
+    try:
+        with open(DMX_HOLD_FILE, encoding="utf-8") as f:
+            saved = _json.load(f)
+    except FileNotFoundError:
+        return
+    except Exception as e:
+        print(f"[STATE] Could not read {DMX_HOLD_FILE}: {e}")
+        return
+    for key, attr in _DMX_HOLD_KEYS.items():
+        if key in saved:
+            setattr(st, attr, type(getattr(st, attr))(saved[key]))
+
+
+def save_dmx_hold(st):
+    data = {key: getattr(st, attr) for key, attr in _DMX_HOLD_KEYS.items()}
+    tmp = DMX_HOLD_FILE + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            _json.dump(data, f)
+        _os.replace(tmp, DMX_HOLD_FILE)
+    except Exception as e:
+        print(f"[STATE] Could not save {DMX_HOLD_FILE}: {e}")
+
+
 class State:
     MODE_DJ = 0
     MODE_GAME = 1
@@ -566,6 +599,25 @@ class State:
         self.simon_active_pad_held = False  # True while a physical button is held (release-driven, ignores simon_active_pad_until) -- see drivers/simon_engine.py's press()/release()
         self.simon_fail_started_at = 0.0
         self.simon_source = "joystick"  # "joystick" | "hardware" -- governs what happens after the loss flash (restart vs. return to DJ)
+        # Tipsy Simon round (2026-12-12, drivers/simon_round.py): "go" = 1 UP / GO! waiting for green,
+        # "final" = the closing score screen; simon_source "round".
+        self.simon_go_started_at = 0.0
+        self.simon_final_started_at = 0.0
+        self.simon_final_rounds = 0
+        self.simon_final_points = 0
+        # Tipsy Simon game-over stages (2026-12-13, drivers/simon_round.py): "" | "dethroned" | "tally" |
+        # "gameover" | "newplayer" -- all inside simon_phase "final"
+        self.simon_stage = ""
+        self.simon_stage_at = 0.0
+        self.simon_team_label = ""          # the team at the controls (top of the board), "" = 1 UP
+        self.simon_dethroned_team = ""      # the champion just beaten
+        self.simon_tally_step = 0.25        # seconds per round in the count-up
+        self.simon_best_label = ""          # best game so far this round: team
+        self.simon_best_points = 0
+        # Cliffhanger's closing tally (2026-12-12): when it began (0 = none), the change, the team.
+        self.cliff_tally_at = 0.0
+        self.cliff_tally_points = 0
+        self.cliff_tally_team = ""
         self.simon_intro_started_at = 0.0
         self.simon_last_input_at = 0.0  # reset on entering "input" and on every press -- drives the 20s no-input timeout
         self.simon_get_ready_started_at = 0.0
@@ -641,6 +693,7 @@ class State:
         # twinkle-vs-fade-to-black swap (lighting_engine.py) key off the
         # same timestamp so they can never drift out of sync with each other.
         self.show_outro_message = ""
+        self.show_outro_message2 = ""      # a night's last show: stage two ("...AND THE NIGHT!" / "Y WINS TRIVIA NIGHT!")
         self.show_outro_enabled = True   # the loaded show's "outro" setting (False = straight to blackout + mellow music)
         self.show_outro_music_ends_at = 0.0
 
@@ -665,6 +718,15 @@ class State:
         self.night_break = False            # the intermission between two shows
         self.night_prev_show = ""           # the show that just ended (phones' board title)
         self.night_started_at = 0.0         # when the night's first show began its intro (remote's night bar)
+        self.night_scores = {}              # player_id -> points over the night's finished shows (2026-12-12)
+        # RESUME (2026-12-15, drivers/failover_engine.py): one id per started show -- a night's shows
+        # share it -- so the resume save knows a NEW run began (the old save moves to "previous").
+        self.show_run_id = ""
+        # A resumed song whose question was already graded: no question again for it (one shot).
+        self.resume_skip_question_key = ""
+        # The running show's outro came from the host stopping it (panel STOP), not its natural end.
+        self.show_end_by_host = False
+        self.show_ended_at = 0.0            # when the show's outro began (remote's bars read "finished", 2026-12-12)
         self.show_song_ending = ""         # saved ending of the playing song: "" | "full" | "quiz" | "cut"
         self.show_spin_active = False      # a wheel spin (or the fade/stab around it) owns the show right now
         self.show_wheel_started_at = 0.0   # when the wheel began spinning (0 = not spinning)
@@ -705,6 +767,10 @@ class State:
         # (still solid); on = the swatch above.
         self.show_dmx_hold_override_color = False
         self.show_dmx_hold_brightness = 100   # percent, 0-100
+        # 2026-12-11: the hold settings are saved to dmx_hold.json on every
+        # change (remote_server /api/show/dmx-hold), so they also survive
+        # app restarts and reboots, not just shows and nights.
+        load_dmx_hold(self)
         self.trivia_confirm_active = False
         self.trivia_confirm_until = 0.0
         # Blue, same "setup" window: kicks off a Bluetooth gamepad reconnect

@@ -6,8 +6,8 @@ from config import (
     DJ_THEME_ALL_OFF_INDEX, DJ_THEME_COUNT, DJ_COLOR_PALETTE,
     CHASE_PACE_MID_SECONDS, CHASE_PACE_FAST_SECONDS, CHASE_PACE_SLOW_SECONDS,
     DMX_NUM_FIXTURES,
-    DMX_QUESTION_FLASH_SECONDS, DMX_QUESTION_FADE_OUT_SECONDS,
-    DMX_QUESTION_FADE_IN_SECONDS, DMX_SONG_INTRO_FLASH_SECONDS, DMX_SONG_INTRO_BLACK_SECONDS,
+    DMX_QUESTION_HIT_DECAY_SECONDS, DMX_QUESTION_WHITE_LEVEL,
+    DMX_QUESTION_WHITE_HOLD_SECONDS, DMX_QUESTION_TO_THEME_SECONDS, DMX_SONG_INTRO_FLASH_SECONDS, DMX_SONG_INTRO_BLACK_SECONDS,
     DMX_SPARKLE_INTRO_SECONDS, DMX_SONG_TRANSITION_FADE_IN_SECONDS,
     DMX_SPARKLE_FADE_IN_SECONDS, DMX_SPARKLE_PERIOD_SECONDS,
     DMX_MYSTERY_FLASH_SECONDS, DMX_MYSTERY_FADE_OUT_SECONDS,
@@ -527,33 +527,60 @@ def _chase_pace_seconds(now):
     return CHASE_PACE_MID_SECONDS
 
 
-def _render_game_chase(t, now, level=1.0):
-    pace = _chase_pace_seconds(now)
-    step = int(t / pace) % _UPLIGHT_COUNT
-    for i in range(_UPLIGHT_COUNT):
-        on = (i == step)
-        dmx.set_uplight(i + 2, int((255 if on else 15) * level), 255, 255, 255)
+def _question_up():
+    """A question is on screen: Game Mode, or the "Who is this?" teaser,
+    which runs (and is answerable) while the matrix is still in DJ mode."""
+    if state.mode == state.MODE_GAME:
+        return True
+    return bool(state.mystery_active and not state.mystery_resolved
+                and state.factoid_question_started_at)
+
+
+_q_color_from = None   # song color crossfade (a song change mid-question)
+_q_color_to = None
+_q_color_at = 0.0
+_Q_COLOR_CROSSFADE_SECONDS = 3.0
+
+
+def _question_theme_color(now):
+    global _q_color_from, _q_color_to, _q_color_at
+    c = _current_color()
+    target = (c[0], c[1], c[2], c.white, c.amber, c.uv)
+    if _q_color_to is None:
+        _q_color_from = _q_color_to = target
+    elif target != _q_color_to:
+        p = min(1.0, (now - _q_color_at) / _Q_COLOR_CROSSFADE_SECONDS)
+        _q_color_from = tuple(x + (y - x) * p for x, y in zip(_q_color_from, _q_color_to))
+        _q_color_to, _q_color_at = target, now
+    p = min(1.0, (now - _q_color_at) / _Q_COLOR_CROSSFADE_SECONDS)
+    return tuple(x + (y - x) * p for x, y in zip(_q_color_from, _q_color_to))
 
 
 def _render_game_uplights(now):
-    """Game Mode uplights. For the first DMX_QUESTION_FLASH_SECONDS after a
-    question starts, the white chase runs as before; then it fades out and
-    the song's own DJ look fades back up and holds for the rest of the
-    question. Price Game phases and a question-less Game Mode keep the plain
-    chase."""
+    """Game Mode uplights (2026-12-11, operator: retire the flashing chase
+    while questions are asked -- readability). Once per new question: a
+    percussive hit, full white decaying to a steady white, held for reading,
+    then a slow fade into the song's own color, solid, until the next
+    question. A Game Mode with no question yet (and the Price Game's
+    banner/wait phases) just sits in the steady white."""
     started = state.factoid_question_started_at
+    white_level = 255 * DMX_QUESTION_WHITE_LEVEL
+    white = (255, 255, 255, 255, 0, 0)          # r, g, b, white, amber, uv
     if state.price_game_active or not started:
-        _render_game_chase(now, now)
+        dmx.set_all_uplights(int(white_level), *white[:3], white=white[3])
         return
-    elapsed = now - started
-    fade_out_at = DMX_QUESTION_FLASH_SECONDS
-    fade_in_at = fade_out_at + DMX_QUESTION_FADE_OUT_SECONDS
-    if elapsed < fade_out_at:
-        _render_game_chase(now, now)
-    elif elapsed < fade_in_at:
-        _render_game_chase(now, now, 1.0 - (elapsed - fade_out_at) / DMX_QUESTION_FADE_OUT_SECONDS)
-    else:
-        _render_dj_uplights(now, min(1.0, (elapsed - fade_in_at) / DMX_QUESTION_FADE_IN_SECONDS))
+    elapsed = max(0.0, now - started)
+    if elapsed < DMX_QUESTION_HIT_DECAY_SECONDS:
+        p = elapsed / DMX_QUESTION_HIT_DECAY_SECONDS
+        p = 1.0 - (1.0 - p) ** 2               # fast drop first, settles gently: a "hit"
+        dmx.set_all_uplights(int(255 + (white_level - 255) * p), *white[:3], white=white[3])
+        return
+    into_fade = elapsed - DMX_QUESTION_HIT_DECAY_SECONDS - DMX_QUESTION_WHITE_HOLD_SECONDS
+    p = 0.0 if into_fade <= 0 else min(1.0, into_fade / DMX_QUESTION_TO_THEME_SECONDS)
+    p = p * p * (3 - 2 * p)                    # smooth start and finish
+    theme = _question_theme_color(now)
+    r, g, b, w, a, u = (int(x + (y - x) * p) for x, y in zip(white, theme))
+    dmx.set_all_uplights(int(white_level), r, g, b, white=w, amber=a, uv=u)
 
 
 _HOLD_CROSSFADE_SECONDS = 1.5
@@ -728,13 +755,41 @@ def _render_show_dmx(now):
 
 
 def _render_show_intro_dmx(now):
-    """Show open (2026-10-14): a white chase across the uplights from the
-    first beat to the end of the intro -- the same _dj_theme_frame() chase
-    theme the old intro used, forced white."""
-    frame = _dj_theme_frame(now, SHOW_INTRO_CHASE_PERIOD_SECONDS, theme=1)
-    for i, dimmer in enumerate(frame):
-        dmx.set_uplight(i + 2, dimmer, dimmer, dimmer, dimmer, white=dimmer)
+    """Show open. 2026-12-14 (operator): the rapid white chase is gone -- dark until the centre marquee
+    lights up around TRIVIACADE, then steady white held; solid yellow for the Pac-Man practice round
+    (from the PLAY PRACTICE ROUND press on). drivers/show_engine.py::intro_dmx_look() decides."""
+    import config as _c
+    from drivers import show_engine
+    look = show_engine.intro_dmx_look(now)
+    if look == "yellow":
+        r, g, b, amber = _c.SHOW_PRACTICE_DMX_YELLOW
+        dmx.set_all_uplights(255, r, g, b, amber=amber)
+    elif look == "white":
+        lv = _c.SHOW_INTRO_DMX_WHITE_LEVEL
+        dmx.set_all_uplights(lv, lv, lv, lv, white=lv)
+    else:
+        dmx.set_all_uplights(0, 0, 0, 0)
     dmx.set_fixture1(0, 0, 0, 0)
+
+
+def _render_simon_intro_dmx(now):
+    """Simon intro jingle (2026-12-14, operator): the uplights show the game's colours as the pads light,
+    changing on the beat only (drivers/simon_intro_show.py::beat_pads). False = no choreography (the
+    normal lighting runs)."""
+    import config as _c
+    from drivers import simon_intro_show
+    if not simon_intro_show.available():
+        return False
+    pads = simon_intro_show.beat_pads(max(0.0, now - state.simon_intro_started_at))
+    if not pads:
+        dmx.set_all_uplights(0, 0, 0, 0)
+    else:
+        names = _c.SIMON_HW_COLOR_ORDER
+        for i in range(2, _c.DMX_NUM_FIXTURES + 1):
+            r, g, b, amber = _c.SIMON_DMX_COLORS[names[pads[(i - 2) % len(pads)]]]
+            dmx.set_uplight(i, 255, r, g, b, amber=amber)
+    dmx.set_fixture1(0, 0, 0, 0)
+    return True
 
 
 def _render_show_outro_dmx(now):
@@ -758,12 +813,34 @@ def _render_show_outro_dmx(now):
     dmx.set_fixture1(0, 0, 0, 0)
 
 
+def _render_pitch_demo_dmx(now):
+    """Pitch Demo: the uplights in config.PITCH_DEMO_SWEEP_ORDER, the colour sweep crossing them in turn."""
+    import config as _c
+    from drivers import pitch_demo
+    order = [i for i in _c.PITCH_DEMO_SWEEP_ORDER if 1 <= i <= _c.DMX_NUM_FIXTURES]
+    lit = set(order)
+    for k, idx in enumerate(order):
+        pos = k / max(1, len(order) - 1)
+        dimmer, r, g, b, w, a = pitch_demo.dmx_rgb(pos, now)
+        dmx.set_fixture(idx, dimmer, r, g, b, white=w, amber=a)
+    for idx in range(1, _c.DMX_NUM_FIXTURES + 1):
+        if idx not in lit:
+            dmx.set_fixture(idx, 0, 0, 0, 0)
+
+
 def update(now):
     """Per-frame DMX renderer, called once per frame from main.py. Owns
     the entire 176-channel frame and calls dmx.render() itself, replacing
     the old event-driven closures that used to live in inputs/gamepad.py."""
     dmx.maybe_reconnect()
     dmx.poll_pulses()
+
+    from drivers import pitch_demo
+    pitch_demo.update(now)              # the demo song's level; it stops when the demo does
+    if pitch_demo.active():
+        _render_pitch_demo_dmx(now)     # Pitch Demo (drivers/pitch_demo.py) owns the uplights
+        dmx.render()
+        return
 
     if state.show_phase != "live":
         # Highest-priority override, ahead of even Westminster -- Setup/
@@ -791,6 +868,10 @@ def update(now):
         dmx.render()
         return
 
+    if state.mode == state.MODE_SIMON and state.simon_phase == "intro" and _render_simon_intro_dmx(now):
+        dmx.render()
+        return
+
     # The Mystery Band sting and the song-intro sparkle both drive the DMX
     # rig, a physical system entirely separate from the LED matrix -- so
     # both are checked here, ahead of the DJ/Game mode branch below,
@@ -803,6 +884,16 @@ def update(now):
     # with something else at that exact instant.
     _resolve_pending_look(now)
     brightness = 1.0
+    if _question_up() and not (state.price_game_active and state.price_game_phase == "strobe"):
+        # 2026-12-11: while a question (or the "Who is this?" teaser) is on
+        # screen the question lighting owns the uplights -- the song-change
+        # flash/sparkle and the mystery sting no longer play over it, and
+        # its white -> color timeline isn't eaten by them.
+        if not _render_grade_flash(now):
+            _render_game_uplights(now)
+        _render_fixture1(now, brightness)
+        dmx.render()
+        return
     sting, sting_brightness, force_white = _mystery_sting_brightness(now)
     if sting:
         brightness = sting_brightness

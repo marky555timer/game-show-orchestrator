@@ -31,7 +31,7 @@ import serial.tools.list_ports
 
 import config
 from config import DMX_FIXTURE_CHANNELS, DMX_NUM_FIXTURES
-from drivers import dmx_head
+from drivers import dmx_head, host_spot_engine
 from state import state
 
 # FTDI FT232R, as reported by the Enttec DMX USB PRO itself (Manufacturer
@@ -193,6 +193,8 @@ class EnttecDMXPro:
         """Writes one fixture's channel block. Valid for fixtures 1-11."""
         if not (1 <= index <= DMX_NUM_FIXTURES):
             return
+        if host_spot_engine.is_spot_channel(index):
+            return      # the host's spotlight (2026-12-15): only drivers/host_spot_engine.py drives it
         base = self._fixture_base(index)
         values = (dimmer, r, g, b, white, amber, uv, strobe, auto, sound_active)
         for offset, val in enumerate(values):
@@ -261,6 +263,10 @@ class EnttecDMXPro:
             dmx_head.apply(self.dmx_data)
         except Exception as e:
             print(f"[DMX HEAD] apply failed: {e}")
+        try:
+            host_spot_engine.apply(self.dmx_data)
+        except Exception as e:
+            print(f"[HOST SPOT] apply failed: {e}")
         frame = self.dmx_data
         if state.lights_out:
             # Admin blackout / after-show dark bed: every light channel 0 on the wire (dmx_data
@@ -269,6 +275,8 @@ class EnttecDMXPro:
             for ch in (config.RELAY1_CHANNEL, config.RELAY2_CHANNEL, config.RELAY3_CHANNEL):
                 if 0 <= ch < len(frame):
                     frame[ch] = self.dmx_data[ch]
+            if not state.blackout_active:
+                host_spot_engine.apply(frame)     # the after-show dark bed keeps the host's spotlight
         if self.mode == "open":
             # Raw frame: start code (index 0, always 0) + channels 1..N. The sender thread adds the break.
             n = int(getattr(config, "DMX_OPEN_CHANNELS", 200)) + 1

@@ -38,12 +38,29 @@ def count():
     return len(_bot_ids())
 
 
-def add():
+def _orphan_names():
+    """Bot teams on the board that no running bot is playing (2026-12-15: after a power-off + resume the
+    teams came back with their scores, but the bot programs were gone -- "2 didn't lock in")."""
+    now = time.time()
+    live = {n.lower() for proc, n in _procs if proc.poll() is None}
+    return [p.get("name", "") for p in state.quiz_players.values()
+            if p.get("bot") and now - (p.get("last_seen") or 0) > 15
+            and str(p.get("name", "")).lower() not in live]
+
+
+def add(want=None):
     names = _names()
     taken = {str(p.get("name", "")).lower() for p in state.quiz_players.values()}
     taken |= {n.lower() for proc, n in _procs if proc.poll() is None}   # started, maybe not joined yet
-    offset = next((i for i, n in enumerate(names) if n.lower() not in taken
-                   and n[:20].lower() not in taken), len(_procs) % max(1, len(names)))
+    # a bot team nobody is playing is handed back first (the join takes the old team back by name)
+    orphans = [want] if want else _orphan_names()
+    orphan_idx = next((i for o in orphans for i, n in enumerate(names)
+                       if n.lower() == str(o).lower() or n[:20].lower() == str(o).lower()), None)
+    if want and orphan_idx is None:
+        return {"ok": False, "reason": f"'{want}' isn't one of the bots' names."}
+    offset = orphan_idx if orphan_idx is not None else next(
+        (i for i, n in enumerate(names) if n.lower() not in taken
+         and n[:20].lower() not in taken), len(_procs) % max(1, len(names)))
     try:
         log = open(_LOG, "a", encoding="utf-8")
         log.write(f"\n===== ADD BOT {time.strftime('%Y-%m-%d %H:%M:%S')} ({names[offset] if names else '?'}) =====\n")
@@ -91,3 +108,13 @@ def remove_all():
     threading.Timer(4.0, _sweep).start()
     print(f"[BOTS] Removed all bots ({n} team(s)).")
     return {"ok": True, "removed": n}
+
+
+def revive_later(delay=20.0):
+    """After a resume: give a running bot time to check in, then restart a bot for each bot team still
+    unplayed, so it takes its own team (and score) back."""
+    def _go():
+        for name in _orphan_names():
+            print(f"[BOTS] '{name}' came back with the resume but no bot is playing it -- restarting it.")
+            add(name)
+    threading.Timer(delay, _go).start()

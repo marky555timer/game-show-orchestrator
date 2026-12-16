@@ -52,6 +52,7 @@ _STATE_ANCHORS = (
     "medley_results_until",
     "westminster_chime_ends_at",
     "show_outro_music_ends_at",
+    "simon_intro_started_at",     # 2026-12-14: the choreographed jingle holds with the paused song
 )
 
 
@@ -144,6 +145,25 @@ def update(now):
 
 
 def _shift(dt):
+    # 2026-12-13: the show open runs on its own clock -- the how-to-play screens, the practice round,
+    # the wheel -- held too, so they stay in step with the paused intro song.
+    if state.show_phase == "intro":
+        for name in ("show_phase_started_at", "show_practice_started_at", "show_practice_music_ends_at",
+                     "show_wheel_started_at"):
+            v = getattr(state, name, 0.0)
+            if isinstance(v, (int, float)) and v > 0:
+                setattr(state, name, v + dt)
+        try:
+            from drivers import show_bed, show_engine
+            if show_bed._intro_started_at:
+                show_bed._intro_started_at += dt
+            a, b, t0, dur = show_bed._intro_ramp
+            show_bed._intro_ramp = (a, b, t0 + dt if t0 else t0, dur)
+            for k in ("at", "wait_intro_until", "held_at"):
+                if show_engine._seq and show_engine._seq.get(k):
+                    show_engine._seq[k] += dt
+        except Exception:
+            pass
     for name in _STATE_ANCHORS:
         v = getattr(state, name, 0.0)
         if isinstance(v, (int, float)) and v > 0 and math.isfinite(v):

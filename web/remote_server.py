@@ -96,7 +96,8 @@ _DESIGNER_HTML_PATH = os.path.join(_STATIC_DIR, "designer.html")
 _SIM_HTML_PATH = os.path.join(_STATIC_DIR, "show_sim.html")
 _BUTTONS_HTML_PATH = os.path.join(_STATIC_DIR, "buttons.html")
 _CLIFF_HTML_PATH = os.path.join(_STATIC_DIR, "cliff.html")
-_ADMIN_PAGES = {"/", "/setup", "/designer", "/library", "/questions", "/medley-edit", "/joyassign", "/countdown", "/buttons", "/cliff"}
+_SIMON_HTML_PATH = os.path.join(_STATIC_DIR, "simon.html")
+_ADMIN_PAGES = {"/", "/setup", "/pitch", "/designer", "/library", "/questions", "/medley-edit", "/joyassign", "/countdown", "/buttons", "/cliff", "/net"}
 
 app = FastAPI(title="Game Show Orchestrator Remote") if FastAPI else None
 
@@ -616,6 +617,25 @@ if app is not None:
         transport_next()
         return {"ok": True, "did": "next song"}
 
+    @app.post("/api/demo/key")
+    def demo_key(k: str = ""):
+        # The demo laptop's arrow keys + spacebar (graphics/rig_view.py, 2026-12-08). In the panel menu:
+        # left = green, right = red, space = blue (START). During a show: space = whatever comes next
+        # (/api/demo/space), an arrow moves the intro on.
+        if state.show_phase == "setup":
+            color = {"left": "green", "right": "red", "space": "blue"}.get(k)
+            if not color:
+                return {"ok": False, "did": ""}
+            from drivers import panel_menu
+            panel_menu.key_press(color)
+            return {"ok": True, "did": f"menu {color}"}
+        if k == "space":
+            return demo_space()
+        if state.show_phase == "intro":
+            show_engine.skip_intro()
+            return {"ok": True, "did": "intro"}
+        return {"ok": False, "did": ""}
+
     @app.get("/api/quiz/qr")
     def quiz_qr():
         # Renders fresh per request rather than caching -- this is hit
@@ -841,9 +861,16 @@ if app is not None:
     def show_progress():
         from drivers import round_engine
         try:
-            return round_engine.progress()
+            d = round_engine.progress()
         except Exception as e:
-            return {"ok": False, "reason": str(e)}
+            d = {"ok": False, "reason": str(e)}
+        # 2026-12-11: machine uptime under the Night line (operator estimates battery from it)
+        try:
+            with open("/proc/uptime") as f:
+                d["uptime_s"] = int(float(f.read().split()[0]))
+        except Exception:
+            pass
+        return d
 
     @app.get("/api/teams")
     def teams_list():
@@ -1365,7 +1392,20 @@ if app is not None:
         if not (0 <= body.index < len(opts)):
             return {"ok": False}
         _poll_votes.setdefault(body.poll_id, {})[body.player_id] = body.index
+        # 2026-12-13: kept for good on the admin page -- one vote per name, bots never count
+        player = state.quiz_players.get(body.player_id) or {}
+        if not player.get("bot"):
+            from drivers import poll_stats
+            poll_stats.record(q, opts[body.index], player.get("name") or player.get("initials"))
         return {"ok": True}
+
+    @app.get("/api/polls/stats")
+    def polls_stats():
+        """Admin page Lobby polls card (drivers/poll_stats.py): every poll's results so far."""
+        from drivers import poll_stats
+        b = _poll_bucket()
+        e = _poll_entry(b) if b is not None else None
+        return {"ok": True, "polls": poll_stats.summary(), "showing": e[0] if e else ""}
 
     @app.post("/api/player/select")
     def player_select(body: PlayerSelect):
@@ -2528,11 +2568,39 @@ if app is not None:
         return failover_engine.request_take()
 
     @app.post("/api/failover/resume-last")
-    def failover_resume_last():
-        # Setup page RESUME LAST SHOW: this machine picks its own last,
-        # unfinished show back up on the next song (after a restart/power cut).
+    def failover_resume_last(which: str = "last"):
+        # Setup page RESUME LAST SHOW / RESUME PREVIOUS SHOW (?which=prev, 2026-12-15): this machine
+        # picks one of its two saved shows back up where it was.
         from drivers import failover_engine
-        return failover_engine.request_resume_last()
+        return failover_engine.request_resume_last("prev" if which == "prev" else "last")
+
+    class TvViewSet(BaseModel):
+        enabled: bool
+
+    @app.get("/api/tv-view")
+    def tv_view_get():
+        # Setup page "TV view" box (2026-12-07): the full board on a screen plugged into the Pi's HDMI.
+        from graphics import tv_view, rig_feed
+        try:
+            screen = rig_feed.screen_status()
+        except Exception as e:
+            screen = {"error": str(e)}
+        return {"ok": True, "enabled": tv_view.enabled(), "practice": bool(config.PRACTICE_RIG),
+                "screen": screen}
+
+    @app.post("/api/tv-view/restart")
+    def tv_view_restart():
+        # 2026-12-12: RESTART TV PICTURE -- the same as unplugging and replugging the HDMI cable.
+        from graphics import rig_feed
+        rig_feed.restart_viewer()
+        return {"ok": True}
+
+    @app.post("/api/tv-view")
+    def tv_view_set(body: TvViewSet):
+        from graphics import tv_view
+        if config.PRACTICE_RIG:
+            return {"ok": True, "enabled": True, "practice": True}
+        return {"ok": True, "enabled": tv_view.set_enabled(body.enabled), "practice": False}
 
     @app.post("/api/autoadvance/linger")
     def autoadvance_linger(body: LingerSet):
@@ -3388,6 +3456,8 @@ if app is not None:
             "opening_stage": show_engine.opening_stage(),
             "practice_next": show_engine.practice_next(),
             "after_practice": show_engine.after_practice_next(),
+            "practice_ducked": show_engine.practice_ducked(),
+            "practice_song": list(config.PRACTICE_SONG),   # host's reminder on the remote (2026-12-07)
             "night": show_engine.night_view(),
             "show_selected": state.show_selected,
             "show_running": show_runner.running_name(),
@@ -3491,6 +3561,8 @@ if app is not None:
             state.show_dmx_hold_color_index = body.color_index % len(config.DJ_COLOR_PALETTE)
         if body.brightness is not None:
             state.show_dmx_hold_brightness = max(0, min(100, body.brightness))
+        import state as _state_mod
+        _state_mod.save_dmx_hold(state)    # 2026-12-11: survives restarts too
         print(f"[WEB REMOTE] DMX hold -> {_dmx_hold_status()}")
         return {"ok": True, **_dmx_hold_status()}
 
@@ -3527,6 +3599,17 @@ if app is not None:
             "tunnel_live": tunnel_engine.get_current_tunnel_url() != "",
             "internet_reachable": tunnel_engine.internet_reachable(),
         }
+
+    # Network day log (2026-12-14): web/static/net.html charts drivers/net_health_engine.py's minute rows.
+    @app.get("/net")
+    def net_page():
+        return FileResponse(os.path.join(_STATIC_DIR, "net.html"))
+
+    @app.get("/api/net/history")
+    def net_history(day: str = ""):
+        days = net_health_engine.log_days()
+        day = day if day in days else (days[0] if days else "")
+        return {"ok": True, "day": day, "days": days, "rows": net_health_engine.log_rows(day) if day else []}
 
     @app.post("/api/net/continue")
     def net_continue():
@@ -3617,6 +3700,24 @@ if app is not None:
         show_engine.skip_intro()
         return {"ok": True}
 
+    class RestartIntroBody(BaseModel):
+        play: bool = True
+
+    @app.post("/api/show/restart-intro")
+    def show_restart_intro(body: RestartIntroBody):
+        # RESTART INTRO / BACK TO BEGIN on the intro screen (2026-12-13).
+        ok = show_engine.restart_intro(play=body.play)
+        return {"ok": ok}
+
+    class PracticeDuckBody(BaseModel):
+        on: bool = True
+
+    @app.post("/api/show/practice-duck")
+    def show_practice_duck(body: PracticeDuckBody):
+        # LOWER VOLUME under SPIN THE WHEEL (2026-12-07): the practice song drops to ~40% while the
+        # host talks; pressed again it comes back up. The wheel / first song clears it anyway.
+        return {"ok": True, "ducked": show_engine.set_practice_duck(body.on)}
+
     @app.post("/api/show/abort-countdown")
     def show_abort_countdown():
         ok = show_engine.abort_schedule()
@@ -3682,6 +3783,42 @@ if app is not None:
         from drivers import solo_challenge
         ok, msg = solo_challenge.start(body.challenge, body.player_id)
         return {"ok": ok, "message": msg}
+
+    # Tipsy Simon host panel (2026-12-13): web/static/simon.html -- the team at the controls + NEW PLAYER?
+    @app.get("/simon")
+    def simon_page():
+        return FileResponse(_SIMON_HTML_PATH)
+
+    @app.get("/api/solo/simon/host")
+    def solo_simon_host():
+        from drivers import simon_round, solo_challenge
+        v = solo_challenge.public_view()
+        teams = [{"player_id": pid, "name": solo_challenge.team_name(pid),
+                  "night": solo_challenge.night_score(pid)}
+                 for pid, p in state.quiz_players.items() if not p.get("idle")]
+        teams.sort(key=lambda t: t["name"].lower())
+        return {"ok": True, "game": simon_round.view(), "view": v if (v or {}).get("kind") == "points" else None,
+                "teams": teams}
+
+    class SimonTeam(BaseModel):
+        player_id: str = ""
+
+    @app.post("/api/solo/simon/team")
+    def solo_simon_team(body: SimonTeam):
+        from drivers import simon_round
+        if body.player_id and body.player_id not in state.quiz_players:
+            return {"ok": False, "message": "That team isn't playing tonight."}
+        msg = simon_round.set_team(body.player_id)
+        return {"ok": bool(msg), "message": msg or "Tipsy Simon isn't running."}
+
+    class SimonAnswer(BaseModel):
+        yes: bool
+
+    @app.post("/api/solo/simon/answer")
+    def solo_simon_answer(body: SimonAnswer):
+        from drivers import simon_round
+        ok = simon_round.answer(body.yes, "host panel")
+        return {"ok": ok, "message": "" if ok else "NEW PLAYER? isn't up yet."}
 
     class CliffGuess(BaseModel):
         year: int
@@ -3762,7 +3899,7 @@ if app is not None:
     @app.post("/api/solo/cancel")
     def solo_cancel():
         from drivers import solo_challenge
-        return {"ok": solo_challenge.cancel()}
+        return {"ok": solo_challenge.cancel(end_round=True)}
 
     @app.get("/api/rounds/status")
     def rounds_status():
@@ -3900,6 +4037,35 @@ if app is not None:
             return {"ok": False, "reason": "Show not found."}
         ok = show_engine.start_show(body.name)
         return {"ok": ok, "reason": None if ok else "A show is already running -- stop it first."}
+
+    # Saved nights (2026-12-05): named lists of shows for the Setup page; the
+    # panel menu's hands-off start runs the last one loaded (drivers/night_library.py).
+    class NightSave(BaseModel):
+        name: str
+        shows: list[str]
+
+    @app.get("/api/nights")
+    def nights_list():
+        from drivers import night_library
+        return {"ok": True, **night_library.all_nights()}
+
+    @app.post("/api/nights/save")
+    def nights_save(body: NightSave):
+        from drivers import night_library
+        night = night_library.save(body.name, body.shows)
+        return {"ok": bool(night), "night": night,
+                "reason": None if night else "A night needs a name and at least one show."}
+
+    @app.post("/api/nights/delete")
+    def nights_delete(body: ShowName):
+        from drivers import night_library
+        return {"ok": night_library.delete(body.name)}
+
+    @app.post("/api/nights/load")
+    def nights_load(body: ShowName):
+        """Marks the night as the last loaded (the auto-start night); name "" = none."""
+        from drivers import night_library
+        return {"ok": night_library.mark_loaded(body.name)}
 
     @app.get("/api/shows/songs")
     def shows_songs():
@@ -4114,6 +4280,33 @@ if app is not None:
         state.shutdown_requested = True
         state.restart_app_after_exit = True
         return {"ok": True}
+
+    # Pitch Demo (2026-12-15, drivers/pitch_demo.py): the 30-second camera take, run from /pitch.
+    @app.get("/pitch")
+    def pitch_page():
+        return FileResponse(os.path.join(_STATIC_DIR, "pitch.html"))
+
+    @app.get("/api/pitch/status")
+    def pitch_status():
+        from drivers import pitch_demo
+        d = pitch_demo.status()
+        d["show_phase"] = state.show_phase
+        return d
+
+    @app.post("/api/pitch/start")
+    def pitch_start():
+        from drivers import pitch_demo
+        return pitch_demo.start()
+
+    @app.post("/api/pitch/reset")
+    def pitch_reset():
+        from drivers import pitch_demo
+        return pitch_demo.reset()
+
+    @app.post("/api/pitch/exit")
+    def pitch_exit():
+        from drivers import pitch_demo
+        return pitch_demo.exit_demo()
 
     @app.post("/api/system/reconnect-gamepad")
     def reconnect_gamepad():

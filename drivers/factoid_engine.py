@@ -329,6 +329,10 @@ def _apply_active_question(data, source):
     # not yet revised on this machine) is decade-matched as it goes up -- the same picks the data fix makes.
     from drivers import year_choices
     data = year_choices.fixed(data)
+    # 2026-12-12: number answers land at the low/high end as often as in the middle
+    if getattr(config, "NUMBER_CHOICES_BALANCED", True):
+        from drivers import number_choices
+        data = number_choices.balanced(data)
     log_incoming_question(source, data)
     if data.get("question"):
         state.asked_question_texts.add(data["question"])
@@ -1340,6 +1344,9 @@ def _parse_question_json(text, is_true_false, category=""):
         # Year questions: wrong years from the same decade, or knowing the show's decade gives it away (2026-12-04).
         from drivers import year_choices
         wrong = year_choices.same_decade(correct, wrong)
+        if getattr(config, "NUMBER_CHOICES_BALANCED", True):
+            from drivers import number_choices
+            wrong = number_choices.spread_wrong(correct, wrong, question)
         choices = [correct] + wrong
         random.shuffle(choices)
         correct_index = choices.index(correct)

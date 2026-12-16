@@ -236,6 +236,10 @@ def _target_look():
     live signal to react to."""
     global _last_captured_grade_at, _grade_hold_until, _grade_was_correct
     state.accent_colors_sent = None  # set again only by the raw DJ-color look at the bottom
+    from drivers import pitch_demo
+    if pitch_demo.active():
+        fx, r, g, b, sx = pitch_demo.outline_look(time.time())   # Pitch Demo (drivers/pitch_demo.py)
+        return (fx, r, g, b, sx, None, None, None, 0, None)
     if state.show_phase in ("setup", "countdown", "dark"):
         # Show hasn't started (or is sitting in the deliberate silent
         # "dark"/waiting pause between "Start Game" and the operator
