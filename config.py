@@ -3407,3 +3407,12 @@ PITCH_DEMO_START_DELAY = 1.0            # standby: a panel button starts the tak
 # Reorder to match where they stand in the room, first to last.
 PITCH_DEMO_SWEEP_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11]
 PITCH_DEMO_MAX_HOLD_SECONDS = 600.0     # left on the logo (or in standby) this long untouched -> back to normal
+
+
+# Rotating up-light looks (2026-12-17, drivers/look_rotation.py): while a song plays, the 7 up lights
+# (fixtures 1-7) change pattern AND colour theme every DMX_ROTATION_BARS bars on a downbeat; the song's
+# hooks (chorus) start a bolder look. Replaces the per-song hand looks, except songs slowed to half or
+# quarter tempo. Scope: "intermission" (intermission songs only) or "all" (every DJ-mode song).
+DMX_ROTATION_ENABLED = True
+DMX_ROTATION_SCOPE = "intermission"
+DMX_ROTATION_BARS = 16

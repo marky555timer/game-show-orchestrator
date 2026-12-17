@@ -102,6 +102,9 @@ body.qmode .brand-logo { height: 40px; width: auto; margin: 0 auto; }
 body.qmode .subtitle { display: none; }
 body.qmode #qr-block, body.qmode #listen-row, body.qmode #goal-inline, body.qmode .rename-link,
 body.qmode #category-banner { display: none !important; }
+/* Pitch Demo video clip (2026-12-17): the question with no timer and no points slide, for the camera */
+body.vidmode .timer-track, body.vidmode #pts-row, body.vidmode #still-here, body.vidmode #solo-banner { display: none !important; }
+body.vidmode.vid-guest #my-avatar-row { display: none !important; }
 body.qmode #play-section { width: 100%; flex: 1 1 auto; min-height: 0; margin: 0 auto; padding: 8px 10px;
   display: flex; flex-direction: column; }
 body.qmode #my-avatar-row { flex: none; margin-bottom: 4px; gap: 8px; }
@@ -1002,6 +1005,7 @@ function selectChoice(index) {
   myPick.index = index;
   myPick.touched = true;
   renderQuestion(lastD);
+  if (vid) return;                  // video clip: the pick stays on this phone
   api('/api/player/select', {   // so the panels can flip to the choices; lock carries the pick too
     method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({player_id: playerId, index}),
@@ -1013,6 +1017,7 @@ function lockAnswer() {
   myPick.locked = true;
   myPick.touched = true;
   myPick.lockedAt = serverNow();    // what the answer is worth is decided by when it was locked
+  if (vid) { myPick.confirmed = true; renderQuestion(lastD); return; }
   renderQuestion(lastD);
   sendLock(myPick.round, myPick.index, 0);
   schedulePoll(500);
@@ -1503,6 +1508,8 @@ async function poll() {
   _lastPollOk = Date.now();
   _lastRtt = rtt;
   noteClock(d.server_time, rtt);
+  if (d.video) { enterVideo(d.video); return; }   // Pitch Demo video clip (2026-12-17)
+  if (vid) { location.reload(); return; }          // the clip is over: back to the normal page
   if (!d.ok) {
     // Server restarted or otherwise forgot us -- fall back to sign-up.
     localStorage.removeItem('player_id');
@@ -1659,6 +1666,7 @@ function renderSolo(s) {
 }
 
 function render() {
+  if (vid) { renderVideo(); return; }
   const d = lastD;
   if (!d || !playerId) return;
   const waiting = document.getElementById('waiting-block');
@@ -1930,6 +1938,46 @@ async function init() {
   }
   poll();
   setInterval(render, 200);   // countdown + on-time reveal between polls
+  videoWatch();
+}
+
+// Pitch Demo video clips (2026-12-17, drivers/video_clips.py): while one is up every phone -- joined or
+// not -- skips the lobby and shows the clip's question in the normal answer view, no timer, so it holds
+// still for the camera and a screenshot. A joined phone hears about it through its normal poll; a phone
+// that hasn't joined asks /api/player/video. START OVER (a new take) clears the pick.
+let vid = null;
+async function videoWatch() {
+  if (!playerId && !resultsMode) {
+    const d = await api('/api/player/video');
+    if (d && d.video) enterVideo(d.video);
+    else if (d && vid) { location.reload(); return; }
+  }
+  setTimeout(videoWatch, 2000);
+}
+function enterVideo(v) {
+  if (!vid || vid.take !== v.take || vid.clip !== v.clip) {
+    myPick = {round: 'video-' + v.clip + '-' + v.take, index: -1, locked: false, touched: false,
+              confirmed: false, first: false, rejected: ''};
+    _choicesKey = '';
+  }
+  const fresh = !vid;
+  vid = v;
+  if (fresh) {
+    document.body.classList.add('vidmode');
+    document.body.classList.toggle('vid-guest', !playerId);
+    ['signup-section', 'results-section', 'still-here'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('play-section').classList.remove('hidden');
+  }
+  lastD = {active: true, question: v.question, choices: v.choices, deadline_at: 0, timeout_seconds: 0,
+           locked_globally: false, round_roster: [], score: parseInt(document.getElementById('my-score').textContent) || 0};
+  render();
+}
+function renderVideo() {
+  ['waiting-block', 'intermission-block', 'medley-block', 'bonus-message', 'win-message', 'win-avatar-wrap',
+   'goal-message', 'category-banner'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('question-block').classList.remove('hidden');
+  document.body.classList.add('qmode');
+  renderQuestion(lastD);
 }
 // A page going to the background (screen locked) says so, so a quiet phone
 // isn't mistaken for network trouble; coming back polls straight away.

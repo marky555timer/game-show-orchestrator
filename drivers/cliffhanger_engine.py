@@ -76,7 +76,14 @@ def _pick_song():
     years = _c.get("years") or {}
     used = _c.get("used", set())
 
+    # 2026-12-17 (operator): a show that is mostly NOT country never asks a country song here
+    # (Country Night still does). No show to judge by: no country either.
+    share = show_runner.genre_share("Country")
+    no_country = share is None or share < 0.5
+
     def ok(t):
+        if no_country and show_runner.track_genre(t) == "Country":
+            return False
         return t["path"] not in used and t["path"] != state.now_playing_path
 
     def year_of(t):
@@ -416,6 +423,21 @@ def progress_text():
     if _c.get("guess") is not None:
         t += f" · guessed {_c['guess']}, it was {_c['year']} ({_c['off']} off)"
     return t
+
+
+def light_mode():
+    """The DMX up lights and the outline strip during the challenge (2026-12-17, operator): no light
+    show while no song is playing -- "dark" -- and it comes back (None = the normal show) the moment a
+    quiz song starts; the climb (the climber moving up the hill) is solid "yellow". The result screen
+    (the song is back up) and the pregame run the normal show."""
+    ph = _c.get("phase")
+    if not ph or ph == "result":
+        return None
+    if ph == "climb":
+        return "yellow"
+    if ph == "listen" and _c.get("play") == "playing":
+        return None
+    return "dark"
 
 
 def marquee_mode():

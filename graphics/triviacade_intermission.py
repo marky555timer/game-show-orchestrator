@@ -39,6 +39,7 @@ FADE = 0.45
 _start = None       # when this intermission's run began
 _last_call = 0.0
 _first_scene = -1   # advances each intermission
+_resume_at = 0      # the scene after the last one shown: the next break carries on from there
 _cache = (0.0, None)
 
 
@@ -254,7 +255,13 @@ def _scene_eq(t):
     return m
 
 
-_SCENES = (_scene_marquee, _scene_chomp, _scene_eq)
+from graphics import intermission_scenes as _more   # noqa: E402
+
+# 2026-12-17 (operator): many more scenes -- 7 new + 4 recycled Technical Dreams effects -- mixed in
+# with the original three so no two of the same kind sit together.
+_SCENES = (_scene_marquee, _more.scene_bouncer, _more.scene_plasma, _scene_chomp, _more.scene_fireworks,
+           _more.scene_tunnel, _more.scene_slots, _scene_eq, _more.scene_skyline, _more.scene_stars,
+           _more.scene_bricks, _more.scene_disco, _more.scene_fire, _more.scene_rain)
 
 
 # ------------------------------------------------------------------
@@ -263,14 +270,15 @@ _SCENES = (_scene_marquee, _scene_chomp, _scene_eq)
 def _position(now):
     """(scene fn, seconds into the scene). Starts afresh when intermission
     rendering resumes after a gap (a new break) and rotates the first scene."""
-    global _start, _last_call, _first_scene
+    global _start, _last_call, _first_scene, _resume_at
     if _start is None or now - _last_call > 1.5:
         _start = now
-        _first_scene = (_first_scene + 1) % len(_SCENES)
+        _first_scene = _resume_at % len(_SCENES)   # carry on through the list, not back to the start
     _last_call = now
     e = now - _start
     cycle = SCENE_SECONDS + (STATS_SECONDS if stats_lines() else 0.0)
     idx = (_first_scene + int(e // cycle)) % len(_SCENES)
+    _resume_at = idx + 1
     c = e % cycle
     return idx, (c if c < SCENE_SECONDS else -1.0)   # -1 = showing the stats page
 

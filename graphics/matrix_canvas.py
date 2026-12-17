@@ -240,7 +240,15 @@ def _render_dj_mode(t):
         # Post-win intermission (2026-11-13): 1+2 and 3+4 play the TRIVIACADE
         # scenes (graphics/triviacade_intermission.py) instead of sitting
         # blank. Call-outs above (banner, mystery) still punch over the top.
-        if triviacade_intermission.showing_stats(time.time()):
+        # 2026-12-17 (operator): the song title + artist slide in over the top strip at least twice
+        # per intermission song (graphics/now_playing_card.py); the scenes carry on on 3+4.
+        from graphics import now_playing_card
+        _card = now_playing_card.frame(time.time(), song_title, artist_name, state.now_playing_started_at,
+                                       state.auto_dj_track_duration, track_key)
+        if _card is not None:
+            from graphics.technical_dreams import blit_mask
+            blit_mask(matrix_surface, TOP_COMBINED[0], TOP_COMBINED[1], _card)
+        elif triviacade_intermission.showing_stats(time.time()):
             _render_intermission_stat(0, TOP_COMBINED)
         else:
             triviacade_intermission.render_top(matrix_surface, TOP_COMBINED, time.time())
@@ -1566,6 +1574,9 @@ def _render_pitch_demo(t):
     (each row a beat behind the one above); TRIVIA / NITE. held during the sweep; a small sign under the
     host's line; the slam blinks the whole board; then the TRIVIACADE logo."""
     from drivers import pitch_demo as pd
+    if pd._mode == "video":
+        _render_video_clip(t)   # a video clip (drivers/video_clips.py, 2026-12-17)
+        return
     e = pd.el(t)
     rows = [(0, PANELS[p][1], 64, 16) for p in (1, 3, 5)]
     if pd.slam(t):
@@ -1598,6 +1609,117 @@ def _render_pitch_demo(t):
     _si_text("TRIVIACADE", 2, rows[0][1] + 4, rows[0])
     _si_word("TRIVIA", rows[1], 1.0)
     _si_word("NITE!", rows[2], 1.0)
+
+
+def _vc_big(text, rect, invert=False):
+    """Double-height text filling a 16-px row: double width when it fits, else squeezed to the row."""
+    x0, y0, w, h = rect
+    tw = text_width(text)
+    if tw * 2 <= w - 2:
+        _si_big(text, rect, invert=invert)
+        return
+    small = pygame.Surface((max(1, tw), GLYPH_HEIGHT))
+    small.fill(BLACK)
+    draw_bitmap_text(small, text, 0, 0)
+    big = pygame.transform.scale(small, (w - 2, GLYPH_HEIGHT * 2))
+    if invert:
+        pygame.draw.rect(matrix_surface, RED_FULL, rect)
+        mask = pygame.mask.from_threshold(big, RED_FULL, (1, 255, 255, 255))
+        big = mask.to_surface(setcolor=BLACK, unsetcolor=RED_FULL)
+    prev = matrix_surface.get_clip()
+    matrix_surface.set_clip(rect)
+    matrix_surface.blit(big, (x0 + 1, y0 + (h - GLYPH_HEIGHT * 2) // 2))
+    matrix_surface.set_clip(prev)
+
+
+def _vc_line(key, text, rect, invert=False):
+    """One row of text as big as it goes: double size, else one 8-px line centred, else two lines (the
+    last resort a scroll)."""
+    if text_width(text) * 2 <= rect[2] - 2:
+        _si_big(text, rect, invert=invert)
+        return
+    if text_width(text) > rect[2]:
+        l1, l2 = wrap_two_lines(text, rect[2])
+        if l2 and text_width(l1) <= rect[2] and text_width(l2) <= rect[2]:
+            _vc_two(key, l1, l2, rect)
+            return
+    draw_marquee(matrix_surface, key, text, rect, invert=invert, align="center")
+
+
+def _vc_two(key, l1, l2, rect):
+    x0, y0, w, _ = rect
+    draw_marquee(matrix_surface, key + "a", l1, (x0, y0, w, LINE_H), align="center")
+    draw_marquee(matrix_surface, key + "b", l2, (x0, y0 + LINE_H, w, LINE_H), align="center")
+
+
+def _render_video_clip(t):
+    """Pitch Demo video clips (drivers/video_clips.py, 2026-12-17): Q1 on the board -- the question on
+    panels 1+2 and the choices dropping onto panels 3-6 as in the show --, the result, the "But wait!"
+    tease of the phone question, and the reveal with its list."""
+    from drivers import video_clips as vc
+    v = vc.board(t)
+    if not v:
+        return
+    clip, ph, s = v["clip"], v["phase"], v["since"]
+    rows = [(0, PANELS[p][1], 64, 16) for p in (1, 3, 5)]
+    if ph == "intro":
+        _si_bulbs(rows[0], t)
+        return
+    if ph in ("ask", "answered"):
+        right = v["pick"] == clip["correct"]
+        if ph == "ask":
+            _vc_two("vc_q", clip["board_q"][0], clip["board_q"][1], rows[0])
+        else:
+            _vc_big(clip["right_text"] if right else clip["wrong_text"], rows[0],
+                    invert=s < 1.0 and int(s * 8) % 2 == 0)
+        for i, pid in enumerate((3, 4, 5, 6)):
+            if i >= v["shown"] or i >= len(clip["choices"]):
+                continue
+            text, inv = clip["choices"][i], False
+            if ph == "answered":
+                if i == clip["correct"]:
+                    inv = s >= 1.0 or int(s * 8) % 2 == 0
+                elif i != v["pick"]:
+                    text = ""            # the other choices drop away; a wrong pick stays, unlit
+            draw_marquee(matrix_surface, f"vc_c{i}", text, PANELS[pid], invert=inv, align="center")
+        return
+    if ph == "q2":
+        q = clip["board_q2"]
+        _si_word(q[0], rows[0], s)
+        if s >= 0.6:
+            _vc_two("vc_q2", q[1], q[2], rows[1])
+        if s >= 1.2:
+            pop = s - 1.2 < 0.06
+            _vc_big(q[3], rows[2], invert=pop)
+        return
+    if ph == "reveal":
+        if s < vc.SUB_AT:
+            if int(s * 8) % 2 == 0:
+                matrix_surface.fill(RED_FULL)
+                for r in rows:
+                    _vc_big(clip["reveal"], r, invert=True)
+            else:
+                for r in rows:
+                    _vc_big(clip["reveal"], r)
+            return
+        _vc_big(clip["reveal"], rows[0])
+        if s < vc.LIST_AT:
+            _vc_line("vc_sub1", clip["reveal_sub"][0], rows[1])
+            _vc_line("vc_sub2", clip["reveal_sub"][1], rows[2])
+            return
+        items = clip["reveal_list"]
+        k = int((s - vc.LIST_AT) / vc.LIST_STEP) % len(items)
+        name, year = items[k]
+        _vc_line(f"vc_hit{k}", name, rows[1])
+        draw_marquee(matrix_surface, "vc_hit_at", f"#2 - {year}", (0, rows[2][1], 64, LINE_H), align="center")
+        dots = len(items)
+        x = (64 - (dots * 4 - 2)) // 2
+        for j in range(dots):
+            for dx in (0, 1):
+                for dy in (0, 1):
+                    matrix_surface.set_at((x + j * 4 + dx, rows[2][1] + 11 + dy), RED_FULL if j <= k else BLACK)
+            if j > k:
+                matrix_surface.set_at((x + j * 4, rows[2][1] + 11), RED_FULL)
 
 
 def _render_simon_intro_show(t):
@@ -2958,6 +3080,25 @@ def _draw_cliff_question(now, t0):
 
 
 def update_matrix_canvas():
+    _update_matrix_canvas_layers()
+    # 2026-12-17 (operator): the question countdown's red strobe + siren -> "HURRY UP!" on panels
+    # 1+2 for the length of each flash, on top of every round's board; the panels return when it's off.
+    if not state.lights_out:
+        from drivers import strobe_engine
+        if strobe_engine.hurry_lit():
+            _draw_hurry_up()
+
+
+def _draw_hurry_up():
+    tx, ty, tw, th = TOP_COMBINED
+    matrix_surface.fill(BLACK, (tx, ty, tw, th))
+    text = "HURRY UP!"
+    w = text_width(text)
+    draw_bitmap_text(matrix_surface, text, tx + (tw - w) // 2, ty + (th - 7) // 2, color=RED_FULL,
+                     clip_rect=(tx, ty, tw, th))
+
+
+def _update_matrix_canvas_layers():
     _render_matrix_canvas_content()
     from drivers import cliffhanger_engine
     _cv = cliffhanger_engine.view()

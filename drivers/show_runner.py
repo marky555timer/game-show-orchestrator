@@ -228,6 +228,26 @@ def show_decades():
     return list(state.show_allowed_decades or [])
 
 
+def track_genre(track):
+    from drivers.music_library import sanitize_track_key
+    from drivers.music_metadata_engine import get_metadata_for
+    meta = get_metadata_for(sanitize_track_key(track["title"], track["artist"])) or {}
+    return meta.get("genre") or ""
+
+
+def genre_share(genre):
+    """Fraction (0-1) of the running show's genre-tagged songs that are `genre` (2026-12-17). No show
+    playlist: 1.0 if the show allows only that genre, 0.0 if it allows others but not it, else None."""
+    if _mode == "play" and _items:
+        tagged = [g for g in (track_genre(it["track"]) for it in _items if it["type"] == "song") if g]
+        if tagged:
+            return sum(1 for g in tagged if g == genre) / len(tagged)
+    allowed = list(state.show_allowed_genres or [])
+    if allowed:
+        return 1.0 if allowed == [genre] else (0.0 if genre not in allowed else None)
+    return None
+
+
 # ----------------------------------------------------------- show opening
 def opening():
     """What the show opens with, after the intro theme: (decade, path).

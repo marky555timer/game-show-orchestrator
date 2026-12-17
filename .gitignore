@@ -72,3 +72,5 @@ selftest_bots.log
 nights.json
 nights.json.tmp
 dmx_hold.json
+
+audio/music_removed_*/

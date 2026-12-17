@@ -12,7 +12,7 @@ grid (beat 0.4536 s, first beat 0.388 s -- measured 2026-12-15 from the file's a
         armed and blinks -- slam it: every light flashes white, the buzzer sounds, the spotlight goes out
   25.79 everything holds bright on the TRIVIACADE logo -- until RESET or EXIT (the song plays out and fades)
 
-Modes: "idle" (the rig runs as normal), "standby" (everything dark at the 0 s look, waiting for START --
+Modes: "video" (2026-12-17: a video clip is up, drivers/video_clips.py runs it), "idle" (the rig runs as normal), "standby" (everything dark at the 0 s look, waiting for START --
 where RESET leaves it for the next take) and "running". Only from Setup or a loaded show's BLACK hold
 (no show playing); the admin BLACKOUT still beats it. While it runs, the panel buttons do nothing else.
 
@@ -25,6 +25,7 @@ import math
 import time
 
 import config
+from drivers import video_clips
 from state import state
 
 BEAT = 0.4536          # 132.3 BPM
@@ -90,6 +91,11 @@ def update(now):
     """Per frame (from drivers/lighting_engine.py::update): a panel-button start that's due, the song's
     level, and the song stops with the demo."""
     global _start_due
+    if _mode == "video":
+        _host_spot(now)
+        video_clips.update(now, active())
+        return
+    video_clips.update(now, False)
     if _start_due:
         if _mode != "standby" or not active():
             _start_due = 0.0
@@ -137,7 +143,11 @@ def beat_pulse(now, every=1):
 
 
 def _phase_ok():
-    return state.show_phase in ("setup", "dark")
+    if state.show_phase in ("setup", "dark"):
+        from drivers import sfx_engine
+        sfx_engine.stop_startup_sound("Pitch Demo")   # every Pitch Demo action passes here first
+        return True
+    return False
 
 
 def start():
@@ -145,6 +155,7 @@ def start():
     if not _phase_ok():
         return {"ok": False, "reason": "A show is running -- stop it first (the demo runs from Setup)."}
     global _ch
+    video_clips.stop()
     _stop_song(0)
     snd = _sound()
     _ch = snd.play() if snd is not None else None
@@ -166,6 +177,7 @@ def reset():
     if not _phase_ok():
         return {"ok": False, "reason": "A show is running -- stop it first (the demo runs from Setup)."}
     global _start_due
+    video_clips.stop()
     _stop_song()
     _start_due = 0.0
     _mode, _slam_at, _standby_at = "standby", 0.0, time.time()
@@ -176,10 +188,41 @@ def reset():
 
 def exit_demo():
     global _mode
+    video_clips.stop()
     _stop_song()
     _mode = "idle"
     print("[PITCH DEMO] Exit -- the rig is back to normal.")
     return {"ok": True}
+
+
+def video(clip_id):
+    """A video clip (drivers/video_clips.py, 2026-12-17): video mode, the clip loaded, dark & ready."""
+    global _mode, _start_due, _standby_at
+    if not _phase_ok():
+        return {"ok": False, "reason": "A show is running -- stop it first (the demo runs from Setup)."}
+    _stop_song()
+    _start_due = 0.0
+    r = video_clips.select(clip_id)
+    if r.get("ok"):
+        _mode, _standby_at = "video", time.time()
+    return r
+
+
+def video_start():
+    if _mode != "video" or not active():
+        return {"ok": False, "reason": "Pick a video clip first."}
+    return video_clips.start()
+
+
+def video_over():
+    if _mode != "video" or not active():
+        return {"ok": False, "reason": "Pick a video clip first."}
+    return video_clips.standby()
+
+
+def video_phone():
+    """The clip's phone question while video mode is up, else None (web/remote_server.py)."""
+    return video_clips.phone() if _mode == "video" and active() else None
 
 
 def active():
@@ -191,6 +234,8 @@ def active():
         return False
     now = time.time()
     since = now - (_started_at if _mode == "running" else _standby_at)
+    if _mode == "video" and not video_clips.idle_too_long(now):
+        since = 0.0
     if since > config.PITCH_DEMO_MAX_HOLD_SECONDS:
         print("[PITCH DEMO] Left untouched -- back to normal.")
         _mode = "idle"
@@ -210,7 +255,8 @@ def status():
     return {"mode": _mode, "el": round(e, 1), "slammed": bool(_slam_at),
             "armed": armed(), "button": config.PITCH_DEMO_BUTTON,
             "starting": bool(_start_due),
-            "step": _step_name(e) if _mode == "running" else ("waiting for START" if _mode == "standby" else "")}
+            "step": _step_name(e) if _mode == "running" else ("waiting for START" if _mode == "standby" else ""),
+            "clips": video_clips.clips(), "clip": video_clips.status() if _mode == "video" else None}
 
 
 def _step_name(e):
@@ -232,6 +278,9 @@ def on_press(color, now):
     config.PITCH_DEMO_START_DELAY seconds later; on the logo hold any button resets to standby for the next
     take; during the host's line only the armed button does anything (the slam)."""
     global _slam_at, _start_due
+    if _mode == "video":
+        video_clips.on_press(color, now)
+        return
     if _mode == "standby":
         if not _start_due:
             _start_due = now + config.PITCH_DEMO_START_DELAY
@@ -275,6 +324,8 @@ SWEEP_COLORS = [(255, 0, 0), (255, 140, 0), (0, 200, 255), (180, 0, 255), (0, 25
 
 def marquee_rgb(i, n, now):
     """Bulb i of n (strip order) -> (r, g, b) 0..255."""
+    if _mode == "video":
+        return video_clips.marquee_rgb(i, n, now)
     e = el(now)
     s = slam(now)
     if s:
@@ -300,6 +351,8 @@ def marquee_rgb(i, n, now):
 
 def dmx_rgb(pos, now):
     """An uplight at room position pos (0..1, first to last in the sweep) -> (dimmer, r, g, b, white, amber)."""
+    if _mode == "video":
+        return video_clips.dmx_rgb(pos, now)
     e = el(now)
     s = slam(now)
     if s:
@@ -321,6 +374,8 @@ def dmx_rgb(pos, now):
 
 def outline_look(now):
     """(fx, r, g, b, sx) for the outline strip."""
+    if _mode == "video":
+        return video_clips.outline_look(now)
     e = el(now)
     if e < T_SWEEP:
         return (config.ACCENT_FX_SOLID, 0, 0, 0, 128)
@@ -335,6 +390,8 @@ def outline_look(now):
 
 def button_leds(now):
     """(green, red, yellow, blue) on/off for the panel button LEDs."""
+    if _mode == "video":
+        return video_clips.button_leds(now)
     order = list(config.SIMON_HW_COLOR_ORDER)
     e = el(now)
     if slam(now):

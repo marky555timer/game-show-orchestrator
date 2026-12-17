@@ -264,6 +264,17 @@ def cleanup():
 
 
 _SHOW_START_POLL_S = 0.1  # how often to check for an interrupt -- see _startup_once() below
+_startup_cut = False      # stop_startup_sound(): cut it off at the next poll
+
+
+def stop_startup_sound(reason=""):
+    """2026-12-17 (operator: "Pitch demo button should stop startup sound"): the startup sound only
+    stopped when a show started; the Pitch Demo (/pitch) isn't a show, so it asks here."""
+    global _startup_cut
+    if not _startup_cut:
+        _startup_cut = True
+        if reason:
+            print(f"[SFX] Startup sound stop asked ({reason}).")
 
 
 def _startup_once():
@@ -305,7 +316,7 @@ def _startup_once():
     if proc is None:
         return
     while proc.poll() is None:
-        if state.show_phase != "setup":
+        if state.show_phase != "setup" or _startup_cut:
             proc.terminate()
             proc.wait()  # reap it -- terminate() alone leaves a zombie entry until something waits on it
             print("[SFX] Show started -- interrupting startup sound.")
@@ -328,7 +339,7 @@ def _startup_on_main():
         return
     proc = None
     for _ in range(20):   # PipeWire may still be starting on a cold boot
-        if state.show_phase != "setup":
+        if state.show_phase != "setup" or _startup_cut:
             return
         proc = subprocess.Popen([pw, "--volume", str(config.SFX_STARTUP_MAIN_VOLUME), config.SFX_STARTUP_SOUND],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -345,7 +356,7 @@ def _startup_on_main():
         _current_proc = proc
     print("[SFX] Playing startup sound on the main speakers.")
     while proc.poll() is None:
-        if state.show_phase != "setup" or state.blackout_active or state.show_paused:
+        if state.show_phase != "setup" or state.blackout_active or state.show_paused or _startup_cut:
             proc.terminate()
             proc.wait()
             print("[SFX] Show started -- interrupting startup sound.")

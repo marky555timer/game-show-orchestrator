@@ -9,7 +9,8 @@ become sync tombstones; nights.json through drivers/night_library.py). Without -
 
   * A night has an anchor decade and covers it +/- one decade (a 70s night: 60s, 70s, 80s). Three shows
     per night; every show visits all three decades, the wheel landing on each in turn, the opening
-    decade rotating (A: lo mid hi, B: hi lo mid, C: mid hi lo).
+    decade rotating (A: mid lo hi, B: hi lo mid, C: mid hi lo). 2026-12-17: the night's first show (A)
+    opens on the anchor decade -- it used to open on the decade below.
   * Rounds: A = trivia, Fastest Finger, trivia, "Wait, how much?", Cliffhanger (the night's first game
     ends on it); B = trivia, "Wait, how much?", trivia, Fastest Finger, trivia; C = trivia, Fastest
     Finger, trivia, Tipsy Simon (once a night, near the end), trivia. Game rounds stay in the decade the
@@ -17,7 +18,7 @@ become sync tombstones; nights.json through drivers/night_library.py). Without -
   * Playlist: decade blocks (round songs + intermissions, the app's own estimate), then a few spares per
     decade at the end. No song is in two shows' main lists while unused songs of that decade remain; a
     night never repeats a song.
-  * One 70s show ends its third intermission on Pink Floyd "On the Run" (round 3 `break_song`).
+  * One 70s show ends its second intermission on Pink Floyd "On the Run" (round 2 `break_song`).
 """
 import collections
 import math
@@ -38,7 +39,7 @@ ORDER = ["1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s"]
 SHORT = B.PREFIX
 SPARE_PER_DECADE = 2
 STORY_FILE = "Pink Floyd - On The Run (2023 Remaster).mp3"
-STORY_NIGHT = ("1970s", 1, "A")       # its round 3 is the 70s
+STORY_NIGHT = ("1970s", 1, "A")       # its round 2 is the 70s
 SIMON_SONGS = 2                        # a Tipsy Simon round plays a song or two under the game
 LAYOUT = {   # (type, which decade 0/1/2, wheel)
     "A": [("trivia", 0, True), ("fastest_finger", 0, False), ("trivia", 1, True),
@@ -48,7 +49,7 @@ LAYOUT = {   # (type, which decade 0/1/2, wheel)
     "C": [("trivia", 0, True), ("fastest_finger", 0, False), ("trivia", 1, True),
           ("simon", 1, False), ("trivia", 2, True)],
 }
-ROTATE = {"A": (0, 1, 2), "B": (2, 0, 1), "C": (1, 2, 0)}
+ROTATE = {"A": (1, 0, 2), "B": (2, 0, 1), "C": (1, 2, 0)}
 ROUND_NAME = {"trivia": "", "fastest_finger": "", "wait_how_much": "", "cliffhanger": "Cliffhanger",
               "simon": "Tipsy Simon"}
 
@@ -126,7 +127,7 @@ def build(seed="nights-20261212"):
                     need[r["decade"]] = need.get(r["decade"], 0) + n
                 story = (anchor, k, letter) == STORY_NIGHT
                 if story:
-                    rounds[2]["break_song"] = STORY_FILE
+                    rounds[1]["break_song"] = STORY_FILE
                 blocks, spares = [], []
                 for dec, n in need.items():
                     got = take(by_dec[dec], n, night_used)

@@ -1040,7 +1040,19 @@ if app is not None:
 
     @app.get("/api/player/question")
     def player_question(player_id: str, rtt: float | None = None):
+        from drivers import pitch_demo
+        vid = pitch_demo.video_phone()
         player = state.quiz_players.get(player_id)
+        if vid is not None:
+            # Pitch Demo video clip (2026-12-17): every phone shows the clip's question, no timer. A joined
+            # phone still counts as connected -- without this the network check saw "phones stopped
+            # reaching the game" and blinked its warning on panel 2.
+            if player is not None:
+                player["last_seen"] = time.time()
+                player["away"] = False
+                if rtt is not None:
+                    net_health_engine.record_rtt(player_id, rtt)
+            return {"ok": True, "video": vid, "server_time": time.time()}
         if player is None:
             return {"ok": False}
         # Stamps "connected" for drivers/live_round_engine.py's auto-grade
@@ -4284,6 +4296,8 @@ if app is not None:
     # Pitch Demo (2026-12-15, drivers/pitch_demo.py): the 30-second camera take, run from /pitch.
     @app.get("/pitch")
     def pitch_page():
+        from drivers import sfx_engine
+        sfx_engine.stop_startup_sound("Pitch Demo opened")
         return FileResponse(os.path.join(_STATIC_DIR, "pitch.html"))
 
     @app.get("/api/pitch/status")
@@ -4302,6 +4316,27 @@ if app is not None:
     def pitch_reset():
         from drivers import pitch_demo
         return pitch_demo.reset()
+
+    @app.post("/api/pitch/video/{clip_id}")
+    def pitch_video(clip_id: str):
+        from drivers import pitch_demo
+        return pitch_demo.video(clip_id)
+
+    @app.post("/api/pitch/video-start")
+    def pitch_video_start():
+        from drivers import pitch_demo
+        return pitch_demo.video_start()
+
+    @app.post("/api/pitch/video-over")
+    def pitch_video_over():
+        from drivers import pitch_demo
+        return pitch_demo.video_over()
+
+    @app.get("/api/player/video")
+    def player_video():
+        """Pitch Demo video clip (2026-12-17): phones not joined yet ask this; the clip's question or null."""
+        from drivers import pitch_demo
+        return {"video": pitch_demo.video_phone(), "server_time": time.time()}
 
     @app.post("/api/pitch/exit")
     def pitch_exit():

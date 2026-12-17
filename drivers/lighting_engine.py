@@ -15,7 +15,7 @@ from config import (
     ENERGY_COLOR_INDICES, ENERGY_THEME_INDICES,
     WESTMINSTER_STROBE_INTERVAL_SECONDS, WESTMINSTER_UV_RAMP_SECONDS,
     SHOW_INTRO_CHASE_PERIOD_SECONDS, SHOW_OUTRO_DMX_FADE_SECONDS,
-    MARQUEE_DJ_RAINBOW_SPEED,
+    MARQUEE_DJ_RAINBOW_SPEED, SHOW_PRACTICE_DMX_YELLOW,
 )
 from state import state
 from drivers.dmx_driver import dmx
@@ -868,6 +868,21 @@ def update(now):
         dmx.render()
         return
 
+    from drivers import cliffhanger_engine
+    cliff = cliffhanger_engine.light_mode()
+    if cliff:
+        # Cliffhanger (2026-12-17, operator): no light show while no song plays; solid yellow while the
+        # climber climbs. The normal show (song intro flash included) comes back when a song starts.
+        if cliff == "yellow":
+            r, g, b, amber = SHOW_PRACTICE_DMX_YELLOW
+            dmx.set_all_uplights(255, r, g, b, amber=amber)
+            dmx.set_fixture1(255, r, g, b, amber=amber)
+        else:
+            dmx.set_all_uplights(0, 0, 0, 0)
+            dmx.set_fixture1(0, 0, 0, 0)
+        dmx.render()
+        return
+
     if state.mode == state.MODE_SIMON and state.simon_phase == "intro" and _render_simon_intro_dmx(now):
         dmx.render()
         return
@@ -935,6 +950,13 @@ def update(now):
         # "idle" branch) instead of sitting dark the whole time -- it used
         # to be a wasted fixture until the first win/loss result of a game.
         state.fixture1_mode = "idle"
+        from drivers import look_rotation
+        if look_rotation.wants(now):
+            # 2026-12-17 (operator): rotating multi-colour looks on the 7 up lights (fixtures 1-7,
+            # fixture 1 included), changing on bar lines -- drivers/look_rotation.py.
+            look_rotation.render(now, dmx, brightness)
+            dmx.render()
+            return
         _render_dj_uplights(now, brightness)
     elif _render_grade_flash(now):
         pass  # brief ALL-fixture win/loss pulse overrides the chase this frame

@@ -48,6 +48,13 @@ def flash(seconds, reason=""):
     print(f"[STROBE] Flash {seconds:.0f} s {reason}".rstrip())
 
 
+def hurry_lit():
+    """True while a question-countdown pulse has the strobe ON (2026-12-17, operator: "HURRY UP!" on
+    panels 1+2 for exactly the red flash, gone again when it switches off). Follows the relay state
+    the strobe thread actually set, so the words and the light switch together."""
+    return _on and _counting_down[0]
+
+
 def _countdown_pulse():
     """Index of the countdown pulse that should be lit right now, else None.
     Pulse k is on while the seconds left are in (end_k, end_k + ON], counting

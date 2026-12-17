@@ -240,6 +240,16 @@ def _target_look():
     if pitch_demo.active():
         fx, r, g, b, sx = pitch_demo.outline_look(time.time())   # Pitch Demo (drivers/pitch_demo.py)
         return (fx, r, g, b, sx, None, None, None, 0, None)
+    if state.show_phase == "live":
+        # Cliffhanger (2026-12-17, operator): outline animation off while no song plays, solid yellow
+        # while the climber climbs; the normal look comes back when a song starts.
+        from drivers import cliffhanger_engine
+        cliff = cliffhanger_engine.light_mode()
+        if cliff == "yellow":
+            r, g, b, _amber = config.SHOW_PRACTICE_DMX_YELLOW
+            return (config.ACCENT_FX_SOLID, r, g, b, state.accent_speed, None, None, None, 0, None)
+        if cliff == "dark":
+            return (config.ACCENT_FX_SOLID, 0, 0, 0, state.accent_speed, None, None, None, 0, None)
     if state.show_phase in ("setup", "countdown", "dark"):
         # Show hasn't started (or is sitting in the deliberate silent
         # "dark"/waiting pause between "Start Game" and the operator

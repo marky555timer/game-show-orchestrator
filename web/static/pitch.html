@@ -24,14 +24,37 @@
   .msg { color: #f77; min-height: 1.2em; }
   a { color: #9ad; }
   .hint { color: #aaa; font-size: .95rem; margin: -4px 0 10px; }
+  h2 { font-size: 1rem; color: #ffb21e; letter-spacing: .08em; margin: 26px 0 4px; text-align: left; }
+  .clips button { background: #2a4f9a; font-size: 1.25rem; padding: 18px 10px; margin: 10px 0; }
+  .clips button.on { background: #5b2fa8; outline: 3px solid #ffb21e; }
+  #vstart { background: #1c9b3c; font-size: 2rem; padding: 40px 10px; }
+  #vover { background: #b07a00; font-size: 1.8rem; padding: 34px 10px; }
+  #vback { background: #333; font-size: 1.05rem; padding: 14px 10px; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>PITCH DEMO</h1>
+  <h1 id="title">PITCH DEMO</h1>
   <div class="clock" id="clock">--</div>
   <div class="step" id="step"></div>
   <div class="msg" id="msg"></div>
+  <!-- Video clips (2026-12-17, drivers/video_clips.py): shown instead of the 30-second take while one is up -->
+  <div id="vpanel" class="hidden">
+    <button id="vstart" onclick="send('video-start')">START</button>
+    <button id="vover" onclick="send('video-over')">START OVER</button>
+    <div class="hint">START OVER = dark &amp; ready, every phone's pick cleared. In standby <b>any panel button</b>
+      starts the take a second later; on the reveal any button starts over.</div>
+    <ol id="vsteps">
+      <li>Song starts, the bulbs come on</li>
+      <li>Q1 on the board &mdash; answer on a panel button (<b id="vbtn">red</b> is right)</li>
+      <li>Right / wrong on the board</li>
+      <li>&ldquo;But wait!&rdquo; &mdash; the phones have Q2 (open <b>/play</b> on any phone) &mdash; any panel button reveals</li>
+      <li>The reveal, held until START OVER</li>
+    </ol>
+    <button id="vback" onclick="send('reset')">&larr; Back to the 30-second take</button>
+  </div>
+  <div id="tpanel">
   <button id="start" onclick="send('start')">START</button>
   <button id="reset" onclick="send('reset')">RESET &mdash; dark &amp; ready</button>
   <div class="hint">After RESET, <b>any panel button</b> starts the take 1 second later &mdash;
@@ -44,6 +67,9 @@
     <li>16.7 s &mdash; your spotlight fades up: your line, then slam the <b id="btn-name">red</b> button</li>
     <li>25.8 s &mdash; everything holds bright on the logo</li>
   </ol>
+  </div>
+  <h2>VIDEO CLIPS</h2>
+  <div class="clips" id="clips"></div>
   <button id="exit" onclick="send('exit')">EXIT DEMO (rig back to normal)</button>
   <a href="/setup">&larr; Setup</a>
 </div>
@@ -58,9 +84,47 @@ async function send(what) {
   } catch (e) { document.getElementById('msg').textContent = 'No answer from the show machine.'; }
   poll();
 }
+const PHASES = ['intro', 'ask', 'answered', 'q2', 'reveal'];
+const PHASE_TEXT = {standby: 'Dark — ready. START here, or any panel button.', intro: 'Song playing…',
+  ask: 'Q1 up — answer on a panel button', answered: 'Answered — the board shows the result',
+  q2: 'Phones show Q2 — any panel button reveals', reveal: 'Revealed — START OVER for the next take'};
+let clipsKey = '';
+function renderClips(d) {
+  const key = JSON.stringify([d.clips, d.clip && d.clip.id]);
+  if (key === clipsKey) return;
+  clipsKey = key;
+  const box = document.getElementById('clips');
+  box.innerHTML = '';
+  (d.clips || []).forEach((c) => {
+    const b = document.createElement('button');
+    b.textContent = c.label;
+    if (d.clip && d.clip.id === c.id) b.className = 'on';
+    b.onclick = () => send('video/' + encodeURIComponent(c.id));
+    box.appendChild(b);
+  });
+}
+function renderVideo(d) {
+  const v = d.clip, video = d.mode === 'video' && !!v;
+  document.getElementById('vpanel').classList.toggle('hidden', !video);
+  document.getElementById('tpanel').classList.toggle('hidden', video);
+  document.getElementById('title').textContent = video ? v.label.toUpperCase() : 'PITCH DEMO';
+  if (!video) return false;
+  document.getElementById('vbtn').textContent = v.button;
+  document.getElementById('clock').textContent = v.phase === 'standby' ? '0.0 s' : v.el.toFixed(1) + ' s';
+  let txt = v.phase === 'standby' && v.starting ? 'Starting…' : (PHASE_TEXT[v.phase] || v.phase);
+  if (v.phase === 'answered' || v.phase === 'q2' || v.phase === 'reveal')
+    txt += v.pick >= 0 ? ` (picked ${v.choices[v.pick]}${v.pick === v.correct ? ' ✓' : ' ✗'})` : '';
+  if (!v.ready) txt += ' — song still loading';
+  document.getElementById('step').textContent = txt;
+  const at = PHASES.indexOf(v.phase);
+  document.querySelectorAll('#vsteps li').forEach((li, i) => li.classList.toggle('now', i === at));
+  return true;
+}
 async function poll() {
   let d;
   try { d = await (await fetch('/api/pitch/status')).json(); } catch (e) { return; }
+  renderClips(d);
+  if (renderVideo(d)) return;
   document.getElementById('btn-name').textContent = d.button;
   const clock = document.getElementById('clock'), step = document.getElementById('step');
   if (d.mode === 'running') {
