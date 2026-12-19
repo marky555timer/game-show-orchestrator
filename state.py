@@ -497,6 +497,10 @@ class State:
         self.game_win_score = config.GAME_WIN_SCORE  # operator-editable (web/static/index.html)
         self.game_winner_player_id = ""
         self.win_sequence_active = False
+        # 2026-12-17 (operator): a goal-reaching answer is shown first; the win sequence starts
+        # config.WIN_ANSWER_SHOW_SECONDS later (drivers/win_sequence_engine.py::start_after_answer)
+        self.win_pending_player_id = None
+        self.win_pending_at = 0.0
         self.win_sequence_phase = ""     # "duck" | "applause" | "restore"
         self.win_sequence_started_at = 0.0
         self.win_applause_ends_at = 0.0

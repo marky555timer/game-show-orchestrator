@@ -14,10 +14,22 @@ import time
 import config
 from state import state
 from drivers import midi_driver, deck_orchestrator, auto_dj_engine, show_engine
-from audio.audio_engine import play_processed_sound, pick_random_applause
+from audio.audio_engine import play_processed_sound, pick_random_applause, raw_bigwin
 
 
-def start(player_id, reason="goal"):
+def start_after_answer(player_id):
+    """inputs/gamepad.py, a graded question took a team to the goal (2026-12-17, operator: "show the
+    answer and then do big win sound plus the claps plus the music duck"): the answer reveal plays as
+    usual on the board and the phones for config.WIN_ANSWER_SHOW_SECONDS, then update() starts the win."""
+    if state.win_sequence_active or state.win_pending_player_id:
+        return
+    state.win_pending_player_id = player_id
+    state.win_pending_at = time.time() + config.WIN_ANSWER_SHOW_SECONDS
+    print(f"[WIN SEQUENCE] Player {player_id!r} reached the goal -- showing the answer for "
+          f"{config.WIN_ANSWER_SHOW_SECONDS:.0f}s first.")
+
+
+def start(player_id, reason="goal", _from_pending=False):
     """Called from inputs/gamepad.py::_grade_multiplayer_round() the
     instant a player's score crosses config.GAME_WIN_SCORE (reason "goal"), and by
     drivers/round_engine.py when a round's songs run out or the operator ends it
@@ -25,6 +37,8 @@ def start(player_id, reason="goal"):
     scored, so no celebration -- straight to the intermission)."""
     if state.win_sequence_active:
         return
+    if state.win_pending_player_id and not _from_pending:
+        return          # a goal win is already on its way (start_after_answer)
     from drivers import round_engine
     round_engine.note_round_end(reason, player_id)
     if player_id is None:
@@ -47,11 +61,22 @@ def start(player_id, reason="goal"):
     state.win_sequence_active = True
     state.win_sequence_phase = "duck"
     state.win_sequence_started_at = time.time()
-    midi_driver.tween_channel_faders_to(config.WIN_DUCK_LEVEL_PCT, config.WIN_DUCK_TWEEN_SECONDS)
-    print(f"[WIN SEQUENCE] Player {player_id!r} won the round ({reason}) -- ducking for applause.")
+    # 2026-12-18 operator: a share of the show's volume, never a fixed level -- a fixed 30% turned a
+    # show set to 1% UP for the applause.
+    midi_driver.tween_channel_faders_to(state.music_volume * config.WIN_DUCK_LEVEL_PCT / 100.0,
+                                        config.WIN_DUCK_TWEEN_SECONDS)
+    try:
+        play_processed_sound(raw_bigwin)    # 2026-12-17: the big win sound on the rig, as the music ducks
+    except Exception as exc:
+        print(f"[WIN SEQUENCE] bigWin.wav failed: {exc}")
+    print(f"[WIN SEQUENCE] Player {player_id!r} won the round ({reason}) -- big win sound, ducking for applause.")
 
 
 def update(now):
+    if state.win_pending_player_id and now >= state.win_pending_at:
+        pid = state.win_pending_player_id
+        state.win_pending_player_id = None
+        start(pid, _from_pending=True)
     if state.intermission_active:
         _update_intermission(now)
         return

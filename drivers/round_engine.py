@@ -105,6 +105,21 @@ def price_round_live():
             and not state.intermission_active and not state.win_sequence_active)
 
 
+def whm_light_phase():
+    """The up lights' script for a "Wait, how much?" round (2026-12-18, operator; drivers/lighting_engine.py
+    ::_render_whm): "intro" (white crash -> green -> black), "dark" (intro over, first question not up yet),
+    "question" (slow fade to white), "between" (fade into the music's pattern). None = the normal show."""
+    if not price_round_live():
+        return None
+    if state.ff_intro_started_at and state.ff_intro_kind == "whm":
+        return "intro"
+    if state.mode == state.MODE_GAME or state.price_game_active:
+        return "question"
+    if _sp.get("asked_tc") is None:
+        return "dark" if _sp.get("intro_done") else None
+    return "between"
+
+
 def price_round_card():
     """Phones between price questions: which question is next."""
     if not price_round_live():
@@ -376,7 +391,8 @@ def note_round_end(reason, winner_id):
 def end_round(reason):
     """Ends the running round now with the leader on raw points as its winner (nobody scored: no
     winner, straight to the intermission)."""
-    if state.win_sequence_active or state.intermission_active or state.game_winner_player_id:
+    if (state.win_sequence_active or state.intermission_active or state.game_winner_player_id
+            or state.win_pending_player_id):
         return False
     from drivers import win_sequence_engine
     win_sequence_engine.start(_leader(), reason=reason)

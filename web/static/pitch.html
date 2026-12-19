@@ -49,7 +49,7 @@
       <li>Song starts, the bulbs come on</li>
       <li>Q1 on the board &mdash; answer on a panel button (<b id="vbtn">red</b> is right)</li>
       <li>Right / wrong on the board</li>
-      <li>&ldquo;But wait!&rdquo; &mdash; the phones have Q2 (open <b>/play</b> on any phone) &mdash; any panel button reveals</li>
+      <li>&ldquo;But wait!&rdquo; then Q2 on the board &mdash; the phones have it too (open <b>/play</b>) &mdash; answer on its panel button to reveal</li>
       <li>The reveal, held until START OVER</li>
     </ol>
     <button id="vback" onclick="send('reset')">&larr; Back to the 30-second take</button>
@@ -87,7 +87,7 @@ async function send(what) {
 const PHASES = ['intro', 'ask', 'answered', 'q2', 'reveal'];
 const PHASE_TEXT = {standby: 'Dark — ready. START here, or any panel button.', intro: 'Song playing…',
   ask: 'Q1 up — answer on a panel button', answered: 'Answered — the board shows the result',
-  q2: 'Phones show Q2 — any panel button reveals', reveal: 'Revealed — START OVER for the next take'};
+  q2: 'Q2 up — answer on a panel button to reveal', reveal: 'Revealed — START OVER for the next take'};
 let clipsKey = '';
 function renderClips(d) {
   const key = JSON.stringify([d.clips, d.clip && d.clip.id]);
@@ -114,7 +114,8 @@ function renderVideo(d) {
   let txt = v.phase === 'standby' && v.starting ? 'Starting…' : (PHASE_TEXT[v.phase] || v.phase);
   if (v.phase === 'answered' || v.phase === 'q2' || v.phase === 'reveal')
     txt += v.pick >= 0 ? ` (picked ${v.choices[v.pick]}${v.pick === v.correct ? ' ✓' : ' ✗'})` : '';
-  if (!v.ready) txt += ' — song still loading';
+  if (!v.has_song) txt += ' — no song file yet (silent take)';
+  else if (!v.ready) txt += ' — song still loading';
   document.getElementById('step').textContent = txt;
   const at = PHASES.indexOf(v.phase);
   document.querySelectorAll('#vsteps li').forEach((li, i) => li.classList.toggle('now', i === at));

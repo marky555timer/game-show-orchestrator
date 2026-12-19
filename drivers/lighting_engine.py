@@ -656,6 +656,69 @@ def _render_grade_flash(now):
     return False
 
 
+_whm = {"phase": None, "at": 0.0, "from": None}
+_FIXTURE_TABLE_END = 176     # fixtures 1-11 x 16 channels; the head / host spot / relays sit above (or apply later)
+
+
+def _render_whm(now, phase):
+    """"Wait, how much?" round lights (2026-12-18, operator). Intro: a bright white crash, a quick fade
+    to green, then green fades to black over the jingle (black by WHM_LIGHT_BLACK_AT_FRACTION of it).
+    A question: a slow fade up to white. Between questions: a fade into the music's own pattern.
+    Phase changes crossfade from whatever the lights were showing."""
+    import config as c
+    if phase != _whm["phase"]:
+        _whm.update(phase=phase, at=now, from_=bytes(dmx.dmx_data[1:_FIXTURE_TABLE_END + 1]))
+    if phase == "intro":
+        e = max(0.0, now - state.ff_intro_started_at)
+        crash, to_green = c.WHM_LIGHT_CRASH_SECONDS, c.WHM_LIGHT_TO_GREEN_SECONDS
+        if e < crash:
+            dmx.set_all_uplights(255, 255, 255, 255, white=255)
+            dmx.set_fixture1(255, 255, 255, 255, white=255)
+            return
+        if e < crash + to_green:
+            k = int(255 * (1.0 - (e - crash) / to_green))     # white drains out, green stays
+            dmx.set_all_uplights(255, k, 255, k, white=k)
+            dmx.set_fixture1(255, k, 255, k, white=k)
+            return
+        black_at = c.WHM_INTRO_TRACK_SECONDS * c.WHM_LIGHT_BLACK_AT_FRACTION
+        p = min(1.0, (e - crash - to_green) / max(0.1, black_at - crash - to_green))
+        level = int(255 * (1.0 - p) ** 1.5)
+        dmx.set_all_uplights(level, 0, 255, 0)
+        dmx.set_fixture1(level, 0, 255, 0)
+        return
+    if phase == "dark":
+        dmx.set_all_uplights(0, 0, 0, 0)
+        dmx.set_fixture1(0, 0, 0, 0)
+        fade = 1.0
+    elif phase == "question":
+        if _render_grade_flash(now):          # the right/wrong pulse still plays when the answer is graded
+            _render_fixture1(now)
+            return
+        lv = int(255 * DMX_QUESTION_WHITE_LEVEL)
+        dmx.set_all_uplights(lv, 255, 255, 255, white=255)
+        dmx.set_fixture1(lv, 255, 255, 255, white=255)
+        fade = c.WHM_LIGHT_TO_WHITE_SECONDS
+    else:   # between questions: the music's pattern, as DJ mode would show it
+        state.fixture1_mode = "idle"
+        from drivers import look_rotation
+        if look_rotation.wants(now):
+            look_rotation.render(now, dmx, 1.0)
+        else:
+            _render_dj_uplights(now, 1.0)
+            _render_fixture1(now, 1.0)
+        fade = c.WHM_LIGHT_TO_PATTERN_SECONDS
+    el = now - _whm["at"]
+    src = _whm.get("from_")
+    if src and el < fade:
+        p = el / fade
+        p = p * p * (3 - 2 * p)
+        d = dmx.dmx_data
+        for i, a in enumerate(src):
+            b = d[1 + i]
+            if a != b:
+                d[1 + i] = int(a + (b - a) * p)
+
+
 def _render_fixture1(t, brightness=1.0):
     mode = state.fixture1_mode
     if mode == "win":
@@ -880,6 +943,13 @@ def update(now):
         else:
             dmx.set_all_uplights(0, 0, 0, 0)
             dmx.set_fixture1(0, 0, 0, 0)
+        dmx.render()
+        return
+
+    from drivers import round_engine
+    whm = round_engine.whm_light_phase()
+    if whm:
+        _render_whm(now, whm)
         dmx.render()
         return
 

@@ -618,7 +618,7 @@ _intro_cues_done = set()
 
 
 def _intro_cues(now):
-    """The how-to-play screens' sounds and lights (2026-12-13, config.SHOW_INTRO_*): four bell dings a beat
+    """The how-to-play screens' sounds and lights (2026-12-13, config.SHOW_INTRO_*): four bell dings + mechanical bell strikes a beat
     apart + the green light on "ALL WIN? WE ALL TOAST"; the red strobe and the duck-call honk on "ALL WRONG? ANGRY DUCK!".
     Each fires once, and only on time (a lagging frame up to 1 s late still counts); a press that moved
     the intro on before a cue means it never comes."""
@@ -635,7 +635,10 @@ def _intro_cues(now):
         try:
             if name.startswith("bell"):
                 if state.sfx_enabled and not state.blackout_active:
+                    # 2026-12-18 operator: the ding sample AND the real mechanical bell (relay 1) together
+                    from drivers import relay_engine
                     from audio.audio_engine import raw_ding
+                    relay_engine.ring(c.USB_RELAY_POINT_CHANNEL, 1)
                     play_processed_sound(raw_ding)
             elif name == "green":
                 from drivers import green_light_engine
@@ -1059,6 +1062,7 @@ def stop_show(natural=False):
 
     state.win_sequence_active = False
     state.win_sequence_phase = ""
+    state.win_pending_player_id = None
     state.intermission_active = False
     state.intermission_finishing = False
     state.intermission_paused = False
@@ -1271,6 +1275,7 @@ def _clear_decks(keep_music=False):
     deck_orchestrator.cancel_pending_move()
     state.win_sequence_active = False
     state.win_sequence_phase = ""
+    state.win_pending_player_id = None
     state.intermission_active = False
     state.intermission_finishing = False
     state.intermission_paused = False

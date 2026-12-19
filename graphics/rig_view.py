@@ -812,6 +812,14 @@ def _draw_cliff(screen, c):
         spr = pygame.transform.rotate(spr, rot)
         px, py = ctr[0] - spr.get_width() / 2, ctr[1] - spr.get_height() / 2
     screen.blit(spr, (px, py))
+    W, H = screen.get_size()
+    # 2026-12-18 operator: once the guess is in, no text at all until the animation is over -- the
+    # buzzer, the climb, the camera's hold on him, the fall -- so the screen never gives the steps away.
+    if c["phase"] in ("buzz", "climb") or z >= 1.01 or (c["phase"] == "fall" and now - c["fall_at"] <= 1.6):
+        return
+    if c["phase"] == "fall":
+        _cliff_text(screen, a["big"], "HE FELL!  -1500", (W / 2, H * 0.40), (255, 70, 70), center=True)
+        return
     # the scoreboard, top left over the sky (drawn over the camera view, never zoomed)
     y0 = a["oy"] + 14 * k
     x0 = a["ox"] + 18 * k
