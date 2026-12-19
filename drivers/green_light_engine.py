@@ -52,7 +52,12 @@ def hold_for(seconds, reason):
 
 
 def _wanted(now):
-    global _graded_at
+    global _graded_at, _hold_until
+    if state.intermission_active and (_graded_at is not None or now < _hold_until):
+        # 2026-12-18 operator: the round's win light stopped running on into the break -- off when it starts
+        _graded_at, _hold_until = None, 0.0
+        print("[GREEN LIGHT] Off (intermission).")
+        return False
     if now < _hold_until and not state.lights_out and not state.setup_blank:
         return True
     if _graded_at is None:

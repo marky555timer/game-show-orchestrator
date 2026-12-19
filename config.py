@@ -1665,11 +1665,11 @@ DMX_QUESTION_WHITE_LEVEL = 0.70          # steady white / theme level (0-1)
 DMX_QUESTION_WHITE_HOLD_SECONDS = 8.0    # reading time in steady white
 DMX_QUESTION_TO_THEME_SECONDS = 8.0      # slow white -> song color fade
 DMX_SONG_INTRO_BLACK_SECONDS = 1.0
-DMX_SPARKLE_INTRO_SECONDS = 15.0
+DMX_SPARKLE_INTRO_SECONDS = 0.0    # 2026-12-18 operator: no white twinkle loop on a new song -- one flash, a dip to black, then fade into the look (was 15.0)
 DMX_SPARKLE_FADE_IN_SECONDS = 1.0
 DMX_SPARKLE_BPM = 130.0
 DMX_SPARKLE_PERIOD_SECONDS = 60.0 / DMX_SPARKLE_BPM  # ~0.4615s
-DMX_SONG_TRANSITION_FADE_IN_SECONDS = 1.5
+DMX_SONG_TRANSITION_FADE_IN_SECONDS = 2.5   # the fade from the black dip into the song's pattern (was 1.5)
 
 # Mystery Band lighting sting (drivers/lighting_engine.py::
 # trigger_mystery_blackout/release_mystery_blackout): every fixture snaps to
@@ -1929,6 +1929,15 @@ WHM_INTRO_DECADE_PANEL = 5
 WHM_INTRO_MUSIC_BACK_AT = 7.9   # (unused since 2026-11-26: the round's first song now waits for its first question)
 WHM_INTRO_DELAY_SECONDS = 1.0   # "Wait, how much?" round start -> its intro (no song in between)
 WHM_INTRO_MUSIC_BACK_SECONDS = 1.0
+# "Wait, how much?" round up lights (2026-12-18, operator; drivers/lighting_engine.py::_render_whm):
+# intro = bright white crash, quick fade to green, green fades to black by this fraction of the jingle;
+# a question = slow fade up to white; between questions = fade into the music's pattern.
+WHM_INTRO_TRACK_SECONDS = 8.94          # waitHowMuch.wav
+WHM_LIGHT_CRASH_SECONDS = 0.15
+WHM_LIGHT_TO_GREEN_SECONDS = 0.6
+WHM_LIGHT_BLACK_AT_FRACTION = 0.75      # black with 25% of the jingle still to go
+WHM_LIGHT_TO_WHITE_SECONDS = 4.0
+WHM_LIGHT_TO_PATTERN_SECONDS = 3.0
 ROUND_END_BEFORE_SONG_END_SECONDS = 25
 # Solo challenges (drivers/solo_challenge.py): all or nothing on the team's night score (floored at 0).
 SOLO_STAKES = 1500
@@ -2065,6 +2074,9 @@ CATEGORY_ROUND_SONGS = 4          # default songs per category round
 CATEGORY_MIN_LIBRARY_SONGS = 6    # a category needs at least this many songs to be offered
 APPLAUSE_DIR = resource_path("audio", "applause")
 WIN_DUCK_LEVEL_PCT = 30
+# 2026-12-17 (operator: "the winner is declared before the answer is shown"): the question that
+# reaches the goal shows its answer (board + phones) this long, THEN the win: duck, big win sound + claps.
+WIN_ANSWER_SHOW_SECONDS = 4.0
 WIN_DUCK_TWEEN_SECONDS = 1.0
 WIN_RESTORE_TWEEN_SECONDS = 1.0
 NEW_GAME_BANNER_SECONDS = 3.0
@@ -3414,5 +3426,5 @@ PITCH_DEMO_MAX_HOLD_SECONDS = 600.0     # left on the logo (or in standby) this 
 # hooks (chorus) start a bolder look. Replaces the per-song hand looks, except songs slowed to half or
 # quarter tempo. Scope: "intermission" (intermission songs only) or "all" (every DJ-mode song).
 DMX_ROTATION_ENABLED = True
-DMX_ROTATION_SCOPE = "intermission"
+DMX_ROTATION_SCOPE = "all"          # 2026-12-17 operator: every song, not just intermission
 DMX_ROTATION_BARS = 16

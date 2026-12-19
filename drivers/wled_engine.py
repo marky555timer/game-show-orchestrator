@@ -1249,11 +1249,51 @@ def _apply_story(now, pos):
 def _apply_pitch_demo(now):
     """Pitch Demo (drivers/pitch_demo.py): dark, then the bulbs on one by one in strip order, chase,
     low under the host's line, the slam's white hit, full on the logo."""
+    if pitch_demo._mode == "video":
+        _apply_video_clip(now)      # a video clip (drivers/video_clips.py, 2026-12-17)
+        return
     bri = max(0.0, min(1.0, state.marquee_brightness / 100.0))
     n = config.MARQUEE_TOTAL_LEDS
     for i in range(n):
         r, g, b = pitch_demo.marquee_rgb(i, n, now)
         set_pixel(i, r * bri, g * bri, b * bri)
+
+
+def _apply_video_clip(now):
+    """Pitch Demo video clip (drivers/video_clips.py, 2026-12-17 rework, operator: the standard trivia
+    look, no other lights): each answer panel's own segment chases in its button colour as its choice drops
+    in (Q2 is True/False: green and red only), the title segment stays dark; the result blinks the right
+    answer's segment; the reveal is the white theater chase round the OUTSIDE of the board (_INTRO_RING),
+    the inner cross between the panels dark."""
+    from drivers import video_clips as vc
+    v = vc.board(now)
+    fill(0, 0, 0)
+    if not v:
+        return
+    ph, s, clip = v["phase"], v["since"], v["clip"]
+    order = config.SIMON_HW_COLOR_ORDER
+    if ph in ("ask", "q2"):
+        n = len(clip["choices"] if ph == "ask" else clip["q2_choices"])
+        k = v["shown"]
+        start = vc.BUT_WAIT if ph == "q2" else 0.0
+        chasing = s < start + n * vc.CHOICE_STEP + _FINAL_REVEAL_HOLD_SECONDS
+        for i, name in enumerate(_SIMON_PANEL_SEGMENTS):
+            if i >= k or i >= n:
+                continue
+            if chasing:
+                r, g, b = config.SIMON_HW_COLOR_RGB[order[i]]
+                _theater_chase_segment(name, now, r, g, b)
+            else:
+                _apply_steady_jazz(name, i, now)
+        return
+    if ph == "answered":
+        i = clip["correct"]
+        if s % 1.0 < 0.5 or s >= 2.0:
+            r, g, b = _steady_panel_color(order[i])
+            set_segment(_SIMON_PANEL_SEGMENTS[i], r, g, b)
+        return
+    if ph == "reveal":
+        _intro_ring_chase(now, clear=False)
 
 
 def _apply_dj_dance(now):

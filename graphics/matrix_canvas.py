@@ -1612,24 +1612,52 @@ def _render_pitch_demo(t):
 
 
 def _vc_big(text, rect, invert=False):
-    """Double-height text filling a 16-px row: double width when it fits, else squeezed to the row."""
+    """Double-height text filling a 16-px row: double width when it fits, else tall letters at normal
+    width (letters a pixel closer if needed), squeezed only as a last resort."""
+    from graphics.text_render import char_width
     x0, y0, w, h = rect
     tw = text_width(text)
     if tw * 2 <= w - 2:
         _si_big(text, rect, invert=invert)
         return
-    small = pygame.Surface((max(1, tw), GLYPH_HEIGHT))
+    if tw * 2 <= (w - 2) * 1.15:
+        # a touch too wide for double size (NEVER! is 70 px): squeeze it into the row
+        small = pygame.Surface((tw, GLYPH_HEIGHT))
+        small.fill(BLACK)
+        draw_bitmap_text(small, text, 0, 0)
+        big = pygame.transform.scale(small, (w - 2, GLYPH_HEIGHT * 2))
+        _vc_blit_big(big, rect, w - 2, invert)
+        return
+    tight = tw > w - 2
+    tt = sum(char_width(c) for c in text) if tight else tw
+    small = pygame.Surface((max(1, tt), GLYPH_HEIGHT))
     small.fill(BLACK)
-    draw_bitmap_text(small, text, 0, 0)
-    big = pygame.transform.scale(small, (w - 2, GLYPH_HEIGHT * 2))
+    if tight:
+        _vc_tight(small, text, 0, 0)
+    else:
+        draw_bitmap_text(small, text, 0, 0)
+    bw = min(tt, w - 2)
+    _vc_blit_big(pygame.transform.scale(small, (bw, GLYPH_HEIGHT * 2)), rect, bw, invert)
+
+
+def _vc_blit_big(big, rect, bw, invert):
+    x0, y0, w, h = rect
     if invert:
         pygame.draw.rect(matrix_surface, RED_FULL, rect)
         mask = pygame.mask.from_threshold(big, RED_FULL, (1, 255, 255, 255))
         big = mask.to_surface(setcolor=BLACK, unsetcolor=RED_FULL)
     prev = matrix_surface.get_clip()
     matrix_surface.set_clip(rect)
-    matrix_surface.blit(big, (x0 + 1, y0 + (h - GLYPH_HEIGHT * 2) // 2))
+    matrix_surface.blit(big, (x0 + (w - bw) // 2, y0 + (h - GLYPH_HEIGHT * 2) // 2))
     matrix_surface.set_clip(prev)
+
+
+def _vc_invert(rect):
+    """Light a panel and knock its text out in black (the right answer, as in the show)."""
+    sub = matrix_surface.subsurface(pygame.Rect(rect)).copy()
+    mask = pygame.mask.from_threshold(sub, RED_FULL, (1, 255, 255, 255))
+    pygame.draw.rect(matrix_surface, RED_FULL, rect)
+    matrix_surface.blit(mask.to_surface(setcolor=BLACK, unsetcolor=None), rect[:2])
 
 
 def _vc_line(key, text, rect, invert=False):
@@ -1646,10 +1674,55 @@ def _vc_line(key, text, rect, invert=False):
     draw_marquee(matrix_surface, key, text, rect, invert=invert, align="center")
 
 
+def _vc_tight(surface, text, x, y, clip=None):
+    """Text with no gap between letters (spaces keep their width) -- the video clips' long lines."""
+    from graphics.text_render import char_width
+    for ch in text:
+        draw_bitmap_text(surface, ch, x, y, clip_rect=clip)
+        x += char_width(ch)
+
+
+def _vc_fit_line(text, rect, key=None, margin=0, squeeze=1.08):
+    """One 8-px line centred in rect, as readable as it fits: normal spacing, else letters a pixel
+    closer, else that squeezed a little (up to `squeeze`), else scrolling (with a key). margin = pixels
+    kept clear each side (the answer panels, so neighbours don't run together)."""
+    from graphics.text_render import char_width
+    x0, y0, w, h = rect
+    yy = y0 + max(0, (h - GLYPH_HEIGHT) // 2)
+    room = w - 2 * margin
+    tw = text_width(text)
+    if tw <= room:
+        draw_bitmap_text(matrix_surface, text, x0 + (w - tw) // 2, yy, clip_rect=rect)
+        return
+    tt = sum(char_width(c) for c in text)
+    if tt <= room:
+        _vc_tight(matrix_surface, text, x0 + (w - tt) // 2, yy, clip=rect)
+        return
+    if h >= 2 * LINE_H and " " in text:
+        # a 16-px answer panel: two words on two lines (Beach / Boys)
+        cut = text.rindex(" ") if text.count(" ") == 1 else len(text) // 2
+        cut = text.rfind(" ", 0, cut + 1) if " " in text[:cut + 1] else text.index(" ")
+        l1, l2 = text[:cut], text[cut + 1:]
+        if max(sum(char_width(c) for c in l) for l in (l1, l2)) <= room:
+            _vc_fit_line(l1, (x0, y0, w, LINE_H), None, margin, 1.0)
+            _vc_fit_line(l2, (x0, y0 + LINE_H, w, LINE_H), None, margin, 1.0)
+            return
+    if tt > room * squeeze:
+        draw_marquee(matrix_surface, key or f"vc_{text}", text, rect, align="center")
+        return
+    small = pygame.Surface((tt, GLYPH_HEIGHT))
+    small.fill(BLACK)
+    _vc_tight(small, text, 0, 0)
+    prev = matrix_surface.get_clip()
+    matrix_surface.set_clip(rect)
+    matrix_surface.blit(pygame.transform.scale(small, (room, GLYPH_HEIGHT)), (x0 + margin, yy))
+    matrix_surface.set_clip(prev)
+
+
 def _vc_two(key, l1, l2, rect):
     x0, y0, w, _ = rect
-    draw_marquee(matrix_surface, key + "a", l1, (x0, y0, w, LINE_H), align="center")
-    draw_marquee(matrix_surface, key + "b", l2, (x0, y0 + LINE_H, w, LINE_H), align="center")
+    _vc_fit_line(l1, (x0, y0, w, LINE_H), key + "a")
+    _vc_fit_line(l2, (x0, y0 + LINE_H, w, LINE_H), key + "b")
 
 
 def _render_video_clip(t):
@@ -1670,8 +1743,15 @@ def _render_video_clip(t):
         if ph == "ask":
             _vc_two("vc_q", clip["board_q"][0], clip["board_q"][1], rows[0])
         else:
-            _vc_big(clip["right_text"] if right else clip["wrong_text"], rows[0],
-                    invert=s < 1.0 and int(s * 8) % 2 == 0)
+            msg = clip["right_text"] if right else clip["wrong_text"]
+            if text_width(msg) * 2 <= (rows[0][2] - 2) * 1.15:
+                _vc_big(msg, rows[0], invert=s < 1.0 and int(s * 8) % 2 == 0)
+            else:
+                # "It's" over the answer, two lines
+                head, _, rest = msg.partition(" ")
+                _vc_two("vc_res", head, rest, rows[0])
+                if s < 1.0 and int(s * 8) % 2 == 0:
+                    _vc_invert(rows[0])
         for i, pid in enumerate((3, 4, 5, 6)):
             if i >= v["shown"] or i >= len(clip["choices"]):
                 continue
@@ -1681,16 +1761,23 @@ def _render_video_clip(t):
                     inv = s >= 1.0 or int(s * 8) % 2 == 0
                 elif i != v["pick"]:
                     text = ""            # the other choices drop away; a wrong pick stays, unlit
-            draw_marquee(matrix_surface, f"vc_c{i}", text, PANELS[pid], invert=inv, align="center")
+            if text:
+                _vc_fit_line(text, PANELS[pid], f"vc_c{i}", squeeze=1.17)
+            if inv:
+                _vc_invert(PANELS[pid])
         return
     if ph == "q2":
-        q = clip["board_q2"]
-        _si_word(q[0], rows[0], s)
-        if s >= 0.6:
-            _vc_two("vc_q2", q[1], q[2], rows[1])
-        if s >= 1.2:
-            pop = s - 1.2 < 0.06
-            _vc_big(q[3], rows[2], invert=pop)
+        # "But wait!", then Q2 the show's way: the question on panels 1+2, YES / NO dropping onto
+        # panels 3 + 4 (green / red), panels 5 + 6 dark -- a True/False question
+        if s < vc.BUT_WAIT:
+            _si_word(clip["but_wait"], rows[0], s)
+            return
+        x0, y0, w, _ = rows[0]
+        for j, line in enumerate(clip["board_q2"][:2]):
+            _vc_fit_line(line, (x0, y0 + j * LINE_H, w, LINE_H), f"vc_q2l{j}")
+        for i, pid in enumerate((3, 4, 5, 6)):
+            if i < v["shown"] and i < len(clip["q2_choices"]):
+                _vc_fit_line(clip["q2_choices"][i], PANELS[pid], f"vc_q2c{i}", squeeze=1.17)
         return
     if ph == "reveal":
         if s < vc.SUB_AT:
@@ -1703,6 +1790,16 @@ def _render_video_clip(t):
                     _vc_big(clip["reveal"], r)
             return
         _vc_big(clip["reveal"], rows[0])
+        if clip.get("reveal_pages"):
+            # the "Shocking answers" shorts: the rest of the reveal text, a page at a time on panels 3-6
+            pages = clip["reveal_pages"]
+            k = int((s - vc.SUB_AT) / vc.PAGE_STEP) % len(pages)
+            # one line per row of panels (2026-12-17, operator: four lines stacked two to a row were
+            # unreadable), each centred in its row
+            for j, line in enumerate(pages[k][:2]):
+                r = rows[1 + j]
+                _vc_fit_line(line, (0, r[1] + (r[3] - LINE_H) // 2, 64, LINE_H), f"vc_pg{k}_{j}", squeeze=1.15)
+            return
         if s < vc.LIST_AT:
             _vc_line("vc_sub1", clip["reveal_sub"][0], rows[1])
             _vc_line("vc_sub2", clip["reveal_sub"][1], rows[2])
@@ -2999,22 +3096,35 @@ def _draw_cliff_panels(c):
     bottom the years off and the running total."""
     matrix_surface.fill(BLACK)
     rows = [("CLIFFHANGER", f"SONG {c['song']} OF {c['songs']}")]
+    if c["phase"] in ("buzz", "climb"):
+        # 2026-12-18 operator: no giveaway (years off / total) while he climbs -- just the game name
+        draw_marquee(matrix_surface, "cliff0a", rows[0][0], (config.PANELS[1][0], config.PANELS[1][1], PANEL_W * 2, 8), align="center")
+        draw_marquee(matrix_surface, "cliff0b", rows[0][1], (config.PANELS[1][0], config.PANELS[1][1] + 8, PANEL_W * 2, 8), align="center")
+        return
     if c["guess"] is not None and c.get("title"):
         rows[0] = (c["title"].upper(), (c.get("artist") or "").upper())   # the answer: which song it was
+    # Top row spans panels 1+2. Rows 2 and 3 (2026-12-18 operator: no word split across the panel seam):
+    # each panel gets its own words -- (top line, bottom line), or one word centred on the panel.
+    tot = f"{c['total']}/{c['spaces']}"
     if c["guess"] is not None:
-        rows.append((f"GUESS {c['guess']}", f"YEAR {c['year']}"))
-        rows.append((f"{c['off']} OFF", f"TOTAL {c['total']}/{c['spaces']}"))
+        cells = {3: ("GUESS", "YEAR"), 4: (str(c["guess"]), str(c["year"])),
+                 5: ("OFF", "TOTAL"), 6: (str(c["off"]), tot)}
     else:
-        rows.append(("GUESS THE", "YEAR!"))
-        rows.append(("", f"TOTAL {c['total']}/{c['spaces']}"))
+        cells = {3: ("GUESS", "THE"), 4: ("YEAR!",), 5: ("TOTAL",), 6: (tot,)}
     if c["phase"] in ("fall", "result"):
-        rows[2] = ("HE FELL!" if c["result"] != "win" else "SAFE!", f"TOTAL {c['total']}/{c['spaces']}")
-    for r, (l1, l2) in enumerate(rows):
-        x, y, w, _h = config.PANELS[1 + 2 * r][0], config.PANELS[1 + 2 * r][1], PANEL_W * 2, PANEL_H
-        if l1:
-            draw_marquee(matrix_surface, f"cliff{r}a", l1, (x, y, w, 8), align="center")
-        if l2:
-            draw_marquee(matrix_surface, f"cliff{r}b", l2, (x, y + 8, w, 8), align="center")
+        cells[5] = ("HE", "FELL!") if c["result"] != "win" else ("SAFE!",)
+        cells[6] = ("TOTAL", tot)
+    l1, l2 = rows[0]
+    x, y = config.PANELS[1][0], config.PANELS[1][1]
+    if l1:
+        draw_marquee(matrix_surface, "cliff0a", l1, (x, y, PANEL_W * 2, 8), align="center")
+    if l2:
+        draw_marquee(matrix_surface, "cliff0b", l2, (x, y + 8, PANEL_W * 2, 8), align="center")
+    for pid, lines in cells.items():
+        x, y = config.PANELS[pid][0], config.PANELS[pid][1]
+        ys = [y + (PANEL_H - 8) // 2] if len(lines) == 1 else [y, y + 8]
+        for j, (line, ly) in enumerate(zip(lines, ys)):
+            draw_marquee(matrix_surface, f"cliff{pid}{j}", line, (x, ly, PANEL_W, 8), align="center")
 
 
 _NARROW_QMARK = ("010", "101", "001", "010", "010", "000", "010")   # 3 px "?" for words that don't fit

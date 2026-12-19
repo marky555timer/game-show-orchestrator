@@ -408,6 +408,8 @@
     <div class="pbar" id="pb-show"><div class="track"><div class="fill"></div><div class="marks"></div></div><div class="lab"></div></div>
     <div class="pbar" id="pb-round"><div class="track"><div class="fill"></div></div><div class="lab"></div></div>
     <div class="pbar" id="pb-q" style="display:none"><div class="track"><div class="segs"></div></div><div class="lab"></div></div>
+    <!-- 2026-12-18 (operator): in a break the question bar's place says which game is up next -->
+    <div id="pb-next" style="display:none;min-height:36px;margin-bottom:4px;font-size:1.25rem;font-weight:700;color:#f2f2f2;line-height:36px"></div>
   </div>
   <div id="uptime-solo" style="display:none;font-size:.8rem;color:#9ad;margin:0 0 12px"></div>
   <section id="q-panel" style="display:none">
@@ -486,9 +488,14 @@
   // Question bar: one piece per question (of this song; of the round in Price and Fastest Finger). Pieces
   // behind are full, the one being asked fills as its answer time runs (red for the last 5 s); green once
   // every team is in.
-  let _qBarN = -1, _qBarLast = null;
+  let _qBarN = -1, _qBarLast = null, _inBreak = false, _qActive = false;
   function qBar(d) {
+    _qActive = !!d.active;
+    if (_qActive) document.getElementById('pb-next').style.display = 'none';   // a question is up: no "Up next"
     if (d.active) _qBarLast = d;
+    // 2026-12-18 (operator): no question bar during a break (intermission or between shows) -- it comes
+    // back with the next question
+    if (_inBreak && !d.active) _qBarLast = null;
     const q = d.active ? d : _qBarLast;
     document.getElementById('pb-q').style.display = q ? '' : 'none';
     if (!q) return;
@@ -510,6 +517,20 @@
     _pb('pb-q', '.lab').innerHTML = `<b>Question${of > 1 ? ` ${n}/${of}` : ''}</b>` +
       (d.active ? ` &middot; ${q.locked}/${q.teams} in` : '') +
       (secs || left ? `<div>${[secs, left].filter(Boolean).join(' &middot; ')}</div>` : '');
+  }
+  // Up next (2026-12-18, operator): during a break, the coming game's name where the question bar was.
+  function upNext(d, nightOn) {
+    const el = document.getElementById('pb-next');
+    const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let what = '';
+    if (_inBreak && !_qActive && d && d.ok) {
+      if (nightOn && d.night.in_break) what = d.night.next ? `next show: ${esc(d.night.next)}` : '';
+      else if (d.in_break && d.type_label) what = esc(d.type_label) +
+        (d.category ? ` <span style="color:#9cc9ff;font-weight:600">&middot; ${esc(d.category)}</span>` : '');
+    }
+    const html = what ? `<span style="color:#999;font-weight:400;font-size:.9rem">Up next:</span> ${what}` : '';
+    if (el._html !== html) { el._html = html; el.innerHTML = html; }
+    el.style.display = html ? '' : 'none';
   }
   // Everyone got it right (2026-11-26): the page background flashes green three times, quickly, and a
   // bold banner says so for a few seconds.
@@ -596,6 +617,11 @@
     const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const mins = (s) => s < 90 ? `${Math.max(0, Math.round(s))} s` : `${Math.round(s / 60)} min`;
     const nightOn = !!(d && d.ok && d.night);
+    _inBreak = !!(d && d.ok && (d.in_break || (nightOn && d.night.in_break) || d.night_break_left_s != null));
+    if (_inBreak && document.getElementById('pb-q').style.display !== 'none' && !_qActive) {
+      _qBarLast = null; document.getElementById('pb-q').style.display = 'none';
+    }
+    upNext(d, nightOn);
     if (nightOn) nightBar(d.night, esc); else { document.getElementById('pb-night').style.display = 'none'; _nightFin = null; }
     upLine(d, nightOn);
     const nb = nightOn && d.night.in_break;

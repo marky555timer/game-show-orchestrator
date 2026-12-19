@@ -463,12 +463,13 @@ def _grade_multiplayer_round():
     # sequence is actively playing, not after) -- the confirmed cause of
     # "questions keep coming and so does the applause" after a win.
     from drivers import round_engine
-    if not state.game_winner_player_id and not state.intermission_active and round_engine.goal_counts():
+    if (not state.game_winner_player_id and not state.intermission_active and not state.win_pending_player_id
+            and round_engine.goal_counts()):
         for player_id, player in state.quiz_players.items():
             if player["score"] >= state.game_win_score and winning_player_id is None:
                 winning_player_id = player_id
         if winning_player_id is not None:
-            win_sequence_engine.start(winning_player_id)
+            win_sequence_engine.start_after_answer(winning_player_id)   # the answer first (2026-12-17)
 
     correct_count = sum(1 for r in results if r["correct"])
     not_locked = len(state.quiz_players) - len(results)

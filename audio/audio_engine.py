@@ -323,8 +323,25 @@ def play_random_game_music(path=None, loop=False):
     global _game_music_active, _game_music_kill_timer, _game_music_duck, _duck_ramp_token
     with _game_music_lock:
         if _game_music_active:
-            print("[AUDIO] Price Game music already active -- ignoring duplicate start request.")
-            return
+            busy = False
+            try:
+                busy = pygame.mixer.music.get_busy()
+            except Exception:
+                pass
+            if busy and not path:
+                print("[AUDIO] Price Game music already active -- ignoring duplicate start request.")
+                return
+            # 2026-12-18 fix: a bed that played out on its own (the practice round's Pac-Man Fever)
+            # was never faded, so the flag stayed up and the Fastest Finger intro jingle was
+            # skipped as a "duplicate". A finished bed is stale; a named jingle replaces any bed.
+            print("[AUDIO] Game music flag was stale (bed finished on its own) -- starting the new one."
+                  if not busy else "[AUDIO] Replacing the playing game-music bed with the requested jingle.")
+            try:
+                pygame.mixer.music.stop()
+                pygame.mixer.music.unload()
+            except Exception:
+                pass
+            _game_music_active = False
         if _game_music_kill_timer is not None:
             _game_music_kill_timer.cancel()
             _game_music_kill_timer = None
