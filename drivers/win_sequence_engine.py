@@ -61,7 +61,10 @@ def start(player_id, reason="goal", _from_pending=False):
     state.win_sequence_active = True
     state.win_sequence_phase = "duck"
     state.win_sequence_started_at = time.time()
-    midi_driver.tween_channel_faders_to(config.WIN_DUCK_LEVEL_PCT, config.WIN_DUCK_TWEEN_SECONDS)
+    # 2026-12-18 operator: a share of the show's volume, never a fixed level -- a fixed 30% turned a
+    # show set to 1% UP for the applause.
+    midi_driver.tween_channel_faders_to(state.music_volume * config.WIN_DUCK_LEVEL_PCT / 100.0,
+                                        config.WIN_DUCK_TWEEN_SECONDS)
     try:
         play_processed_sound(raw_bigwin)    # 2026-12-17: the big win sound on the rig, as the music ducks
     except Exception as exc:

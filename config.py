@@ -2073,7 +2073,7 @@ SOCIAL_HANDLE = ""
 CATEGORY_ROUND_SONGS = 4          # default songs per category round
 CATEGORY_MIN_LIBRARY_SONGS = 6    # a category needs at least this many songs to be offered
 APPLAUSE_DIR = resource_path("audio", "applause")
-WIN_DUCK_LEVEL_PCT = 30
+WIN_DUCK_LEVEL_PCT = 30     # the round-win applause duck: this share (%) of the show's volume (2026-12-18; was an absolute level)
 # 2026-12-17 (operator: "the winner is declared before the answer is shown"): the question that
 # reaches the goal shows its answer (board + phones) this long, THEN the win: duck, big win sound + claps.
 WIN_ANSWER_SHOW_SECONDS = 4.0
